@@ -1,0 +1,18 @@
+/* القائمة الجانبية وإغلاق النوافذ */
+function closeMenu(){var m=document.getElementById('menu'),b=document.getElementById('menuBtn'),sc=document.getElementById('menuScrim');if(m)m.hidden=true;if(sc)sc.hidden=true;if(b)b.setAttribute('aria-expanded','false')}
+var MICO={store:'<path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/>',orders:'<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',admin:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',integration:'<path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/>',platform:'<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/>'};
+function mico(d){return '<span class="mi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg></span>'}
+var TCOL={store:['#12307F','#2F63D6'],orders:['#0E7C66','#17A98B'],admin:['#5B1E8C','#8E3DC4'],integration:['#8A5A00','#D18B0A'],platform:['#B3341F','#E8573B'],cart:['#2B2F3A','#5A6275']};
+function toggleMenu(){var m=document.getElementById('menu'),b=document.getElementById('menuBtn');if(!m.hidden){closeMenu();return}
+  var u=me()||{name:'',role:'customer',wallet:0},roles={admin:'مدير المنصة',merchant:'حساب تاجر',customer:'حساب عميل'};
+  var cur=document.querySelector('#tabs a[aria-current=page]'),cv=cur?cur.dataset.v:'',cn=cartCount(),h='';
+  var br=document.querySelector('.top .brand'),X='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  h+='<div class="pgtop"><div><span class="brand">'+(br?br.innerHTML:'')+'</span><button type="button" class="pgx" aria-label="إغلاق" data-act="close">✕</button></div></div><div class="pg">';
+  h+='<div class="pc"><div class="pu"><div class="mav">'+esc((u.name||'ك').trim().charAt(0).toUpperCase())+'</div><div><div class="mn">'+esc(u.name)+'</div><span class="mr">'+roles[u.role]+'</span></div></div><div class="pw"><div><small>رصيد المحفظة</small><b class="num">'+fmt(u.wallet)+'</b></div><button type="button" class="mtop-up" data-act="topup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>شحن</button></div></div>';
+  h+='<div class="sh">الأقسام</div><div class="lst">';
+  document.querySelectorAll('#tabs a').forEach(function(a){if(a.hidden)return;var v=a.dataset.v;h+='<a class="rw" role="menuitem" href="#'+v+'"'+(v===cv?' aria-current="page"':'')+'><span class="ri">'+X+(MICO[v]||'<circle cx="12" cy="12" r="9"/>')+'</svg></span><span class="t">'+a.textContent+'</span></a>'});
+  h+='<button type="button" class="rw" role="menuitem" data-act="cartopen"><span class="ri">'+X+'<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.700 11.600a2 2 0 0 0 2 1.400h7.600a2 2 0 0 0 2-1.500L21 7H6"/></svg></span><span class="t">السلة</span>'+(cn?'<span class="mb">'+cn+'</span>':'')+'</button></div>';
+  h+='<div class="lst" style="margin-top:12px"><button type="button" class="rw lo" role="menuitem" data-act="logout"><span class="ri">'+X+'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></span><span class="t">تسجيل الخروج</span></button></div><div class="mbr">KAROTI</div></div>';
+  m.innerHTML=h;m.scrollTop=0;m.hidden=false;b.setAttribute('aria-expanded','true')}
+function closeAll(){sheet.hidden=true;drawer.hidden=true;lock(false);closeMenu()}
+function lock(on){document.body.style.overflow=on?'hidden':''}

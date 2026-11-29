@@ -1,0 +1,25 @@
+/* orders + admin */
+.pagehead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px}
+.pagehead h2{font-size:26px;font-weight:800}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+.wallet{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;background:linear-gradient(135deg,var(--hero1),var(--hero2));color:#fff;border:0}
+.wallet .big{font-family:var(--f-display);font-size:32px;font-weight:800;color:#F2B73B}
+.wallet small{color:#DCE6FF}
+.stack{display:flex;flex-direction:column;gap:14px}
+.ohead{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.tag{font-size:12px;font-weight:700;border-radius:999px;padding:1px 10px;background:var(--warn-bg);color:var(--warn)}
+.oline{display:flex;flex-direction:column;gap:8px;padding-block:10px;border-top:1px solid var(--line)}
+.code{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.code code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;letter-spacing:.06em;background:var(--surface2);border-radius:8px;padding:6px 10px;direction:ltr;unicode-bidi:isolate}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.stat{padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.stat span{color:var(--muted);font-size:13px;display:block}
+.stat b{font-family:var(--f-display);font-size:24px;color:var(--brand)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+table{width:100%;border-collapse:collapse;min-width:520px}
+th,td{text-align:start;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:13px;color:var(--muted);background:var(--surface2)}
+tr:last-child td{border-bottom:0}
+.foot{border-top:1px solid var(--line);padding-block:20px;color:var(--muted);font-size:13px}
+.toast{position:fixed;inset-inline:0;bottom:calc(20px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;z-index:200;pointer-events:none}
+.toast span{background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:700;box-shadow:var(--shadow);max-width:calc(100% - 32px)}
