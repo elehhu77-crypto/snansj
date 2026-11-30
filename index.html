@@ -905,6 +905,8 @@ document.addEventListener("wheel",function(e){if(e.ctrlKey)e.preventDefault()},o
 #qrs .bt{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));width:56px;height:56px;border-radius:50%;background:rgba(40,34,48,.72);color:#fff;display:grid;place-items:center;border:0;padding:0;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 #qrs .bt svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #qrs .bt.gl{left:14px}#qrs .bt.x{right:14px}
+#qrs .bt.fl{top:auto;bottom:calc(44px + env(safe-area-inset-bottom,0px));left:50%;margin-left:-30px;width:60px;height:60px}
+#qrs .bt.fl.on{background:var(--yel)}#qrs .bt.fl.on svg{stroke:#2a1a14;fill:#2a1a14}
 #qrs .fr{position:relative;width:min(56vw,300px);aspect-ratio:1;border:1.5px solid var(--red);overflow:hidden;margin-top:-6vh}
 #qrs .fr i{position:absolute;width:26px;height:26px;border:0 solid var(--red);z-index:3}
 #qrs .fr i:nth-of-type(1){top:-1px;left:-1px;border-width:6px 0 0 6px}
@@ -940,7 +942,7 @@ jq=U.reduce(function(p,u){return p.catch(function(){return window.jsQR?0:one(u)}
 function open(){
 if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast("الكاميرا غير متاحة هنا، افتح التطبيق من متصفح Safari");return}
 var o=document.createElement("div");o.id="qrs";
-o.innerHTML='<video playsinline muted></video><button class="bt gl" aria-label="المعرض"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="M21 15l-5-5L5 21"/></svg></button><button class="bt x" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><div class="fr"><i></i><i></i><i></i><i></i><u></u></div><div class="tx">حاذِ رمز QR داخل الإطار لقراءته.</div><input type="file" accept="image/*" hidden>';
+o.innerHTML='<video playsinline muted></video><button class="bt gl" aria-label="المعرض"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="M21 15l-5-5L5 21"/></svg></button><button class="bt x" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button class="bt fl" aria-label="فلاش"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></button><div class="fr"><i></i><i></i><i></i><i></i><u></u></div><input type="file" accept="image/*" hidden>';
 document.body.appendChild(o);o.querySelector(".x").onclick=close;
 var fi=o.querySelector("input");o.querySelector(".gl").onclick=function(){fi.click()};
 fi.onchange=function(){var f=fi.files[0];fi.value="";if(!f)return;
@@ -949,12 +951,19 @@ var v=o.querySelector("video"),nat=!!window.BarcodeDetector,d=nat?new BarcodeDet
 function done(t){if(!document.getElementById("qrs"))return;close();if(window.qrHook){var h=window.qrHook;window.qrHook=null;h(t);return}
 if(/^https?:\/\//i.test(t)){if(confirm("فتح الرابط؟\n"+t))window.open(t,"_blank","noopener")}else toast("QR: "+t)}
 function start(){
-navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false}).then(function(m){
+navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720},advanced:[{focusMode:"continuous"}]},audio:false}).then(function(m){
 st=m;v.srcObject=m;v.setAttribute("playsinline","");v.play();
-(function loop(){raf=requestAnimationFrame(loop);if(v.readyState<2||!v.videoWidth)return;
-if(nat){d.detect(v).then(function(r){if(r.length)done(r[0].rawValue)}).catch(function(){})}
-else if(window.jsQR){var w=Math.min(640,v.videoWidth),h=Math.round(w*v.videoHeight/v.videoWidth);cv.width=w;cv.height=h;cx.drawImage(v,0,0,w,h);
-var r=jsQR(cx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:"dontInvert"});if(r&&r.data)done(r.data)}})()
+var tr=m.getVideoTracks()[0],on=false,fb=o.querySelector(".fl");
+fb.onclick=function(){var c=tr.getCapabilities?tr.getCapabilities():null;
+if(c&&!c.torch){toast("الفلاش غير مدعوم في هذا المتصفح");return}
+tr.applyConstraints({advanced:[{torch:!on}]}).then(function(){on=!on;fb.classList.toggle("on",on)}).catch(function(){toast("الفلاش غير مدعوم في هذا المتصفح")})};
+var busy=0,n=0,S1=360;cv.width=cv.height=S1;
+(function loop(){raf=requestAnimationFrame(loop);if(busy||v.readyState<2||!v.videoWidth)return;
+if(nat){busy=1;d.detect(v).then(function(r){busy=0;if(r.length)done(r[0].rawValue)}).catch(function(){busy=0})}
+else if(window.jsQR){n++;var vw=v.videoWidth,vh=v.videoHeight,r;
+if(n%6){var side=Math.min(vw,vh)*.8;cx.drawImage(v,(vw-side)/2,(vh-side)/2,side,side,0,0,S1,S1);r=jsQR(cx.getImageData(0,0,S1,S1).data,S1,S1,{inversionAttempts:"dontInvert"})}
+else{var w=Math.min(640,vw),h=Math.round(w*vh/vw);cv.width=w;cv.height=h;cx.drawImage(v,0,0,w,h);r=jsQR(cx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:"dontInvert"});cv.width=cv.height=S1}
+if(r&&r.data)done(r.data)}})()
 }).catch(function(){close();toast("تعذّر فتح الكاميرا، تأكد من الإذن")})}
 if(nat)start();else loadJq().then(start).catch(function(){close();toast("تعذّر تحميل ماسح QR، تأكد من الاتصال بالإنترنت")})}
 window.jkJq=loadJq;
