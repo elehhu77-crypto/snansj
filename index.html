@@ -915,7 +915,7 @@ document.addEventListener("wheel",function(e){if(e.ctrlKey)e.preventDefault()},o
 #qrs .fr i:nth-of-type(4){bottom:-1px;right:-1px;border-width:0 6px 6px 0}
 #qrs .fr u{position:absolute;left:0;right:0;top:0;height:0;border-bottom:2px solid var(--red);text-decoration:none;
 background:linear-gradient(color-mix(in srgb,var(--red) 5%,transparent),color-mix(in srgb,var(--red) 30%,transparent)),repeating-linear-gradient(0deg,color-mix(in srgb,var(--red) 60%,transparent) 0 1px,transparent 1px 8px),repeating-linear-gradient(90deg,color-mix(in srgb,var(--red) 60%,transparent) 0 1px,transparent 1px 8px);
-animation:qrsw 2.2s ease-in-out infinite}
+animation:qrsw 1s linear infinite}
 @keyframes qrsw{0%{height:0}100%{height:100%}}
 #qrs .tx{position:absolute;bottom:calc(34px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);max-width:88vw;padding:14px 22px;border-radius:12px;background:rgba(32,24,32,.92);font-weight:500;font-size:16px;text-align:center;white-space:nowrap}
 input,select,textarea,.search input,#loc select{font-size:16px!important}
