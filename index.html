@@ -722,7 +722,7 @@ const tot=()=>Object.entries(cart).reduce((a,[i,q])=>a+jkPrice(P.find(x=>x.id==i
 const th=p=>`<div class="ph ${p.c}">${phi(p)}</div>`;
 function stepper(id){const q=cart[id]||0;return q?`<div class="st"><button data-m="${id}" aria-label="إنقاص">${ic("minus")}</button><b>${q}</b><button data-a="${id}" aria-label="زيادة">${ic("plus")}</button></div>`:`<button class="add" data-a="${id}">${ic("plus")}أضف للسلة</button>`}
 function card(p){return `<div class="p"><div class="ph ${p.c}">${phi(p)}<i>${jkMinTxt(p)}</i></div><h3>${p.n}</h3><div class="pr">${f(p.p)} <small>/ ${jkUL(p)}</small></div>${stepper(p.id)}</div>`}
-const cn=i=>[...new Set(P.filter(p=>p.t==i).map(p=>p.c))].map(x=>x=="f"?"مواد غذائية":"مواد تنظيف").join(" و ");
+const cn=i=>{const s=[...new Set(P.filter(p=>p.t==i).map(p=>p.c))];return s.length>1?"مواد غذائية وتنظيف":s.map(x=>x=="f"?"مواد غذائية":"مواد تنظيف").join(" و ")};
 const G=["linear-gradient(135deg,#D63323,#A8281B)","linear-gradient(135deg,#F2B632,#E1782B)","linear-gradient(135deg,#B02417,#5E1710)","linear-gradient(135deg,#E8553F,#F7A44C)"];
 function shop(t,i){const ps=P.filter(p=>p.t==i);
 return `<article class="shop"><div class="cover" style="background:${G[i%4]}"><span class="vf">${ic("ok")}موثّق</span><span class="rt">★ ${t.r}</span><div class="pv">${ps.slice(0,4).map(p=>`<i class="${p.c}">${ic(p.k)}</i>`).join("")}</div></div>
@@ -2168,7 +2168,7 @@ var hd='<div class="qx-hd"><button class="qx-bk" data-qbk="1" aria-label="رجو
 if(g)return '<div class="qx">'+hd+'<div class="qx-guest"><div class="ic">'+ic("qr")+'</div><b>سجّل الدخول لعرض رمزك</b><p>رمز QR الخاص بك يتولّد بعد تسجيل الدخول<br>ليتعرّف عليك التاجر بسرعة</p><button class="go" data-lo="1">تسجيل الدخول</button><div style="margin-top:14px"><button data-scan="1" style="color:var(--red);font-weight:700">أو امسح رمز QR</button></div></div></div>';
 var nm=esc(s.name||"");
 return '<div class="qx">'+hd+'<div class="qz"><div class="qz-av">'+esc(nm.trim().charAt(0))+'</div><div class="qz-nm">'+nm+'</div><div class="qz-sb"><bdi>'+esc(s.ph)+'</bdi><span>·</span><span>'+esc(city)+'</span></div><div class="qz-qr" id="qxb">'+qrSvg(payload(s))+'</div><div class="qz-ht">امسح الرمز للتعرّف على حسابي</div></div>'
-+'<div class="qz-ac"><button data-qsv="1"><span class="b"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19h14"/></svg></span><em>حفظ</em></button><button data-qsh="1"><span class="b pr"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></span><em>مشاركة</em></button></div></div>'};
++'<div class="qz-ac"><button data-qsv="1"><span class="b pr"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19h14"/></svg></span><em>حفظ</em></button><button data-qsh="1"><span class="b pr"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></span><em>مشاركة</em></button></div></div>'};
 var _r=render;
 render=function(){if(tab!="qr")return _r();var t=tab,d=window.debtsV;tab="debts";window.debtsV=window.qrV;try{_r()}finally{window.debtsV=d;tab=t}};
 function img(cb){var svg=document.querySelector("#qxb svg");if(!svg)return;var x=new XMLSerializer().serializeToString(svg),im=new Image();
@@ -6021,6 +6021,18 @@ body.nst-nt .nsp>.ms-bar{margin:0 -12px 14px!important}
 :is(#cuw,#dbw,#mnw,#nsw):not(#y0):not(#y1):not(#y2):not(#y3):not(#y4):not(#y5) .bz-m:has(.ap-card){padding-top:0!important}
 :is(#cuw,#dbw,#mnw,#nsw):not(#y0):not(#y1):not(#y2):not(#y3):not(#y4):not(#y5) .bz-m:has(.ap-card) .fp-h{margin-top:0!important;top:0!important}
 :is(#cuw,#dbw,#mnw,#nsw):not(#y0):not(#y1):not(#y2):not(#y3):not(#y4):not(#y5) .bz-m:has(.ap-card) .bz-r{background:var(--card)!important;border-top:1px solid var(--line)!important;box-shadow:none!important}
+</style>
+
+<style id="hide-smile-forms">
+/* إخفاء شعار الابتسامة من صفحات إضافة سجل جديد وتعديل السجلات فقط */
+.bz-m:has(#apn) .ap-t::before,
+.bz-m:has(#esn) .ap-t::before,
+.bz-m:has(#cun) .ap-t::before,
+.bz-m:has(#mnn) .ap-t::before,
+.bz-m:has(#dasq) .ap-t::before,
+.bz-m:has(#dstep2) .ap-t::before,
+.bz-m:has(#nsn) .ap-t::before,
+.bz-m:has(#stbox) .ap-t::before{display:none!important}
 </style>
 </body>
 <script>(function(){var d=document.documentElement,n=0;function go(){if(n)return;n=1;requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.remove("jkb")})})}setTimeout(go,2500);go();window.addEventListener("load",go)})();</script>
