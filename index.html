@@ -888,6 +888,8 @@ if(old&&old.dataset.h==cbh){return}
 if(old)old.remove();document.body.insertAdjacentHTML("beforeend",cbh);$("#cbar").dataset.h=cbh;
 if(st)$("#cbar").onclick=()=>{const s=sv;go("cart");cstore=s;render()}};
 render();
+window.jkStoreByName=function(n){return T.filter(function(x){return x.n===n})[0]||null};
+(function(){try{var q=new URLSearchParams(location.search).get("store");if(q){var x=T.findIndex(function(t){return t.no===q});if(x>=0){sv=x;cat="all";sq="";bk="home";go("store")}}}catch(e){}})();
 </script>
 <script>
 (function(){var o={passive:false},l=0;
@@ -1947,7 +1949,8 @@ new MutationObserver(u).observe(document.body,{attributes:true,attributeFilter:[
 setTimeout(u,300);setTimeout(u,1200)})();
 </script>
 <script>(function(){try{var i=document.querySelector('img.logo');var x=atob(i.src.split(',')[1]);x=x.replace(/<rect[^>]*\/>/,'').replace(/<path fill="#fff"[^>]*\/>/,'').replace('<path fill="#F7DE72"','<path fill="#F7DE72" stroke="#F7DE72" stroke-width="3" stroke-linejoin="round"').replace(/#F7DE72/g,'#F6CC45').replace(/viewBox="[^"]*"/,'viewBox="88 148 124 52"').replace(/ width="360" height="360"/,'');document.documentElement.style.setProperty('--plogo','url("data:image/svg+xml;base64,'+btoa(x)+'")')}catch(e){}})()</script>
-<script>document.addEventListener("click",function(e){var b=e.target.closest("[data-shr]");if(!b)return;var n=b.dataset.shr,u=location.href.split("#")[0];if(navigator.share){navigator.share({title:n,text:n+" على جملتي kr",url:u}).catch(function(){})}else if(navigator.clipboard){navigator.clipboard.writeText(n+" - "+u).then(function(){toast("تم نسخ رابط المتجر")}).catch(function(){})}});</script>
+<script id="jk-share-url">window.jkShareUrl=function(n){var b=location.origin+location.pathname;try{var t=(window.jkStoreByName?window.jkStoreByName(n):null);if(t&&t.no)return b+"?store="+encodeURIComponent(t.no)}catch(e){}return b};</script>
+<script>document.addEventListener("click",function(e){var b=e.target.closest("[data-shr]");if(!b)return;var n=b.dataset.shr,u=window.jkShareUrl(n);if(navigator.share){navigator.share({title:n,text:n+" على جملتي kr",url:u}).catch(function(){})}else if(navigator.clipboard){navigator.clipboard.writeText(n+" - "+u).then(function(){toast("تم نسخ رابط المتجر")}).catch(function(){})}});</script>
 <style>
 /* product details page */
 .p{cursor:pointer}
@@ -4214,7 +4217,7 @@ var qr=window.qrSvg?qrSvg("jumlati-store-"+t.no):"";
 var lgEl=document.querySelector("img.logo"),plg=lgEl?lgEl.src:"";
 var ic={sh:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>',cp:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>',pin:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',sc:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>'};
 var spLogo=window.jkLogos&&window.jkLogos[t.no];var spAv=spLogo?'<img src="'+spLogo+'" alt="">':String(t.n||'').trim().charAt(0);var spDl='<svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19h14"/></svg>';var spPr='<svg class="i" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H4v-6h16v6h-3M7 14h10v7H7z"/></svg>';return '<div class="bz mgq">'+top+'<section class="qz" id="spcard"><div class="qz-av">'+spAv+'</div><div class="qz-nm">'+t.n+'</div><div class="qz-sb"><bdi>'+t.no+'</bdi><span>·</span><span>'+t.city+'</span></div><div class="qz-qr">'+qr+'</div><div class="qz-ht">'+ic.sc+'<span>يمسح التجار هذا الرمز لفتح متجرك مباشرة</span></div></section><div class="qz-ac"><button type="button" data-shr="'+t.n+'"><span class="b pr">'+ic.sh+'</span><em>مشاركة</em></button><button type="button" data-spsave="1"><span class="b">'+spDl+'</span><em>حفظ</em></button><button type="button" data-spprint="1"><span class="b">'+spPr+'</span><em>طباعة</em></button></div></div>'};
-document.addEventListener("click",function(e){var b=e.target.closest("[data-cpy]");if(!b)return;var u=location.href.split("#")[0],n=b.dataset.cpy;function ok(){if(window.toast)toast("تم نسخ رابط المتجر")}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(n+" - "+u).then(ok).catch(function(){})}});
+document.addEventListener("click",function(e){var b=e.target.closest("[data-cpy]");if(!b)return;var n=b.dataset.cpy,u=window.jkShareUrl(n);function ok(){if(window.toast)toast("تم نسخ رابط المتجر")}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(n+" - "+u).then(ok).catch(function(){})}});
 var _r2=render;
 render=function(){
 if(tab!="mgq")return _r2();
