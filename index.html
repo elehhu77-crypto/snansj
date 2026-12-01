@@ -689,7 +689,7 @@ const P=[
 {id:9,n:"محارم ورقية 24 علبة",c:"c",k:"box",p:17000,m:6,t:0},
 {id:10,n:"أكياس نفايات 50 لفة",c:"c",k:"box",p:15000,m:5,t:3}];
 const CITIES=["طرابلس","بنغازي","مصراتة","البيضاء","الزاوية","زليتن","الخمس","غريان","صبراتة","سرت","أجدابيا","المرج","درنة","طبرق","سبها","أوباري","غات","مرزق","الكفرة","يفرن"];
-const T=[{no:"001",n:"مخازن النور",city:"طرابلس",r:"4.9",min:"150",d:"24 ساعة",o:1},{no:"002",n:"تجارة المتوسط",city:"بنغازي",r:"4.7",min:"200",d:"48 ساعة",o:0},{no:"003",n:"الأمين للجملة",city:"مصراتة",r:"4.8",min:"100",d:"24 ساعة",o:1},{no:"004",n:"البركة للمنظفات",city:"طرابلس",r:"4.6",min:"120",d:"24 ساعة",o:1}];
+const T=[{no:"001",sl:"alnoor",n:"مخازن النور",city:"طرابلس",r:"4.9",min:"150",d:"24 ساعة",o:1},{no:"002",sl:"almotawaset",n:"تجارة المتوسط",city:"بنغازي",r:"4.7",min:"200",d:"48 ساعة",o:0},{no:"003",sl:"alameen",n:"الأمين للجملة",city:"مصراتة",r:"4.8",min:"100",d:"24 ساعة",o:1},{no:"004",sl:"albaraka",n:"البركة للمنظفات",city:"طرابلس",r:"4.6",min:"120",d:"24 ساعة",o:1}];
 const PAY=[["cash","الدفع عند الاستلام","نقداً عند الاستلام"],["credit","دفع آجل 15 يوم","للتجار الموثّقين فقط"],["bank","تحويل بنكي","تأكيد الطلب بعد التحويل"]];
 const ST=["تم الاستلام","قيد التجهيز","بالطريق","تم التسليم"],STP=["وصل الطلب","قيد التجهيز","جاهز للاستلام","تم الاستلام"];
 let city="طرابلس",tab="home",cat="all",tf=null,cart={},pay="cash",dm="pickup",orders=[];
@@ -889,7 +889,8 @@ if(old)old.remove();document.body.insertAdjacentHTML("beforeend",cbh);$("#cbar")
 if(st)$("#cbar").onclick=()=>{const s=sv;go("cart");cstore=s;render()}};
 render();
 window.jkStoreByName=function(n){return T.filter(function(x){return x.n===n})[0]||null};
-(function(){try{var q=new URLSearchParams(location.search).get("store");if(q){var x=T.findIndex(function(t){return t.no===q});if(x>=0){sv=x;cat="all";sq="";bk="home";go("store")}}}catch(e){}})();
+window.jkSlug=function(name,skip){var al="abcdefghjkmnpqrstuvwxyz",s,i,k=0;do{s="";var r=new Uint8Array(6);try{crypto.getRandomValues(r)}catch(e){for(i=0;i<6;i++)r[i]=Math.random()*256}for(i=0;i<6;i++)s+=al[r[i]%al.length];k++}while(k<50&&T.some(function(x){return x!==skip&&x.sl===s}));return s};
+(function(){try{var q=new URLSearchParams(location.search).get("store");if(q){var ql=q.toLowerCase();var x=T.findIndex(function(t){return (t.sl&&t.sl===ql)||t.no===q});if(x>=0){sv=x;cat="all";sq="";bk="home";go("store")}}}catch(e){}})();
 </script>
 <script>
 (function(){var o={passive:false},l=0;
@@ -1949,8 +1950,8 @@ new MutationObserver(u).observe(document.body,{attributes:true,attributeFilter:[
 setTimeout(u,300);setTimeout(u,1200)})();
 </script>
 <script>(function(){try{var i=document.querySelector('img.logo');var x=atob(i.src.split(',')[1]);x=x.replace(/<rect[^>]*\/>/,'').replace(/<path fill="#fff"[^>]*\/>/,'').replace('<path fill="#F7DE72"','<path fill="#F7DE72" stroke="#F7DE72" stroke-width="3" stroke-linejoin="round"').replace(/#F7DE72/g,'#F6CC45').replace(/viewBox="[^"]*"/,'viewBox="88 148 124 52"').replace(/ width="360" height="360"/,'');document.documentElement.style.setProperty('--plogo','url("data:image/svg+xml;base64,'+btoa(x)+'")')}catch(e){}})()</script>
-<script id="jk-share-url">window.jkShareUrl=function(n){var b=location.origin+location.pathname;try{var t=(window.jkStoreByName?window.jkStoreByName(n):null);if(t&&t.no)return b+"?store="+encodeURIComponent(t.no)}catch(e){}return b};</script>
-<script>document.addEventListener("click",function(e){var b=e.target.closest("[data-shr]");if(!b)return;var n=b.dataset.shr,u=window.jkShareUrl(n);if(navigator.share){navigator.share({title:n,text:n+" على جملتي kr",url:u}).catch(function(){})}else if(navigator.clipboard){navigator.clipboard.writeText(n+" - "+u).then(function(){toast("تم نسخ رابط المتجر")}).catch(function(){})}});</script>
+<script id="jk-share-url">window.jkShareUrl=function(n){var b=location.origin+location.pathname;try{var t=(window.jkStoreByName?window.jkStoreByName(n):null);if(t&&(t.sl||t.no))return b+"?store="+encodeURIComponent(t.sl||t.no)}catch(e){}return b};</script>
+<script>document.addEventListener("click",function(e){var b=e.target.closest("[data-shr]");if(!b)return;var n=b.dataset.shr,u=window.jkShareUrl(n);if(navigator.share){navigator.share({url:u}).catch(function(){})}else if(navigator.clipboard){navigator.clipboard.writeText(u).then(function(){toast("تم نسخ رابط المتجر")}).catch(function(){})}});</script>
 <style>
 /* product details page */
 .p{cursor:pointer}
@@ -2344,7 +2345,7 @@ new MutationObserver(fill).observe(document.body,{childList:true,subtree:true});
 (function(){
 var CH='<span class="ax-ch"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></span>';
 function r(a,i,c,t){return '<button class="ax-row" '+a+'><span class="ax-ic" style="--c:'+c+'">'+ic(i)+'</span><span class="ax-t">'+t+'</span>'+CH+'</button>'}
-(function(){try{(JSON.parse(localStorage.getItem("jk_newstores"))||[]).forEach(function(t){T.push(t)})}catch(e){}})();
+(function(){try{(JSON.parse(localStorage.getItem("jk_newstores"))||[]).forEach(function(t){T.push(t)});var ns=JSON.parse(localStorage.getItem("jk_newstores"))||[],ch=0;ns.forEach(function(t){if(!t.sl){t.sl=window.jkSlug(t.n);ch=1}});if(ch){localStorage.setItem("jk_newstores",JSON.stringify(ns));T.forEach(function(t){var m=ns.filter(function(n){return n.no===t.no&&n.n===t.n})[0];if(m&&!t.sl)t.sl=m.sl})}}catch(e){}})();
 function jkMg(){var m=[];try{m=JSON.parse(localStorage.getItem("jk_managed"))||[]}catch(e){}return m.filter(function(i){return T[i]})}
 window.toolsV=function(){
 var s={};try{s=JSON.parse(localStorage.getItem("jk_session"))||{}}catch(e){}
@@ -2375,7 +2376,7 @@ if(e.target.closest("#nss")){
 var n=document.getElementById("nsn").value.trim().replace(/[<>&"]/g,""),c=document.getElementById("nsc").value.trim().replace(/[<>&"]/g,"")||city;
 if(!n){document.getElementById("nsn").focus();return}
 if(!window.nsTy){var g=document.getElementById("nsty");g.classList.add("er");g.scrollIntoView({block:"center",behavior:"smooth"});return}
-var t={k:window.nsTy,no:String(T.length+1).padStart(3,"0"),n:n,city:c,adr:((document.getElementById("nsa")||{}).value||"").trim().replace(/[<>&"]/g,""),r:"0.0",min:"100",d:"48 ساعة",o:1,cat:((document.getElementById("nsg")||{}).value||"all")};
+var t={k:window.nsTy,no:String(T.length+1).padStart(3,"0"),sl:window.jkSlug(n),n:n,city:c,adr:((document.getElementById("nsa")||{}).value||"").trim().replace(/[<>&"]/g,""),r:"0.0",min:"100",d:"48 ساعة",o:1,cat:((document.getElementById("nsg")||{}).value||"all")};
 try{var ns=JSON.parse(localStorage.getItem("jk_newstores"))||[];ns.push(t);localStorage.setItem("jk_newstores",JSON.stringify(ns));
 var mg=jkMg();mg.push(T.length);localStorage.setItem("jk_managed",JSON.stringify(mg))}catch(x){}
 T.push(t);window.nsFrom="tools";go("tools")}
@@ -4217,7 +4218,7 @@ var qr=window.qrSvg?qrSvg("jumlati-store-"+t.no):"";
 var lgEl=document.querySelector("img.logo"),plg=lgEl?lgEl.src:"";
 var ic={sh:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>',cp:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>',pin:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',sc:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>'};
 var spLogo=window.jkLogos&&window.jkLogos[t.no];var spAv=spLogo?'<img src="'+spLogo+'" alt="">':String(t.n||'').trim().charAt(0);var spDl='<svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19h14"/></svg>';var spPr='<svg class="i" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H4v-6h16v6h-3M7 14h10v7H7z"/></svg>';return '<div class="bz mgq">'+top+'<section class="qz" id="spcard"><div class="qz-av">'+spAv+'</div><div class="qz-nm">'+t.n+'</div><div class="qz-sb"><bdi>'+t.no+'</bdi><span>·</span><span>'+t.city+'</span></div><div class="qz-qr">'+qr+'</div><div class="qz-ht">'+ic.sc+'<span>يمسح التجار هذا الرمز لفتح متجرك مباشرة</span></div></section><div class="qz-ac"><button type="button" data-shr="'+t.n+'"><span class="b pr">'+ic.sh+'</span><em>مشاركة</em></button><button type="button" data-spsave="1"><span class="b">'+spDl+'</span><em>حفظ</em></button><button type="button" data-spprint="1"><span class="b">'+spPr+'</span><em>طباعة</em></button></div></div>'};
-document.addEventListener("click",function(e){var b=e.target.closest("[data-cpy]");if(!b)return;var n=b.dataset.cpy,u=window.jkShareUrl(n);function ok(){if(window.toast)toast("تم نسخ رابط المتجر")}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(n+" - "+u).then(ok).catch(function(){})}});
+document.addEventListener("click",function(e){var b=e.target.closest("[data-cpy]");if(!b)return;var n=b.dataset.cpy,u=window.jkShareUrl(n);function ok(){if(window.toast)toast("تم نسخ رابط المتجر")}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(ok).catch(function(){})}});
 var _r2=render;
 render=function(){
 if(tab!="mgq")return _r2();
