@@ -916,7 +916,7 @@ document.addEventListener("wheel",function(e){if(e.ctrlKey)e.preventDefault()},o
 #qrs .fr u{position:absolute;left:0;right:0;top:0;height:0;border-bottom:2px solid var(--red);text-decoration:none;
 background:linear-gradient(color-mix(in srgb,var(--red) 2%,transparent),color-mix(in srgb,var(--red) 12%,transparent)),repeating-linear-gradient(0deg,color-mix(in srgb,var(--red) 26%,transparent) 0 1px,transparent 1px 8px),repeating-linear-gradient(90deg,color-mix(in srgb,var(--red) 26%,transparent) 0 1px,transparent 1px 8px);
 animation:qrsw 1.5s linear infinite}
-@keyframes qrsw{0%{height:0;opacity:1;animation-timing-function:cubic-bezier(.35,0,.85,.75)}80%{height:100%;opacity:1}93.4%{height:100%;opacity:1}98%{height:100%;opacity:0}98.1%,100%{height:0;opacity:0}}
+@keyframes qrsw{0%{height:0;opacity:1;animation-timing-function:cubic-bezier(.11,.19,.6,.87)}87%{height:100%;opacity:1}93.4%{height:100%;opacity:1}98%{height:100%;opacity:0}98.1%,100%{height:0;opacity:0}}
 #qrs .tx{position:absolute;top:calc(28vh + 56vw + 4vh);left:50%;transform:translateX(-50%);max-width:88vw;padding:14px 22px;border-radius:12px;background:rgba(32,24,32,.92);font-weight:500;font-size:16px;text-align:center;white-space:nowrap}
 input,select,textarea,.search input,#loc select{font-size:16px!important}
 .nw .ng{background:var(--card)!important;box-shadow:0 2px 12px rgba(120,40,30,.1);border-radius:18px!important;padding:12px 14px!important;margin-top:12px!important}
@@ -949,8 +949,12 @@ var zxo=null,zh=null,zcv=document.createElement("canvas");
 function zxr(){if(zxo)return zxo;if(!window.ZXing)return null;var Z=ZXing,F=Z.BarcodeFormat;zh=new Map();zh.set(Z.DecodeHintType.POSSIBLE_FORMATS,[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_128,F.CODE_39,F.ITF]);zh.set(Z.DecodeHintType.TRY_HARDER,true);zxo=new Z.MultiFormatReader();return zxo}
 function zxc(c){var R=zxr();if(!R)return null;try{var rs=R.decode(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(c))),zh);return rs.getText()}catch(e){return null}}
 function zx(v){var vw=v.videoWidth,vh=v.videoHeight,w=Math.min(800,vw),h=Math.round(w*vh/vw);if(zcv.width!=w||zcv.height!=h){zcv.width=w;zcv.height=h}zcv.getContext("2d",{willReadFrequently:true}).drawImage(v,0,0,w,h);return zxc(zcv)}
+var ac=null;
+function prime(){try{var A=window.AudioContext||window.webkitAudioContext;if(!ac&&A)ac=new A();if(ac&&ac.state=="suspended")ac.resume()}catch(e){}}
+function beep(){try{prime();if(ac){var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type="square";o.frequency.value=1800;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.16);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.18)}}catch(e){}try{if(navigator.vibrate)navigator.vibrate(60)}catch(e){}}
 var WF=["qr_code","ean_13","ean_8","upc_a","upc_e","code_128","code_39","itf"];
 function open(){
+prime();
 if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast("الكاميرا غير متاحة هنا، افتح التطبيق من متصفح Safari");return}
 var o=document.createElement("div");o.id="qrs";
 o.innerHTML='<video playsinline muted></video><button class="bt gl" aria-label="المعرض"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="M21 15l-5-5L5 21"/></svg></button><button class="bt x" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button class="bt fl" aria-label="فلاش"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></button><div class="fr"><i></i><i></i><i></i><i></i><u></u></div><input type="file" accept="image/*" hidden>';
@@ -964,7 +968,7 @@ function lib(){loadAll().then(function(){var r=window.jsQR?jsQR(x.getImageData(0
 if(d){d.detect(c).then(function(r){if(r.length)done(r[0].rawValue);else fin(null)}).catch(lib)}else lib()};
 im.src=URL.createObjectURL(f)};
 var v=o.querySelector("video"),nat=false,d=null,cv=document.createElement("canvas"),cx=cv.getContext("2d",{willReadFrequently:true});
-function done(t){if(!document.getElementById("qrs"))return;close();if(window.qrHook){var h=window.qrHook;window.qrHook=null;h(t);return}
+function done(t){if(!document.getElementById("qrs"))return;beep();close();if(window.qrHook){var h=window.qrHook;window.qrHook=null;h(t);return}
 var sm=/jumlati-store-(\d+)/i.exec(String(t||""));
 if(sm){var si=-1;try{si=T.findIndex(function(x){return String(x.no)===String(sm[1]).padStart(3,"0")||+x.no===+sm[1]})}catch(_){si=+sm[1]-1}
 if(si>=0){var gb=document.createElement("button");gb.dataset.s=si;gb.style.display="none";document.body.appendChild(gb);gb.click();gb.remove();return}
@@ -4101,7 +4105,7 @@ acctV=function(){var h=_a();if(!rd("jk_session",{}).ph)return h;
  return h};
 var _p=window.profV;
 window.profV=function(){var h=_p();if(!rd("jk_session",{}).ph)return h;
- return h.replace('</div></div><div class="card"','</div></div><div class="card"').replace(/^(<div style="height:14px"><\/div><div class="card" style="padding:6px 16px">)/,'$1<div class="oh" style="padding:12px 0;border-bottom:1px solid var(--line)"><small>النقاط</small><b>'+window.jkMyPoints()+'</b></div>')};
+ return h.replace('</div></div><div class="card"','</div></div><div class="card"').replace('<div style="padding:12px 0"><small style="display:block;margin-bottom:8px">','<div class="oh" style="padding:12px 0;border-bottom:1px solid var(--line)"><small>النقاط</small><b>'+window.jkMyPoints()+'</b></div><div style="padding:12px 0"><small style="display:block;margin-bottom:8px">')};
 })();
 </script>
 <style id="sb-v2">
@@ -5194,10 +5198,11 @@ var t=o.cs.filter(function(c){return+c.getAttribute("data-st")==o.cur&&(c.hasAtt
 p.querySelector(".wz-bar").innerHTML=o.all.map(function(n,i){return'<span'+(i<=o.idx?' class="on"':'')+'></span>'}).join("");
 p.querySelector(".wz-n").textContent="الخطوة "+(o.idx+1)+" من "+o.all.length;
 p.querySelector(".wz-t").textContent=t?(t.hasAttribute("data-wt")?t.getAttribute("data-wt"):t.querySelector(".ap-t").textContent.replace("*","").trim()):"";
-var r=p.parentNode.querySelector(".bz-r");if(!r)return;
+var r=p.parentNode.querySelector(".bz-r")||document.getElementById("nspbar");if(!r)return;
 var nx=r.querySelector(".wz-next"),pv=r.querySelector(".wz-prev"),sb=r.querySelector(".bz-p:not(.wz-next)"),cn=r.querySelector(".bz-sw:not(.wz-prev)");
 if(nx)nx.hidden=last;if(sb)sb.hidden=!last;if(pv)pv.hidden=o.idx==0;if(cn)cn.hidden=o.idx!=0}
 function refresh(){[].forEach.call(document.querySelectorAll(".wz-p"),render)}
+window.wzRefresh=refresh;
 function bad(el,msg){if(el){el.classList.add("wz-err");if(el.focus)el.focus();el.addEventListener("input",function f(){el.classList.remove("wz-err");el.removeEventListener("input",f)})}
 try{if(typeof toast=="function")toast(msg)}catch(x){}return false}
 function val(cur){var g=function(i){return document.getElementById(i)};
@@ -5207,7 +5212,7 @@ return true}
 function top(p){var sc=p.closest("#nsw");if(sc)sc.scrollTop=0;else window.scrollTo(0,0)}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".wz-next,.wz-prev");
 if(!b){setTimeout(refresh,0);return}
-var r=b.closest(".bz-r");var p=r&&r.parentNode.querySelector(".wz-p");if(!p)return;var o=info(p);
+var r=b.closest(".bz-r");var p=r&&(r.parentNode.querySelector(".wz-p")||document.querySelector(".wz-p"));if(!p)return;var o=info(p);
 if(b.classList.contains("wz-next")){if(!val(o.cur))return;p.dataset.step=o.all[Math.min(o.idx+1,o.all.length-1)]}
 else p.dataset.step=o.all[Math.max(o.idx-1,0)];
 render(p);top(p)});
@@ -6297,6 +6302,9 @@ body .nsp{flex:1 0 auto!important;min-height:100dvh!important;display:flex!impor
 body .nsp .nsp-c{flex:1 0 auto!important;display:flex!important;flex-direction:column!important;min-height:0!important}
 body .nsp .nsp-c .bz-r{margin:auto -12px 0!important;width:auto!important;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))!important}
 </style>
+<style id="nsp-bar-nojump">/* الشريط الأصلي داخل الصفحة مخفي دائمًا، والنسخة الثابتة (#nspbar) في أسفل الشاشة هي التي تظهر؛ فلا تحدث قفزة */
+html body .nsp.nsp .nsp-c .bz-r{display:none!important}
+#nspbar{display:flex!important}</style>
 <script id="nsp-portal-bar">
 (function(){
 var CSS="position:fixed;left:0;right:0;bottom:0;top:auto;margin:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid #EEE6E2;display:flex;gap:10px;z-index:9999;box-sizing:border-box;width:100%";
@@ -6309,10 +6317,13 @@ function tick(){
   src.setAttribute("style",CSS);
   document.body.appendChild(src);
   document.body.style.setProperty("padding-bottom","0","important");
+  if(window.wzRefresh)window.wzRefresh();
  }else if(old&&!document.querySelector(".nsp")){
   old.remove();
  }
 }
+try{new MutationObserver(tick).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
+tick();
 setInterval(tick,250);
 })();
 </script>
@@ -6321,6 +6332,21 @@ setInterval(tick,250);
 #nspbar .bz-sw{flex:0 0 110px}
 </style>
 <style id="wl-add-left">.wl-ft{justify-content:flex-end!important}</style>
+<style id="no-zoom">
+/* منع تقريب الصفحة (iOS) عند التركيز على الحقول: أي حقل أصغر من 16px يُكبَّر تلقائيًا في سفاري */
+html body input:not(#nz1):not(#nz2):not(#nz3):not(#nz4):not(#nz5):not(#nz6):not(#nz7):not(#nz8),html body select:not(#nz1):not(#nz2):not(#nz3):not(#nz4):not(#nz5):not(#nz6):not(#nz7):not(#nz8),html body textarea:not(#nz1):not(#nz2):not(#nz3):not(#nz4):not(#nz5):not(#nz6):not(#nz7):not(#nz8){font-size:16px!important;touch-action:manipulation}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+</style>
+<script id="no-zoom-js">
+(function(){
+var m=document.querySelector('meta[name="viewport"]');
+if(m)m.setAttribute("content","width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover");
+function fix(t){try{if(t&&/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)&&parseFloat(getComputedStyle(t).fontSize)<16)t.style.setProperty("font-size","16px","important")}catch(e){}}
+document.addEventListener("focusin",function(e){fix(e.target)},true);
+document.addEventListener("touchstart",function(e){fix(e.target)},{passive:true,capture:true});
+["gesturestart","gesturechange","gestureend"].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault()},{passive:false})});
+})();
+</script>
 </body>
 <script>(function(){var d=document.documentElement,n=0;function go(){if(n)return;n=1;requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.remove("jkb")})})}setTimeout(go,2500);go();window.addEventListener("load",go)})();</script>
 </html>
