@@ -1406,14 +1406,14 @@ if(window.visualViewport){visualViewport.addEventListener('resize',fix);visualVi
 #lg #lgr #rc{padding:24px 46px 8px;text-align:center;letter-spacing:.4em;font-size:22px;font-weight:800}
 </style>
 <div id="lg" role="dialog" aria-modal="true" aria-label="تسجيل الدخول"><div class="w">
-<div class="hero"><div class="dc" id="lgdc"></div><img id="lgi" alt=""><span class="wm">جملتي kr</span></div>
+<div class="hero"><div class="dc" id="lgdc"></div><img id="lgi" alt=""><span class="wm">جملتي kr</span><span class="tg">سوق الجملة بين يديك</span></div>
 <div class="mn">
 <div class="seg" role="tablist"><button type="button" role="tab" data-m="in" class="on">تسجيل الدخول</button><button type="button" role="tab" data-m="up">حساب جديد</button></div>
 <h1 id="lgh" class="tx">مرحباً بعودتك</h1>
 <p class="sbt tx" id="lgp">سجّل دخولك لمتابعة طلبات الجملة</p>
 <form id="lgf" novalidate autocomplete="on">
 <div class="fl" id="lgn" hidden><input id="lgname" placeholder=" " autocomplete="name"><label for="lgname">الاسم أو اسم المحل</label></div>
-<div class="fl cc" id="lgphb"><input id="lgph" type="tel" inputmode="numeric" enterkeyhint="next" autocomplete="tel" placeholder=" " dir="ltr" style="text-align:right"><label for="lgph">رقم الهاتف</label><select id="lgcc" class="ccs" aria-label="رمز الدولة" dir="ltr"><option value="218" data-f="🇱🇾" selected>+218</option><option value="20" data-f="🇪🇬">+20</option><option value="216" data-f="🇹🇳">+216</option><option value="213" data-f="🇩🇿">+213</option><option value="966" data-f="🇸🇦">+966</option><option value="971" data-f="🇦🇪">+971</option><option value="90" data-f="🇹🇷">+90</option></select></div>
+<div class="fl cc" id="lgphb"><input id="lgph" type="tel" inputmode="numeric" enterkeyhint="next" autocomplete="tel" placeholder=" " dir="ltr" style="text-align:right"><label for="lgph">رقم الهاتف</label><select id="lgcc" class="ccs" aria-label="رمز الدولة" dir="ltr"><option value="218" data-f="🇱🇾" selected>+218</option></select></div>
 <div class="fl pw" id="lgpwb"><input id="lgpw" type="password" enterkeyhint="go" autocomplete="current-password" placeholder=" "><label for="lgpw">كلمة المرور</label><button type="button" class="eye" id="lgeye" aria-label="إظهار كلمة المرور"></button></div>
 <div class="fl" id="lgc" hidden><input id="lgpw2" type="password" autocomplete="new-password" placeholder=" "><label for="lgpw2">تأكيد كلمة المرور</label></div>
 <div class="er-t" id="lge" role="alert" aria-live="polite"></div>
@@ -1427,7 +1427,7 @@ if(window.visualViewport){visualViewport.addEventListener('resize',fix);visualVi
 <div class="r-hero"><span class="r-ico"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span></div>
 <h2 id="rh"></h2><p class="r-p" id="rpt"></p>
 <form id="rf" novalidate>
-<div class="fl cc" id="rphb"><input id="rph" type="tel" inputmode="numeric" enterkeyhint="send" autocomplete="tel" placeholder=" " dir="ltr" style="text-align:right"><label for="rph">رقم الهاتف</label><select id="rcc" class="ccs" aria-label="رمز الدولة" dir="ltr"><option value="218" data-f="🇱🇾" selected>+218</option><option value="20" data-f="🇪🇬">+20</option><option value="216" data-f="🇹🇳">+216</option><option value="213" data-f="🇩🇿">+213</option><option value="966" data-f="🇸🇦">+966</option><option value="971" data-f="🇦🇪">+971</option><option value="90" data-f="🇹🇷">+90</option></select></div>
+<div class="fl cc" id="rphb"><input id="rph" type="tel" inputmode="numeric" enterkeyhint="send" autocomplete="tel" placeholder=" " dir="ltr" style="text-align:right"><label for="rph">رقم الهاتف</label><select id="rcc" class="ccs" aria-label="رمز الدولة" dir="ltr"><option value="218" data-f="🇱🇾" selected>+218</option></select></div>
 <div class="fl" id="rcb" hidden><input id="rc" type="text" inputmode="numeric" maxlength="6" enterkeyhint="done" autocomplete="one-time-code" placeholder=" " dir="ltr"><label for="rc">رمز التحقق</label></div>
 <div class="fl" id="rpb" hidden><input id="rpw" type="password" autocomplete="new-password" placeholder=" "><label for="rpw">كلمة المرور الجديدة</label></div>
 <div class="fl" id="rp2b" hidden><input id="rpw2" type="password" autocomplete="new-password" placeholder=" "><label for="rpw2">تأكيد كلمة المرور</label></div>
@@ -1449,7 +1449,7 @@ var lg=$l("#lg");(function(){var pos=[["bag","12%","14%",-14],["bottle","78%","1
 $l("#lgdc").innerHTML=pos.map(function(q){return '<span style="position:absolute;right:'+q[1]+';top:'+q[2]+';transform:rotate('+q[3]+'deg)">'+ic(q[0])+'</span>'}).join("")})();$l("#lgi").src=document.querySelector(".top .logo").src;
 function rd(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
 function wr(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-var CCS={"218":["ليبيا",/^9[1-6]\d{7}$/,"0912345678"],"20":["مصر",/^1[0125]\d{8}$/,"01012345678"],"216":["تونس",/^[2459]\d{7}$/,"20123456"],"213":["الجزائر",/^[567]\d{8}$/,"0551234567"],"966":["السعودية",/^5\d{8}$/,"0512345678"],"971":["الإمارات",/^5\d{8}$/,"0501234567"],"90":["تركيا",/^5\d{9}$/,"05321234567"]};
+var CCS={"218":["ليبيا",/^9[1-6]\d{7}$/,"0912345678"]};
 var CCK="jk_cc";
 try{localStorage.removeItem(CCK)}catch(e){}
 function fitCc(cs,ps){var s=$l(cs),i=$l(ps),sp=document.createElement("span");sp.style.cssText="position:absolute;visibility:hidden;white-space:pre;font:700 16px Cairo,Tahoma,Arial,sans-serif";sp.style.fontFamily="inherit";sp.textContent="+"+s.value;document.body.appendChild(sp);var w=Math.ceil(sp.getBoundingClientRect().width)+36;sp.remove();s.style.width=w+"px";i.style.setProperty("padding-left",(w+16)+"px","important")}
@@ -6612,6 +6612,15 @@ body .bz:has(>.mg-top),body .bz:has(>.ms-bar),body .em:has(>.em-bar),body .dbt-p
  padding-top:calc(var(--dbh) + env(safe-area-inset-top,0px) + 14px)!important}
 body .ok-w .mg-top{display:none!important}
 body .ok-w:has(>.mg-top){padding-top:0!important}
+/* تصغير نص المدينة (طرابلس) في شريط البحث */
+body .search #loc{font-size:0!important;padding:4px 8px!important}
+html body .search #loc #city#city#city#city#city#city#city#city#city#city#city#city#city#city#city#city,html body .search #loc #city#city#city#city#city#city#city#city#city#city#city#city#city#city#city#city:focus,html body .search #loc #city#city#city#city#city#city#city#city#city#city#city#city#city#city#city#city:active{font-size:16px!important;font-weight:700!important;line-height:1.2!important;transform:scale(.90625)!important;transform-origin:center!important;margin:-1px -2.5px!important;max-width:110px!important;outline:0!important}
+html body #sb:has(#loc:focus-within){box-shadow:0 6px 20px rgba(120,40,30,.10)!important;border:0!important}
+</style>
+<style id="nsp-top-fix">
+/* معالج إنشاء المتجر: الشريط العلوي ثابت (fixed) فنحجز له مكانًا حتى لا يغطي أول البطاقة */
+html body .nsp.nsp{padding-top:calc(var(--dbh,56px) + env(safe-area-inset-top,0px) + 14px)!important}
+html body .nsp.nsp:has(.wz-p[data-step="2"]){padding-top:calc(env(safe-area-inset-top,0px) + 8px)!important}
 </style>
 </body>
 <script>(function(){var d=document.documentElement,n=0;function go(){if(n)return;n=1;requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.remove("jkb")})})}setTimeout(go,2500);go();window.addEventListener("load",go)})();</script>
