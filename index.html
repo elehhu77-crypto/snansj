@@ -6584,6 +6584,27 @@ html body .cu-a button{font-size:12px!important;min-height:38px!important}
 <style id="ds-card-pb">#dbw#dbw#dbw#dbw#dbw#dbw#dbw .bz-m:has(#dasq) .ds-card{padding:20px 18px 14px!important}</style>
 <style id="st-or-off">html body #nsw .ds-or{display:none!important}#nsw#nsw#nsw#nsw#nsw#nsw .bz-m:has(#stbox) .st-qr{margin-top:16px!important}</style>
 <style id="ds-or-off">html body #dbw .ds-or{display:none!important}html body #dbw #daqr{margin-top:14px!important}</style>
+<style id="top-bar-fix">
+/* إصلاح نزول الشريط العلوي: مساحة النوتش كانت تُحسب مرتين (الحاوية + الشريط) */
+#nsw#nsw#nsw#nsw#nsw#nsw#nsw#nsw .bz-m:has(.fp-h),
+#cuw#cuw#cuw#cuw#cuw#cuw#cuw#cuw .bz-m:has(.fp-h),
+#dbw#dbw#dbw#dbw#dbw#dbw#dbw#dbw .bz-m:has(.fp-h),
+#mnw#mnw#mnw#mnw#mnw#mnw#mnw#mnw .bz-m:has(.fp-h),
+#nsw#nsw#nsw#nsw#nsw#nsw#nsw#nsw .bz-m:has(.ms-bar),
+#cuw#cuw#cuw#cuw#cuw#cuw#cuw#cuw .bz-m:has(.ms-bar),
+#dbw#dbw#dbw#dbw#dbw#dbw#dbw#dbw .bz-m:has(.ms-bar),
+#mnw#mnw#mnw#mnw#mnw#mnw#mnw#mnw .bz-m:has(.ms-bar){padding-top:0!important}
+#nsw#nsw#nsw#nsw#nsw#nsw#nsw#nsw .bz-m .fp-h,
+#cuw#cuw#cuw#cuw#cuw#cuw#cuw#cuw .bz-m .fp-h,
+#dbw#dbw#dbw#dbw#dbw#dbw#dbw#dbw .bz-m .fp-h,
+#mnw#mnw#mnw#mnw#mnw#mnw#mnw#mnw .bz-m .fp-h{margin-top:0!important}
+html body .bz .mg-top{padding-top:8px!important;top:env(safe-area-inset-top,0px)!important}
+body:has(#v .bz .mg-top)::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--card);z-index:7}
+#wsh#wsh#wsh.ctr .p:has(>.h){padding-top:0!important}
+#wsh#wsh#wsh.dn-pg.ctr .p:has(>.h){padding-top:0!important}
+#wsh#wsh#wsh.ctr .p>.h{margin-top:0!important}
+</style>
+<style id="top-bar-fix2">body:has(#v .ckbar)::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--card);z-index:7}</style>
 </body>
 <script>(function(){var d=document.documentElement,n=0;function go(){if(n)return;n=1;requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.remove("jkb")})})}setTimeout(go,2500);go();window.addEventListener("load",go)})();</script>
 </html>
