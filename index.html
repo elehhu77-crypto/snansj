@@ -6587,6 +6587,8 @@ html body .cu-a button{font-size:12px!important;min-height:38px!important}
 <style id="top-safe-fix">
 /* الصفحة الجذر بلا padding علوي؛ كل شريط علوي يضيف منطقة النوتش لنفسه مرة واحدة فيبقى ثابتاً في الأعلى */
 :root{padding-top:0!important}
+html body{min-height:100vh!important;min-height:calc(100dvh + 1px)!important}
+html.sv-on body.sv{min-height:calc(100dvh + 1px)}
 .ms-bar,.dbt-bar{padding-top:calc(10px + env(safe-area-inset-top,0px))!important}
 .em-bar{top:0!important;padding-top:calc(10px + env(safe-area-inset-top,0px))!important}
 .ckbar{padding-top:calc(8px + env(safe-area-inset-top,0px))!important}
