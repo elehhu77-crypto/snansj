@@ -126,7 +126,7 @@ setInterval(check,CFG.RECHECK_MS);
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap"></noscript>
 <style>
 :root{--font:"Cairo",Tahoma,Arial,sans-serif;--red:#D63323;--red2:#A8281B;--yel:#F7DC6F;--bg:#F6F2F0;--card:#fff;--ink:#1F1514;--mut:#76635E;--line:#EAE2DE;--tf:#FFF3C4;--tc:#FDE3DE;--ok:#1E8E4E;
-box-sizing:border-box;padding-top:0}
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171010;--card:#241817;--ink:#FFF1EC;--mut:#BFA7A0;--line:#3A2724;--tf:#4A4120;--tc:#4A2420;--ok:#5FD08B}}
 :root[data-theme="dark"]{--bg:#171010;--card:#241817;--ink:#FFF1EC;--mut:#BFA7A0;--line:#3A2724;--tf:#4A4120;--tc:#4A2420;--ok:#5FD08B}
 *,*::before,*::after,input,select,textarea,button,option{font-family:var(--font)!important}
@@ -1935,7 +1935,7 @@ h2.hs{margin:6px 0 8px}
 .chips.fcw{margin-top:14px}
 .chips.fcw{margin-bottom:12px}
 /* fixed brand row (logo, name, icons); search + city scroll away */
-.top{position:relative!important;top:auto!important;z-index:auto!important;transform:none!important;will-change:auto!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding-top:var(--rh,62px)!important}
+.top{position:relative!important;top:auto!important;z-index:auto!important;transform:none!important;will-change:auto!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding-top:calc(var(--rh,62px) - env(safe-area-inset-top,0px))!important}
 .top>.row{position:fixed;top:0;left:0;right:0;max-width:520px;margin:0 auto;z-index:40;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 8px;background:var(--bg);box-shadow:0 1px 0 var(--line)}
 .top>.search{margin-top:14px}
 /* hide checkmark next to store names */
@@ -3109,7 +3109,7 @@ window.__pkOk={id:q.id,at:new Date().toISOString(),bal:bal,paid:paid,refund:refu
 if(tab!="pkg"){go("pkg")}else{render()}window.scrollTo(0,0)};
 (function(){var st=document.createElement("style");st.textContent=[
 ".ok-w .mg-top{display:none}.ok-w{position:relative;overflow:hidden;min-height:78vh}",
-".ok-top{text-align:center;padding:calc(7vh + 70px) 0 20px}",
+".ok-top{text-align:center;padding:calc(7vh + 40px) 0 20px}",
 ".ok-ring{width:84px;height:84px;margin:0 auto 16px;border-radius:50%;background:rgba(34,197,94,.14);display:grid;place-items:center;animation:okb .6s ease-out both}.ok-ring svg{width:66px;height:66px}",
 ".ok-cir{stroke:#22C55E;stroke-width:5;stroke-linecap:round;stroke-dasharray:277;stroke-dashoffset:277;animation:okd .7s .1s ease-out forwards;transform:rotate(-90deg);transform-origin:50% 50%}",
 ".ok-tick{stroke:#22C55E;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:okd .45s .65s ease-out forwards}",
@@ -4935,7 +4935,7 @@ document.addEventListener("input",function(e){var q=e.target;if(!q||q.id!="mnsq"
 </style>
 <script>document.addEventListener("click",function(e){var t=e.target;if(t&&t.id==="pkm")t.remove()});</script>
 <style id="wsh-receipt">
-#wsh.ctr .dn.rc{margin-top:calc(env(safe-area-inset-top,0px) + 64px);padding:0;text-align:center}
+#wsh.ctr .dn.rc{margin-top:calc(4vh + 30px);padding:0;text-align:center}
 #wsh .rc-ck{width:84px;height:84px;border-radius:50%;margin:0 auto 16px;display:grid;place-items:center;background:color-mix(in srgb,var(--ok) 12%,transparent);animation:rcr .5s cubic-bezier(.2,1,.3,1) both}
 #wsh .rc .ck2{width:60px;height:60px;margin:0;background:var(--ok);box-shadow:0 8px 20px color-mix(in srgb,var(--ok) 35%,transparent)}
 #wsh .rc .ck2 svg{width:30px;height:30px;stroke-width:3}
@@ -6584,17 +6584,6 @@ html body .cu-a button{font-size:12px!important;min-height:38px!important}
 <style id="ds-card-pb">#dbw#dbw#dbw#dbw#dbw#dbw#dbw .bz-m:has(#dasq) .ds-card{padding:20px 18px 14px!important}</style>
 <style id="st-or-off">html body #nsw .ds-or{display:none!important}#nsw#nsw#nsw#nsw#nsw#nsw .bz-m:has(#stbox) .st-qr{margin-top:16px!important}</style>
 <style id="ds-or-off">html body #dbw .ds-or{display:none!important}html body #dbw #daqr{margin-top:14px!important}</style>
-<style id="top-safe-fix">
-/* الصفحة الجذر بلا padding علوي؛ كل شريط علوي يضيف منطقة النوتش لنفسه مرة واحدة فيبقى ثابتاً في الأعلى */
-:root{padding-top:0!important}
-html body{min-height:100vh!important;min-height:calc(100dvh + 1px)!important}
-html.sv-on body.sv{min-height:calc(100dvh + 1px)}
-.ms-bar,.dbt-bar{padding-top:calc(10px + env(safe-area-inset-top,0px))!important}
-.em-bar{top:0!important;padding-top:calc(10px + env(safe-area-inset-top,0px))!important}
-.ckbar{padding-top:calc(8px + env(safe-area-inset-top,0px))!important}
-#wsh.ctr.dn-pg .p{padding-top:calc(64px + env(safe-area-inset-top,0px))!important}
-#nsw#nsw>.bz-m:has(.fp-h),#pkm#pkm>.bz-m:has(.fp-h),#cuw#cuw>.bz-m:has(.fp-h),#dbw#dbw>.bz-m:has(.fp-h),#mnw#mnw>.bz-m:has(.fp-h){padding-top:0!important}
-</style>
 </body>
 <script>(function(){var d=document.documentElement,n=0;function go(){if(n)return;n=1;requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.remove("jkb")})})}setTimeout(go,2500);go();window.addEventListener("load",go)})();</script>
 </html>
