@@ -741,7 +741,7 @@ const head=tf!==null?`<div class="card tc2"><button class="av" data-s="${tf}" ar
 return head+`<div class="cats">${cs.map(c=>`<button class="cat" data-c="${c[0]}" aria-pressed="${cat==c[0]}"><span class="ic ${c[0]}">${ic(c[2])}</span><span>${c[1]}<small>${P.filter(p=>p.c==c[0]&&(tf===null||p.t==tf)).length} منتجات</small></span></button>`).join("")}</div>
 <h2>${cat=="all"?"كل المنتجات":cat=="f"?"مواد غذائية":"مواد تنظيف"}</h2>
 ${L.length?`<div class="grid">${L.map(card).join("")}</div>`:`<div class="empty">${ic("search")}<p>ما لقينا نتائج. جرّب كلمة ثانية.</p></div>`}`}
-function cartV(){if(!cnt())return `<div class="empty big"><div class="art"><i class="d d1"></i><i class="d d2"></i><i class="d d3"></i><div class="m">${ic("cart")}</div></div><h3>قائمة نواقصي فارغة</h3><p>ابدأ بتصفح المتاجر وأضف المنتجات التي تحتاجها بأسعار الجملة</p><button class="cta2" data-n="home">${ic("store")}تصفح المتاجر</button></div>`;
+function cartV(){if(!cnt())return `<div class="empty big"><div class="art"><i class="d d1"></i><i class="d d2"></i><i class="d d3"></i><div class="m">${ic("cart")}</div></div><h3>قائمة نواقصي فارغة</h3><p>ابدأ بتصفح المتاجر وأضف المنتجات</p><button class="cta2" data-n="home">${ic("store")}تصفح المتاجر</button></div>`;
 const sids=[...new Set(Object.keys(cart).map(i=>P.find(x=>x.id==i).t))];
 const cstep=p=>{const q=cart[p.id];return `<div class="qs"><button data-m="${p.id}" aria-label="${q<=jkMin(p)?"حذف":"إنقاص"}">${ic(q<=jkMin(p)?"trash":"minus")}</button><b>${q}</b><button data-a="${p.id}" aria-label="زيادة">${ic("plus")}</button></div>`};
 const rows=sids.map(si=>{const t=T[si],its=Object.keys(cart).map(i=>P.find(x=>x.id==i)).filter(p=>p.t==si),sub=its.reduce((a,p)=>a+jkLine(p),0),low=false;
@@ -6488,6 +6488,7 @@ html body .cu-c .pt-s{font-size:12px!important}
 html body .cu-c .pt-s b{font-size:12.5px!important}
 html body .cu-a button{font-size:12px!important;min-height:38px!important}
 </style>
+<style id="ds-or-off">html body #dbw .ds-or{display:none!important}html body #dbw #daqr{margin-top:14px!important}</style>
 </body>
 <script>(function(){var d=document.documentElement,n=0;function go(){if(n)return;n=1;requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.remove("jkb")})})}setTimeout(go,2500);go();window.addEventListener("load",go)})();</script>
 </html>
