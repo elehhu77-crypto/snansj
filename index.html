@@ -2254,7 +2254,7 @@ else{var a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download
 .qz-ac{display:flex;justify-content:center;gap:28px;margin-top:22px}
 .qz-ac button{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:64px}
 .qz-ac .b{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);transition:transform .12s;box-shadow:0 4px 12px rgba(120,40,30,.08)}
-.qz-ac .b.pr{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 8px 18px rgba(168,40,27,.32)}
+.qz-ac .b.pr{background:#fff;border-color:var(--line);color:var(--red);box-shadow:0 4px 12px rgba(120,40,30,.08)}
 .qz-ac button:active .b{transform:scale(.92)}
 .qz-ac .b svg.i{width:24px;height:24px}
 .qz-ac em{font-style:normal;font-size:12.5px;font-weight:700;color:var(--mut)}
@@ -3035,7 +3035,7 @@ return '<div class="bz pg-w ok-w"><div class="ok-cfw">'+cf+'</div>'
 +'<section class="ok-list">'
 +'<div class="ok-li"><span>المتجر</span><b>'+(st0.n||"متجرك")+'</b></div>'
 +'<div class="ok-li"><span>الباقة</span><b>'+op.n+'</b></div>'
-+'<div class="ok-li"><span>المبلغ</span><b>'+D(op.pr)+'</b></div>'
++(o.refund>0?'<div class="ok-li"><span>المبلغ</span><b>لا يُسترجع أي مبلغ</b></div>':'<div class="ok-li"><span>المبلغ</span><b>'+D(o.paid!=null?o.paid:op.pr)+'</b></div>')
 +'<div class="ok-li"><span>ينتهي في</span><b>'+ofd(oe)+'</b></div></section>'
 +'<button class="ok-btn" data-pkdone="1">عرض اشتراكي</button></div>'
 }}
@@ -3048,7 +3048,6 @@ var left=Math.max(0,Math.ceil((d1.getTime()-Date.now())/864e5));
 return '<div class="bz pg-w"><div class="mg-top">'+BK+'<b>اشتراكي</b><span style="width:38px;flex:none"></span></div>'
 +'<section class="sb-h"><i class="sb-o1"></i><i class="sb-o2"></i><span class="sb-wm">'+CR+'</span>'
 +'<div class="sb-r1"><span class="sb-ic">'+CR+'</span><div class="sb-nm"><small>باقتك الحالية</small><b>'+cp.n+'</b></div><em class="sb-st"><i></i>فعّالة</em></div>'
-+'<div class="sb-pr"><b>'+cp.pr+'</b><span>د.ل / شهرياً</span></div>'
 +'<div class="sb-bar"><div class="sb-tr"><i style="width:'+Math.max(4,Math.min(100,Math.round((30-left)/30*100)))+'%"></i></div><div class="sb-bl"><span>المتبقي <b>'+left+' يوماً</b></span><span>يتجدد '+fd(d1)+'</span></div></div></section>'
 +'<div class="sb-dt"><div><span class="sb-di"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></span><small>تاريخ الاشتراك</small><b>'+fd(d0)+'</b></div><div><span class="sb-di"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v4h-4"/></svg></span><small>التجديد القادم</small><b>'+fd(d1)+'</b></div></div>'
 +'<section class="sb-ft"><div class="sb-fh">مزايا باقتك</div><ul>'+cp.ft.map(function(x){return '<li><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>'+x+'</li>'}).join("")+'</ul></section>'
@@ -3070,8 +3069,9 @@ function dlg(h){var o=document.getElementById("pkm");if(o)o.remove();var d=docum
 function cls(){var o=document.getElementById("pkm");if(o)o.remove()}
 function row(k,v,c){return '<div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-size:14.5px"><span style="color:var(--mut);font-weight:600">'+k+'</span><b'+(c?' style="color:'+c+'"':'')+'>'+v+'</b></div>'}
 function D(n){return f(n*1000)}
-window.pkSuccess=function(q){var bal=window.WALLET_BAL?window.WALLET_BAL():0;
-window.__pkOk={id:q.id,at:new Date().toISOString(),bal:bal};
+function pkDue(pl){var i=window.mgiGet(),c=window.pkCurG(i),cp=c&&c!=pl.id?window.PKS.find(function(p){return p.id==c}):null,cr=cp?cp.pr:0;return{cp:cp,cr:cr,due:Math.max(0,pl.pr-cr),refund:Math.max(0,cr-pl.pr)}}
+window.pkSuccess=function(q,paid,refund){var bal=window.WALLET_BAL?window.WALLET_BAL():0;
+window.__pkOk={id:q.id,at:new Date().toISOString(),bal:bal,paid:paid,refund:refund||0};
 if(tab!="pkg"){go("pkg")}else{render()}window.scrollTo(0,0)};
 (function(){var st=document.createElement("style");st.textContent=[
 ".ok-w .mg-top{display:none}.ok-w{position:relative;overflow:hidden;min-height:78vh}",
@@ -3095,17 +3095,17 @@ document.addEventListener("click",function(e){var pb=e.target.closest&&e.target.
 document.addEventListener("click",function(e){
 var b=e.target.closest("button");if(!b)return;var d=b.dataset;
 if(d.pkb){var pl=window.PKS.find(function(p){return p.id==d.pkb});if(!pl)return;
-var bal=window.WALLET_BAL?window.WALLET_BAL():0;
-if(bal<pl.pr){dlg('<div class="pkc pkn"><div class="pkc-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="30" height="30"><path d="M16 7V5.5A1.5 1.5 0 0 0 14.5 4H5a2 2 0 0 0-2 2"/><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M16.5 13.5h2"/></svg></div><h3>رصيد المحفظة غير كافٍ</h3><p>اشحن محفظتك ثم أعد الاشتراك في باقة '+pl.n+'</p><div class="pkc-c"><span class="pkc-n">المبلغ الناقص</span><span class="pkc-p"><b>'+D(pl.pr-bal)+'</b></span><div class="pkn-bar"><i style="width:'+Math.max(0,Math.min(100,Math.round(bal/pl.pr*100)))+'%"></i></div><div class="pkn-lg"><span>رصيدك '+D(bal)+'</span><span>سعر الباقة '+D(pl.pr)+'</span></div></div></div><div class="bz-r pkn-r"><button class="bz-p" data-pkw="1">شحن المحفظة</button><button class="bz-sw" data-pkx="1">إغلاق</button></div>');return}
-dlg('<div class="pkc pkn pkq"><div class="pkc-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="30" height="30"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></div><h3>تأكيد الاشتراك</h3><p>سيتم خصم سعر الباقة من رصيد محفظتك</p><div class="pkc-c"><span class="pkq-t">باقة '+pl.n+'</span><span class="pkc-p"><b>'+D(pl.pr)+'</b><small>شهرياً</small></span></div></div><div class="bz-r pkn-r"><button class="bz-p" data-pkc="'+pl.id+'">تأكيد الاشتراك</button><button class="bz-sw" data-pkx="1">إلغاء</button></div>');return}
+var bal=window.WALLET_BAL?window.WALLET_BAL():0;var qd=pkDue(pl),due=qd.due;
+if(bal<due){dlg('<div class="pkc pkn"><div class="pkc-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="30" height="30"><path d="M16 7V5.5A1.5 1.5 0 0 0 14.5 4H5a2 2 0 0 0-2 2"/><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M16.5 13.5h2"/></svg></div><h3>رصيد المحفظة غير كافٍ</h3><p>اشحن محفظتك ثم أعد الاشتراك في باقة '+pl.n+'</p><div class="pkc-c"><span class="pkc-n">المبلغ الناقص</span><span class="pkc-p"><b>'+D(due-bal)+'</b></span><div class="pkn-bar"><i style="width:'+Math.max(0,Math.min(100,Math.round(bal/(due||1)*100)))+'%"></i></div><div class="pkn-lg"><span>رصيدك '+D(bal)+'</span><span>المطلوب '+D(due)+'</span></div></div></div><div class="bz-r pkn-r"><button class="bz-p" data-pkw="1">شحن المحفظة</button><button class="bz-sw" data-pkx="1">إغلاق</button></div>');return}
+dlg('<div class="pkc pkn pkq"><div class="pkc-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="30" height="30"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></div><h3>تأكيد الاشتراك</h3><p>'+(qd.refund>0?'لن يتم استرجاع أي مبلغ من باقتك الحالية':'سيتم خصم المبلغ المتبقي من رصيد محفظتك')+'</p><div class="pkc-c"><span class="pkq-t">باقة '+pl.n+'</span>'+(qd.cp&&!(qd.refund>0)?'<div style="font-size:13px;line-height:2;margin:6px 0"><div style="display:flex;justify-content:space-between"><span>سعر الباقة الجديدة</span><b>'+D(pl.pr)+'</b></div><div style="display:flex;justify-content:space-between"><span>خصم باقتك الحالية ('+qd.cp.n+')</span><b>− '+D(qd.cr)+'</b></div></div>':'')+'<span class="pkc-p">'+(qd.refund>0?'<small style="font-size:17px;font-weight:800;color:var(--red)">لا يُسترجع أي مبلغ</small>':'<b>'+D(due)+'</b><small>'+(qd.cp?'المتبقي':'شهرياً')+'</small>')+'</span></div></div><div class="bz-r pkn-r"><button class="bz-p" data-pkc="'+pl.id+'">تأكيد الاشتراك</button><button class="bz-sw" data-pkx="1">إلغاء</button></div>');return}
 if(d.pkall){window.__pkAll=true;render();window.scrollTo(0,0);return}
 if(d.pkback){window.__pkAll=false;render();window.scrollTo(0,0);return}
 if(d.pkx){cls();return}
 if(d.pkw){cls();go("wallet");return}
 if(d.pkc){var q=window.PKS.find(function(p){return p.id==d.pkc});if(!q)return;
-if(!window.WALLET_DEBIT||!window.WALLET_DEBIT(q.pr,"اشتراك باقة "+q.n)){cls();toast("رصيد المحفظة غير كافٍ");return}
+var qq=pkDue(q);if(qq.due>0&&(!window.WALLET_DEBIT||!window.WALLET_DEBIT(qq.due,"اشتراك باقة "+q.n+(qq.cp?" (بعد خصم "+qq.cp.n+")":"")))){cls();toast("رصيد المحفظة غير كافٍ");return}
 try{var pa=JSON.parse(localStorage.getItem("jk_plans"))||{};pa[window.mgiGet()]={id:q.id,at:new Date().toISOString()};localStorage.setItem("jk_plans",JSON.stringify(pa))}catch(x){}
-window.__pkAll=false;cls();window.pkSuccess(q);return}
+window.__pkAll=false;cls();window.pkSuccess(q,qq.due,qq.refund);return}
 if(d.pkdone){window.__pkOk=null;window.__pkAll=false;render();window.scrollTo(0,0);return}
 if(d.pkhome){window.__pkOk=null;window.__pkAll=false;go("mgm");window.scrollTo(0,0);return}
 });
@@ -3325,6 +3325,7 @@ pay:function(gw,amount){return new Promise(function(r){setTimeout(function(){r({
 function dig(s){return String(s||"").replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)}).replace(/[^0-9]/g,"")}
 function fm(n){return typeof f=="function"?f(n*1000):n+" د.ل"}
 window.WALLET_BAL=function(){return W.bal};
+window.WALLET_CREDIT=function(a,title){if(!(a>0))return false;W.bal+=a;W.tx.unshift({t:title,a:a,d:Date.now()});save();return true};
 window.WALLET_DEBIT=function(a,title){if(!(a>0)||W.bal<a)return false;W.bal-=a;W.tx.unshift({t:title,a:-a,d:Date.now()});save();return true};
 function dt(t){var d=new Date(t);return d.toLocaleDateString("en-GB")+" "+d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}
 /* ---- wallet page ---- */
@@ -6434,6 +6435,59 @@ function init(){
 if(document.body)init();else document.addEventListener("DOMContentLoaded",init);
 })();
 </script>
+<style id="loc-fs">html body .search #loc select:not(#nz1):not(#nz2):not(#nz3):not(#nz4):not(#nz5):not(#nz6):not(#nz7):not(#nz8){font-size:14px!important;font-weight:700;max-width:110px}html body .search #loc{padding:5px 9px}</style>
+<style id="sb-gap">html body .sb-h .sb-bar{margin-top:28px!important}</style>
+<style id="dbp-chip-bd">html body .dbp-chip{border:0!important;box-shadow:none!important;background:#fff!important}</style>
+<style id="dfv-fs">
+#dfv#dfv#dfv .dfv-av{width:46px;height:46px;font-size:19px!important;border-radius:14px}
+#dfv#dfv#dfv .dfv-nm b{font-size:15px!important}
+#dfv#dfv#dfv .dfv-nm bdi{font-size:12.5px!important}
+#dfv#dfv#dfv .dfv-tot{padding:14px 16px!important}
+#dfv#dfv#dfv .dfv-tot span{font-size:12.5px!important}
+#dfv#dfv#dfv .dfv-tot b{font-size:22px!important}
+#dfv#dfv#dfv .dfv-ac button{height:42px!important;font-size:12.5px!important}
+#dfv#dfv#dfv .dfv-hd b{font-size:14px!important}
+#dfv#dfv#dfv .dfv-hd small{font-size:11.5px!important}
+#dfv#dfv#dfv .dfv-ic{width:32px!important;height:32px!important;font-size:16px!important}
+#dfv#dfv#dfv .dfv-t b{font-size:13.5px!important}
+#dfv#dfv#dfv .dfv-t small{font-size:11.5px!important}
+#dfv#dfv#dfv .dfv-a{font-size:14px!important}
+#dfv#dfv#dfv .dfv-e{font-size:12.5px!important}
+</style>
+<style id="dbp-fs">
+html body .bz.dbp .dbp-hl small{font-size:12.5px!important}
+html body .bz.dbp .dbp-hl b{font-size:22px!important;letter-spacing:0!important}
+html body .bz.dbp .dbp-hero{min-height:0!important;padding-top:14px!important;padding-bottom:14px!important}
+html body .bz.dbp .dbp-chip{font-size:12.5px!important}
+html body .bz.dbp .dbp-add{font-size:14px!important;height:44px!important;min-height:44px!important}
+html body .bz.dbp .dbp-sb input{font-size:13.5px!important}
+html body .bz.dbp .dbp-add{margin-bottom:0!important}
+html body .bz.dbp .dbp-sb{margin-top:16px!important}
+html body .bz.dbp .dbp-hd b{font-size:14px!important}
+html body .bz.dbp .dbp-hd small{font-size:11.5px!important}
+html body .bz.dbp .dbp-r .dbp-av{width:40px!important;height:40px!important;font-size:16px!important}
+html body .bz.dbp .dbp-r .dbp-n>b{font-size:14px!important}
+html body .bz.dbp .dbp-r .dbp-n>span{font-size:12px!important}
+html body .bz.dbp .dbp-r .dbp-m b{font-size:14px!important}
+html body .bz.dbp .dbp-r .dbp-ak{font-size:10.5px!important}
+</style>
+<style id="cu-fs">
+html body .cu-top b{font-size:15px!important}
+html body .cu-top small{font-size:12px!important}
+html body .cu-add{font-size:12.5px!important;min-height:36px!important;padding:0 14px!important}
+html body #cusq#cusq{font-size:13.5px!important;min-height:44px!important}
+html body .cu-c .bz-av{width:42px!important;height:42px!important;font-size:17px!important}
+html body .cu-c .bz-i b{font-size:14px!important}
+html body .cu-c .bz-i small{font-size:12px!important}
+html body .cu-v{font-size:11px!important}
+html body .cu-d small{font-size:11.5px!important}
+html body .cu-d b{font-size:14px!important}
+html body .cu-c .dk-sw{font-size:13px!important}
+html body .cu-c .dk-sw small{font-size:11.5px!important}
+html body .cu-c .pt-s{font-size:12px!important}
+html body .cu-c .pt-s b{font-size:12.5px!important}
+html body .cu-a button{font-size:12px!important;min-height:38px!important}
+</style>
 </body>
 <script>(function(){var d=document.documentElement,n=0;function go(){if(n)return;n=1;requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.remove("jkb")})})}setTimeout(go,2500);go();window.addEventListener("load",go)})();</script>
 </html>
