@@ -6388,10 +6388,10 @@ function tick(){
  var src=document.querySelector(".nsp .bz-r");
  var old=document.getElementById("nspbar");
  if(src){
-  if(old)old.remove();
-  src.id="nspbar";
-  src.setAttribute("style",CSS);
-  document.body.appendChild(src);
+  if(old&&old!==src)old.remove();
+   src.id="nspbar";
+   if(src.getAttribute("style")!==CSS)src.setAttribute("style",CSS);
+   if(src.parentNode!==document.body)document.body.appendChild(src);
   document.body.style.setProperty("padding-bottom","0","important");
   if(window.wzRefresh)window.wzRefresh();
  }else if(old&&!document.querySelector(".nsp")){
@@ -6626,6 +6626,31 @@ html body .nsp.nsp:has(.wz-p[data-step="2"]){padding-top:calc(env(safe-area-inse
 /* الشريط العلوي: نفس موضع وحجم باقي الصفحات (كان مزاحًا لليمين بسبب هامش سالب) */
 html body .nsp.nsp>.ms-bar{margin:0 auto!important;padding:env(safe-area-inset-top,0px) 16px 0!important;grid-template-columns:40px 1fr 40px!important}
 html body .nsp.nsp>.ms-bar .mg-bk{width:40px!important;height:40px!important}
+</style>
+<style id="nsp-stable-fix">
+/* إيقاف أي حركة للبطاقة/الشريط السفلي في صفحات إضافة المنتج وغيرها من صفحات .nsp */
+body:has(.nsp) .nsp .bz-r,
+body:has(.nsp) .nsp .nsp-c .bz-r,
+#nspbar{
+  animation:none!important;transition:none!important;transform:none!important;
+  position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;
+  margin:0!important;width:100%!important;max-width:100%!important;
+  z-index:9999!important;backface-visibility:hidden;will-change:auto;
+}
+body:has(.nsp) .nsp .nsp-c .wz-p,
+body:has(.nsp) .nsp .nsp-c .ap-card,
+body:has(.nsp) .nsp .nsp-c{
+  animation:none!important;transition:none!important;transform:none!important;
+}
+body:has(.nsp) .nsp{transform:none!important;overflow-anchor:none}
+body:has(.nsp) .nsp .nsp-c{padding-bottom:110px!important}
+html{overflow-anchor:none}
+</style>
+<style id="bz-bar-global-guard">
+/* شريط الأزرار السفلي في كل النوافذ والصفحات: بدون أي حركة أو انتقال أو تحويل تلقائي */
+.bz-r,.bz-r *{animation:none!important;transition:none!important}
+.bz-r{transform:none!important;will-change:auto}
+html,body{overflow-anchor:none}
 </style>
 </body>
 <script>(function(){var d=document.documentElement,n=0;function go(){if(n)return;n=1;requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.remove("jkb")})})}setTimeout(go,2500);go();window.addEventListener("load",go)})();</script>
