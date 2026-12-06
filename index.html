@@ -367,19 +367,26 @@ function emailOf(ph){var d=String(ph).replace(/\D/g,"");if(d.charAt(0)=="0")d="2
 function authCall(path,body){
   return fetch(URL_+path,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(body)})
     .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})}
-function auth(mode,ph,pw,name){
-  var email=emailOf(ph);
-  if(mode=="up")return authCall("/auth/v1/signup",{email:email,password:pw,data:{phone:ph,name:name}}).then(function(x){
-    if(!x.ok){var m=String(x.j.msg||x.j.message||x.j.error_description||"");
-      if(/already|registered/i.test(m))throw"هذا الرقم مسجّل مسبقاً، سجّل الدخول";
-      throw"تعذّر إنشاء الحساب، حاول مجدداً"}
-    if(!x.j.access_token)throw"تعذّر فتح الجلسة: يجب تعطيل «Confirm email» في إعدادات Supabase";
-    saveAuth(parseTok(x.j));return{ph:ph,name:name}});
-  return authCall("/auth/v1/token?grant_type=password",{email:email,password:pw}).then(function(x){
-    if(!x.ok)throw"رقم الهاتف أو كلمة المرور غير صحيحة";
+function signIn(ph,pw){
+  return authCall("/auth/v1/token?grant_type=password",{email:emailOf(ph),password:pw}).then(function(x){
+    if(!x.ok){var m=String(x.j.error_code||x.j.msg||"");
+      if(x.j.error_code=="invalid_credentials"||/invalid/i.test(m))throw"رقم الهاتف أو كلمة المرور غير صحيحة";
+      if(/rate|429/i.test(m)||x.j.code==429)throw"محاولات كثيرة، انتظر قليلاً ثم حاول مجدداً";
+      throw"تعذّر تسجيل الدخول ("+(m||"خطأ")+")"}
     saveAuth(parseTok(x.j));
     var meta=(x.j.user&&x.j.user.user_metadata)||{};
     return{ph:meta.phone||ph,name:meta.name||""}})}
+function auth(mode,ph,pw,name){
+  if(mode!="up")return signIn(ph,pw);
+  /* إنشاء الحساب عبر Edge Function (لا بريد تأكيد ولا حد إرسال) ثم الدخول مباشرة */
+  return fetch(URL_+"/functions/v1/phone-signup",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({phone:ph,password:pw,name:name})})
+    .then(function(r){return r.json().catch(function(){return{}}).then(function(j){return{ok:r.ok,j:j}})})
+    .then(function(x){
+      if(!x.ok){
+        if(x.j.error=="exists")throw"هذا الرقم مسجّل مسبقاً، سجّل الدخول";
+        if(x.j.error=="bad_phone")throw"رقم هاتف بصيغة غير صحيحة";
+        throw"تعذّر إنشاء الحساب ("+(x.j.detail||x.j.error||"خطأ")+")"}
+      return signIn(ph,pw).then(function(u){u.name=u.name||name;return u})})}
 
 window.JKDB={auth:auth,loadOrders:loadOrders,flush:function(){return Q},get failed(){return failed},me:function(){return ME}};
 })();
