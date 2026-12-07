@@ -175,6 +175,13 @@ var q=[],G=window.__jkGate={rel:0,q:q};
    وتجعل قاعدة البيانات هي المصدر الوحيد للحقيقة (تحميل متزامن عند الإقلاع + حفظ فوري في الخلفية). */
 (function(){
 var URL_="https://nphzmrfblrabqkczqgka.supabase.co",KEY="sb_publishable_xeuFG6N7DtZoq6PkrMQC5Q_DkfXWJ4Y";
+/* ---------- بوابة السيرفر (Edge Function: store-api) ---------- */
+var USE_GW=true,GWU=URL_+"/functions/v1/store-api",
+GWT={stores:1,products:1,store_categories:1,store_shipping:1,shipping_zones:1,store_subscriptions:1,plans:1,cities:1,follows:1,store_staff:1,store_customers:1,customer_requests:1,debts:1,debt_payments:1,debt_reminders:1,store_invoices:1,notifications:1,orders:1,wallets:1,wallet_transactions:1,profiles:1,app_versions:1};
+var GWR={place_order:1,subscribe_plan:1,redeem_card:1,request_topup:1,leave_store:1,lookup_user:1};
+function gwOK(path){if(!USE_GW)return false;var r=/^\/rest\/v1\/rpc\/([a-z_]+)$/.exec(path||"");if(r)return !!GWR[r[1]];var m=/^\/rest\/v1\/([a-z_]+)(\?|$)/.exec(path||"");return !!(m&&GWT[m[1]])}
+function gwAuthBody(p,body){return JSON.stringify({a:"auth",p:p,b:body})}
+function gwBody(method,path,body,prefer){return JSON.stringify({m:method,p:path,b:body==null?null:body,pf:prefer||null})}
 var LS=window.localStorage,SP=Storage.prototype,rawGet=SP.getItem,rawSet=SP.setItem,rawRem=SP.removeItem;
 function lget(k){try{return rawGet.call(LS,k)}catch(e){return null}}
 function lset(k,v){try{rawSet.call(LS,k,v)}catch(e){}}
@@ -189,14 +196,14 @@ function parseTok(j){return{at:j.access_token,rt:j.refresh_token,exp:Date.now()+
 function hdr(extra){var h={apikey:KEY,"Content-Type":"application/json"};if(AUTH&&AUTH.at)h.Authorization="Bearer "+AUTH.at;if(extra)for(var k in extra)h[k]=extra[k];return h}
 function refreshSync(){
   if(!AUTH||!AUTH.rt)return false;
-  try{var x=new XMLHttpRequest();x.open("POST",URL_+"/auth/v1/token?grant_type=refresh_token",false);
-    x.setRequestHeader("apikey",KEY);x.setRequestHeader("Content-Type","application/json");x.send(JSON.stringify({refresh_token:AUTH.rt}));
+  try{var x=new XMLHttpRequest();x.open("POST",GWU,false);
+    x.setRequestHeader("apikey",KEY);x.setRequestHeader("Content-Type","application/json");x.send(gwAuthBody("/auth/v1/token?grant_type=refresh_token",{refresh_token:AUTH.rt}));
     if(x.status==200){saveAuth(parseTok(JSON.parse(x.responseText)));return true}}catch(e){}
   return false}
 var refreshing=null;
 function refreshAsync(){
   if(!AUTH||!AUTH.rt)return Promise.reject({message:"no session"});
-  if(!refreshing)refreshing=fetch(URL_+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:AUTH.rt})})
+  if(!refreshing)refreshing=fetch(GWU,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:gwAuthBody("/auth/v1/token?grant_type=refresh_token",{refresh_token:AUTH.rt})})
     .then(function(r){return r.json().then(function(j){if(!r.ok)throw j;saveAuth(parseTok(j))})}).then(function(){refreshing=null},function(e){refreshing=null;throw e});
   return refreshing}
 if(AUTH&&AUTH.exp<Date.now()+60000){if(!refreshSync())saveAuth(null)}
@@ -208,16 +215,16 @@ var PRE={};
 function prefetch(){
   var P=["/rest/v1/stores?select=*&order=id","/rest/v1/products?select=*&order=id","/rest/v1/store_categories?select=*&order=id","/rest/v1/store_shipping?select=*","/rest/v1/shipping_zones?select=*&order=id","/rest/v1/store_subscriptions?select=store_id,plan_id,started_at&is_current=eq.true","/rest/v1/plans?select=*&order=sort_order","/rest/v1/cities?select=*&order=sort_order"];
   if(ME)P=P.concat(["/rest/v1/follows?select=store_id","/rest/v1/store_staff?select=store_id&user_id=eq."+ME.uid,"/rest/v1/store_customers?select=*&order=id","/rest/v1/customer_requests?select=*&order=id","/rest/v1/debts?select=*&order=id","/rest/v1/debt_payments?select=*&order=id","/rest/v1/debt_reminders?select=*&order=id","/rest/v1/store_staff?select=*&order=id","/rest/v1/notifications?select=*&order=created_at.desc&limit=200","/rest/v1/store_invoices?select=*&order=id","/rest/v1/wallets?select=balance","/rest/v1/wallet_transactions?select=*&order=created_at.desc&limit=100","/rest/v1/profiles?select=*","/rest/v1/orders?select=*,order_items(*)&order=id.desc&limit=500"]);
-  return Promise.all(P.map(function(p){return fetch(URL_+p,{headers:hdr()}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j!=null)PRE[p]=j},function(){})}))}
+  return Promise.all(P.map(function(p){return (gwOK(p)?fetch(GWU,{method:"POST",headers:hdr(),body:gwBody("GET",p)}):fetch(URL_+p,{headers:hdr()})).then(function(r){return r.ok?r.json():null}).then(function(j){if(j!=null)PRE[p]=j},function(){})}))}
 window.__jkPre=prefetch();
 function getSync(path){
   if(PRE[path]!==undefined){var v=PRE[path];delete PRE[path];return v}
-  try{var x=new XMLHttpRequest();x.open("GET",URL_+path,false);var h=hdr();for(var k in h)x.setRequestHeader(k,h[k]);x.send();
+  try{var x=new XMLHttpRequest();var g_=gwOK(path);x.open(g_?"POST":"GET",g_?GWU:URL_+path,false);var h=hdr();for(var k in h)x.setRequestHeader(k,h[k]);x.send(g_?gwBody("GET",path):null);
     if(x.status>=200&&x.status<300)return JSON.parse(x.responseText||"[]");
     console.warn("[jkdb] GET",path,x.status)}catch(e){console.warn("[jkdb] GET failed",path,e)}
   return null}
 function api(method,path,body,prefer,retried){
-  return fetch(URL_+path,{method:method,headers:hdr(prefer?{Prefer:prefer}:null),body:body==null?undefined:JSON.stringify(body)}).then(function(r){
+  return (gwOK(path)?fetch(GWU,{method:"POST",headers:hdr(),body:gwBody(method,path,body,prefer)}):fetch(URL_+path,{method:method,headers:hdr(prefer?{Prefer:prefer}:null),body:body==null?undefined:JSON.stringify(body)})).then(function(r){
     if(r.status==401&&!retried&&AUTH)return refreshAsync().then(function(){return api(method,path,body,prefer,true)});
     return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw(j||{message:"HTTP "+r.status});return j})})}
 var Q=Promise.resolve(),failed=0;
@@ -518,7 +525,7 @@ function atypeSet(v){if(!ME)return;load();var t=(v=="biz")?"business":"personal"
   enq(function(){return api("PATCH","/rest/v1/profiles?id=eq."+ME.uid,{account_type:t},"return=minimal")},"account type")}
 
 /* ---- بحث عن مستخدم برقمه (لإضافة موظف/عميل) ---- */
-function rpcSync(name,body){try{var x=new XMLHttpRequest();x.open("POST",URL_+"/rest/v1/rpc/"+name,false);var h=hdr();for(var k in h)x.setRequestHeader(k,h[k]);x.send(JSON.stringify(body));if(x.status>=200&&x.status<300)return JSON.parse(x.responseText||"null");console.warn("[jkdb] rpc",name,x.status)}catch(e){console.warn("[jkdb] rpc failed",name,e)}return null}
+function rpcSync(name,body){try{var x=new XMLHttpRequest();x.open("POST",GWU,false);var h=hdr();for(var k in h)x.setRequestHeader(k,h[k]);x.send(gwBody("POST","/rest/v1/rpc/"+name,body));if(x.status>=200&&x.status<300)return JSON.parse(x.responseText||"null");console.warn("[jkdb] rpc",name,x.status)}catch(e){console.warn("[jkdb] rpc failed",name,e)}return null}
 var UC={};
 function user(ph){var k=dg9(ph);if(!k||!ME)return null;if(UC[k]!==undefined)return UC[k];
   var r=rpcSync("lookup_user",{p_phone:String(ph)});UC[k]=(r&&r.phone)?{ph:r.phone,name:r.name||""}:null;return UC[k]}
@@ -598,7 +605,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
 /* ---------- تسجيل الدخول / إنشاء الحساب ---------- */
 function emailOf(ph){var d=String(ph).replace(/\D/g,"");if(d.charAt(0)=="0")d="218"+d.slice(1);return"p"+d+"@jumlati.app"}
 function authCall(path,body){
-  return fetch(URL_+path,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(body)})
+  return fetch(GWU,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:gwAuthBody(path,body)})
     .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})}
 function signIn(ph,pw){
   return authCall("/auth/v1/token?grant_type=password",{email:emailOf(ph),password:pw}).then(function(x){
