@@ -571,8 +571,8 @@ function atypeSet(v){if(!ME)return;load();var t=(v=="biz")?"business":"personal"
 /* ---- بحث عن مستخدم برقمه (لإضافة موظف/عميل) ---- */
 function rpcSync(name,body){try{var x=new XMLHttpRequest();x.open("POST",GWU,false);var h=hdr();for(var k in h)x.setRequestHeader(k,h[k]);x.send(gwBody("POST","/rest/v1/rpc/"+name,body));if(x.status>=200&&x.status<300)return JSON.parse(x.responseText||"null");console.warn("[jkdb] rpc",name,x.status)}catch(e){console.warn("[jkdb] rpc failed",name,e)}return null}
 var UC={};
-function user(ph){var k=dg9(ph);if(!k||!ME)return null;if(UC[k]!==undefined)return UC[k];
-  var r=rpcSync("lookup_user",{p_phone:String(ph)});UC[k]=(r&&r.phone)?{ph:r.phone,name:r.name||""}:null;return UC[k]}
+function user(ph){var k=dg9(ph),sid=sidOf(window.mgiGet());if(!k||!ME||!sid)return null;k=String(sid)+":"+k;if(UC[k]!==undefined)return UC[k];
+  var r=rpcSync("lookup_user",{p_phone:String(ph),p_store_id:sid});UC[k]=(r&&r.phone)?{ph:r.phone,name:r.name||""}:null;return UC[k]}
 
 /* ---- حفظ تعديل منتج (السعر/البيع بالقطعة...) ---- */
 function saveProduct(q){
@@ -7214,7 +7214,7 @@ html{overflow-anchor:none}
 .bz-r{transform:none!important;will-change:auto}
 html,body{overflow-anchor:none}
 </style>
-<style id="nsp-icons-css">.nsp-chips button{display:inline-flex!important;align-items:center;justify-content:center;gap:6px}.nsp-chips .nsi{display:inline-flex;width:18px;height:18px;flex:none}.nsp-chips .nsi svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.nsp-chips button:not(.on){color:var(--mut)}</style><style id="nsp-tiles-css">.nsp-chips{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px}.nsp-chips button{height:52px!important;min-height:0;aspect-ratio:auto;width:100%;flex-direction:column;border-radius:14px!important;padding:0 6px!important;gap:0!important;font-size:13px!important;line-height:1.2;box-shadow:none!important}</style><style id="nsp-hide-steps">html body .nsp .nsp-c .wz-p.wz-p.wz-p,html body .nsp .wz-p.wz-p.wz-p{display:none!important}</style><style id="nsp-card-offset">html body .nsp.nsp .nsp-c{margin-top:10px!important}</style><style id="nsp-header-flow">html body .nsp.nsp>.ms-bar{position:sticky!important;top:0!important;left:auto!important;right:auto!important;bottom:auto!important;width:auto!important;max-width:none!important;margin:0 -12px 0!important;z-index:6}html body .nsp.nsp,html body .nsp.nsp:has(.wz-p[data-step="2"]){padding-top:0!important}</style><style id="dw-line-restore">#dw#dw#dw#dw#dw#dw .dw-ft{border-top:1px solid var(--line)!important;margin-top:14px!important;padding-top:12px!important}</style><style id="jk-ptr-css">#jkptr{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;z-index:99999;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:var(--card,#fff);box-shadow:0 2px 10px rgba(0,0,0,.10);display:flex;align-items:center;justify-content:center;transform:translateY(-160px);opacity:0;pointer-events:none;color:#8e8e93}#jkptr svg{width:26px;height:26px}#jkptr svg{will-change:transform}#jkptr.spin svg{transition:none!important;animation:jkptrs .8s linear infinite!important}@keyframes jkptrs{from{transform:rotate(0)}to{transform:rotate(360deg)}}</style>
+<style id="nsp-icons-css">.nsp-chips button{display:inline-flex!important;align-items:center;justify-content:center;gap:6px}.nsp-chips .nsi{display:inline-flex;width:18px;height:18px;flex:none}.nsp-chips .nsi svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.nsp-chips button:not(.on){color:var(--mut)}</style><style id="nsp-tiles-css">.nsp-chips{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px}.nsp-chips button{height:52px!important;min-height:0;aspect-ratio:auto;width:100%;flex-direction:column;border-radius:14px!important;padding:0 6px!important;gap:0!important;font-size:13px!important;line-height:1.2;box-shadow:none!important}</style><style id="nsp-hide-steps">html body .nsp .nsp-c .wz-p.wz-p.wz-p,html body .nsp .wz-p.wz-p.wz-p{display:none!important}</style><style id="nsp-card-offset">html body .nsp.nsp .nsp-c{margin-top:10px!important}</style><style id="nsp-header-flow">html body .nsp.nsp>.ms-bar{position:sticky!important;top:0!important;left:auto!important;right:auto!important;bottom:auto!important;width:auto!important;max-width:none!important;margin:0 -12px 0!important;z-index:6}html body .nsp.nsp,html body .nsp.nsp:has(.wz-p[data-step="2"]){padding-top:0!important}</style><style id="dw-line-restore">#dw#dw#dw#dw#dw#dw .dw-ft{border-top:1px solid var(--line)!important;margin-top:14px!important;padding-top:12px!important}</style><style id="jk-ptr-css">#jkptr{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;z-index:99999;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:var(--card,#fff);box-shadow:0 2px 10px rgba(0,0,0,.10);display:flex;align-items:center;justify-content:center;transform:translateY(-160px);opacity:0;pointer-events:none;color:#8e8e93}#jkptr svg{width:26px;height:26px}#jkptr.spin svg{transition:none!important;animation:jkptrs .6s steps(12,end) infinite!important}@keyframes jkptrs{to{transform:rotate(360deg)}}</style>
 <script type="jk/def" id="jk-ptr">(function(){
 var OV="#nsw,#pkm,#cuw,#dbw,#mnw,#invs,#pd,#lg,#lgr,#wsh,#dw,#ptw,input,textarea,select,[role=dialog]",TH=70,MAXP=110;
 var el=document.createElement("div");el.id="jkptr";
@@ -7237,23 +7237,13 @@ document.addEventListener("touchend",function(){
   if(!on||busy){on=false;return}on=false;
   if(dy*.5>=TH/1.4)refresh();else hide()},{passive:true});
 function refresh(){
-  busy=true;
+  busy=true;el.style.transition="none";el.style.opacity=0;el.style.transform="translateY(-160px)";document.documentElement.classList.add("jkb");
   try{var t=window.tab;if(["home","fol","cart","orders","prof","wallet"].indexOf(t)>-1)sessionStorage.setItem("jk_ptr_tab",t)}catch(e){}
-  /* الأيقونة تلف بسرعة ثابتة وبمدة ثابتة (1.2 ثانية) ثم تختفي، وبعدها فقط تُعاد الصفحة */
-  el.firstChild.style.transform="";
-  el.style.transition="transform .2s ease-out,opacity .15s";el.style.transform="translateY(40px)";el.style.opacity=1;
-  void el.offsetWidth;el.classList.add("spin");
-  var q,flushed=false;
+  var go=function(){location.reload()},q;
   try{q=window.JKDB&&JKDB.flush&&JKDB.flush()}catch(e){}
-  if(q&&q.then){q.then(function(){flushed=true},function(){flushed=true});setTimeout(function(){flushed=true},1200)}else flushed=true;
-  var t0=Date.now();
-  (function wait(){
-    if(Date.now()-t0<1200||!flushed){setTimeout(wait,60);return}
-    el.style.transition="transform .25s ease-in,opacity .25s";el.style.transform="translateY(0) scale(.6)";el.style.opacity=0;
-    setTimeout(function(){el.classList.remove("spin");location.reload()},280);
-    /* لو لم تُعاد الصفحة (بدون إنترنت مثلًا) */
-    setTimeout(function(){el.style.transition="";el.style.transform="translateY(-160px)";busy=false},3000)
-  })()}
+  if(q&&q.then){var d=false;var f=function(){if(!d){d=true;go()}};q.then(f,f);setTimeout(f,500)}else setTimeout(go,150);
+  /* لو لم تُعاد الصفحة (بدون إنترنت مثلًا) اختفِ الأيقونة بسلاسة */
+  setTimeout(function(){document.documentElement.classList.remove("jkb");el.classList.remove("spin");hide();busy=false},1500)}
 /* بعد إعادة التحميل: ارجع لنفس الصفحة */
 window.addEventListener("load",function(){setTimeout(function(){
   try{var t=sessionStorage.getItem("jk_ptr_tab");sessionStorage.removeItem("jk_ptr_tab");
