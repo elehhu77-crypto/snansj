@@ -1913,11 +1913,11 @@ if(window.visualViewport){visualViewport.addEventListener('resize',fix);visualVi
 <div class="seg" role="tablist"><button type="button" role="tab" data-m="in" class="on">تسجيل الدخول</button><button type="button" role="tab" data-m="up">حساب جديد</button></div>
 <h1 id="lgh" class="tx">مرحباً بعودتك</h1>
 <p class="sbt tx" id="lgp">سجّل دخولك لمتابعة طلبات الجملة</p>
-<form id="lgf" novalidate autocomplete="on">
+<form id="lgf" novalidate autocomplete="off">
 <div class="fl" id="lgn" hidden><input id="lgname" placeholder=" " autocomplete="name"><label for="lgname">الاسم أو اسم المحل</label></div>
 <div class="fl cc" id="lgphb"><input id="lgph" type="tel" inputmode="numeric" enterkeyhint="next" autocomplete="tel" placeholder=" " dir="ltr" style="text-align:right"><label for="lgph">رقم الهاتف</label><select id="lgcc" class="ccs" aria-label="رمز الدولة" dir="ltr"><option value="218" data-f="🇱🇾" selected>+218</option></select></div>
-<div class="fl pw" id="lgpwb"><input id="lgpw" type="password" enterkeyhint="go" autocomplete="current-password" placeholder=" "><label for="lgpw">كلمة المرور</label><button type="button" class="eye" id="lgeye" aria-label="إظهار كلمة المرور"></button></div>
-<div class="fl" id="lgc" hidden><input id="lgpw2" type="password" autocomplete="new-password" placeholder=" "><label for="lgpw2">تأكيد كلمة المرور</label></div>
+<div class="fl pw" id="lgpwb"><input id="lgpw" type="text" class="pwm" name="f_lgpw_x" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" enterkeyhint="go" placeholder=" "><label for="lgpw">كلمة المرور</label><button type="button" class="eye" id="lgeye" aria-label="إظهار كلمة المرور"></button></div>
+<div class="fl" id="lgc" hidden><input id="lgpw2" type="text" class="pwm" name="f_lgpw2_x" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" placeholder=" "><label for="lgpw2">تأكيد كلمة المرور</label></div>
 <div class="er-t" id="lge" role="alert" aria-live="polite"></div>
 <button class="fp" type="button" id="lgfp">نسيت كلمة المرور؟</button>
 <button class="sub" id="lgs" type="submit">دخول</button>
@@ -1928,11 +1928,11 @@ if(window.visualViewport){visualViewport.addEventListener('resize',fix);visualVi
 <button type="button" class="r-bk" id="rbk" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
 <div class="r-hero"><span class="r-ico"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span></div>
 <h2 id="rh"></h2><p class="r-p" id="rpt"></p>
-<form id="rf" novalidate>
+<form id="rf" novalidate autocomplete="off">
 <div class="fl cc" id="rphb"><input id="rph" type="tel" inputmode="numeric" enterkeyhint="send" autocomplete="tel" placeholder=" " dir="ltr" style="text-align:right"><label for="rph">رقم الهاتف</label><select id="rcc" class="ccs" aria-label="رمز الدولة" dir="ltr"><option value="218" data-f="🇱🇾" selected>+218</option></select></div>
 <div class="fl" id="rcb" hidden><input id="rc" type="text" inputmode="numeric" maxlength="6" enterkeyhint="done" autocomplete="one-time-code" placeholder=" " dir="ltr"><label for="rc">رمز التحقق</label></div>
-<div class="fl" id="rpb" hidden><input id="rpw" type="password" autocomplete="new-password" placeholder=" "><label for="rpw">كلمة المرور الجديدة</label></div>
-<div class="fl" id="rp2b" hidden><input id="rpw2" type="password" autocomplete="new-password" placeholder=" "><label for="rpw2">تأكيد كلمة المرور</label></div>
+<div class="fl" id="rpb" hidden><input id="rpw" type="text" class="pwm" name="f_rpw_x" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" placeholder=" "><label for="rpw">كلمة المرور الجديدة</label></div>
+<div class="fl" id="rp2b" hidden><input id="rpw2" type="text" class="pwm" name="f_rpw2_x" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" placeholder=" "><label for="rpw2">تأكيد كلمة المرور</label></div>
 <div class="er-t" id="re" role="alert" aria-live="polite"></div>
 <button class="sub" id="rs" type="submit">إرسال الرمز</button>
 </form>
@@ -1969,12 +1969,12 @@ function parse(v,sel){var p=String(v||"").replace(/[٠-٩]/g,function(c){return 
 function bad(cc){return "رقم هاتف بصيغة غير صحيحة"}
 function e164(k){return k.charAt(0)=="0"?"+218"+k.slice(1):k}
 function hash(s){var u=new TextEncoder().encode("jk|"+s);return(crypto.subtle?crypto.subtle.digest("SHA-256",u).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}):Promise.resolve(btoa(unescape(encodeURIComponent(s)))))}
-function setEye(){$l("#lgeye").innerHTML=ic(show?"eyeoff":"eye");$l("#lgpw").type=show?"text":"password"}
+function setEye(){$l("#lgeye").innerHTML=ic(show?"eyeoff":"eye");$l("#lgpw").style.setProperty("-webkit-text-security",show?"none":"disc","important")}
 function err(m,id){$l("#lge").textContent=m||"";["#lgphb","#lgpwb"].forEach(function(s){$l(s).classList.remove("er")});if(id)$l(id).classList.add("er")}
 function tx(){["#lgh","#lgp"].forEach(function(s){var e=$l(s);e.classList.remove("tx");void e.offsetWidth;e.classList.add("tx")})}
 function setMode(m){mode=m;err("");tx();var u=m=="up";
 $l("#lgh").hidden=$l("#lgp").hidden=true;
-$l("#lgn").hidden=$l("#lgc").hidden=!u;$l("#lgfp").hidden=u;$l("#lgs").textContent=u?"إنشاء الحساب":"دخول";$l("#lgpw").autocomplete=u?"new-password":"current-password";
+$l("#lgn").hidden=$l("#lgc").hidden=!u;$l("#lgfp").hidden=u;$l("#lgs").textContent=u?"إنشاء الحساب":"دخول";$l("#lgpw").autocomplete="off";
 $l("#lgh").textContent=u?"أنشئ حسابك":"مرحباً بعودتك";$l("#lgp").textContent=u?"ابدأ الطلب من تجار موثّقين بأسعار الجملة":"سجّل دخولك لمتابعة طلبات الجملة";
 $l("#lgst").textContent=u?"لديك حساب بالفعل؟":"ليس لديك حساب؟";$l("#lgsw").textContent=u?"سجّل الدخول":"أنشئ حساباً"}
 function open(){lg.classList.add("on");document.documentElement.style.overflow="hidden"}
@@ -7205,6 +7205,23 @@ var P=window.__jkPre||Promise.resolve();P.then(after,after);setTimeout(after,900
 .bz-m:has(.fp-h,.ap-card) .bz-r:not(#xa):not(#xb):not(#xc):not(#xd):not(#xe) .bz-sw{flex:0 0 100px!important;height:52px!important;margin:0!important}
 .bz-m:has(.fp-h,.ap-card) .bz-r:not(#xa):not(#xb):not(#xc):not(#xd):not(#xe) [hidden]{display:none!important}
 </style>
+<script id="bz-bar-kb-fix">(function(){
+/* بعد إغلاق لوحة المفاتيح (iOS) تبقى الصفحة مزاحة فيرتفع الشريط السفلي؛ نعيد الضبط فورًا */
+var t;function fix(){
+  var vv=window.visualViewport;
+  if(vv&&vv.height<window.innerHeight-80)return; /* لوحة المفاتيح مفتوحة */
+  var bars=document.querySelectorAll(".bz-r,#nspbar");
+  window.scrollTo(0,0);
+  document.documentElement.scrollTop=0;document.body.scrollTop=0;
+  [].forEach.call(bars,function(b){b.style.setProperty("bottom","0","important");b.style.setProperty("top","auto","important")});
+}
+function later(){clearTimeout(t);[0,80,250,500].forEach(function(d){setTimeout(fix,d)})}
+document.addEventListener("focusout",later,true);
+document.addEventListener("change",later,true);
+if(window.visualViewport){visualViewport.addEventListener("resize",later);visualViewport.addEventListener("scroll",function(){if(visualViewport.offsetTop>0)later()})}
+window.addEventListener("orientationchange",later);
+})();</script>
+<style id="pw-mask">input.pwm{-webkit-text-security:disc;text-security:disc}</style>
 </body>
 <script type="jk/def">(function(){var d=document.documentElement,n=0;function go(){if(n)return;n=1;requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.remove("jkb")})})}setTimeout(go,2500);go();window.addEventListener("load",go)})();</script>
 </html>
