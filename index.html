@@ -4732,7 +4732,10 @@ const CITIES=(function(){try{var c=JKDB.cities();if(c&&c.length)return c}catch(e
 const T=[];
 const PAY=[["cash","الدفع عند الاستلام","نقداً عند الاستلام"],["credit","دفع آجل 15 يوم","للتجار الموثّقين فقط"],["bank","تحويل بنكي","تأكيد الطلب بعد التحويل"]];
 const ST=["تم الاستلام","قيد التجهيز","بالطريق","تم التسليم"],STP=["وصل الطلب","قيد التجهيز","جاهز للاستلام","تم الاستلام"];
-let city="طرابلس",tab="home",cat="all",tf=null,cart={},pay="cash",dm="pickup",orders=(window.JKDB?JKDB.loadOrders():[]);
+window.jkCityKey=function(){var u="guest";try{var a=JSON.parse(localStorage.getItem("jk_sb"));if(a&&a.uid)u=a.uid}catch(e){}return "jk_city_"+u};
+window.jkCityGet=function(){try{var c=localStorage.getItem(window.jkCityKey());if(c&&CITIES.indexOf(c)>=0)return c}catch(e){}return "طرابلس"};
+window.jkCitySet=function(c){try{localStorage.setItem(window.jkCityKey(),c)}catch(e){}};
+let city=window.jkCityGet(),tab="home",cat="all",tf=null,cart={},pay="cash",dm="pickup",orders=(window.JKDB?JKDB.loadOrders():[]);
 window.jkShip=function(i){var d={pk:true,dl:true,cities:[],zones:{}};try{var o=(JSON.parse(localStorage.getItem("jk_ship"))||{})[i];if(o)d={pk:o.pk!==false,dl:o.dl!==false,cities:Array.isArray(o.cities)?o.cities:[],zones:o.zones&&typeof o.zones=="object"?o.zones:{}}}catch(e){}return d};
 window.jkShipLbl=function(i,def){var h=window.jkShip(i);if(!h.dl)return"استلام فقط";var pr=[];try{var cs=(typeof city!="undefined"&&h.cities.indexOf(city)>-1)?[city]:h.cities;cs.forEach(function(c){window.shRows(h.zones[c],c).forEach(function(r){if(r.a&&r.p!==""&&r.p!=null)pr.push(+r.p||0)})})}catch(e){}return pr.length?"توصيل من "+Math.min.apply(null,pr)+" د.ل":def};
 window.jkShipCities=function(i){var h=window.jkShip(i);if(!h.dl||!h.cities.length)return"";return h.cities.slice(0,3).join("، ")+(h.cities.length>3?" +"+(h.cities.length-3):"")};
@@ -4770,10 +4773,10 @@ return `<article class="shop"><div class="cover" style="background:${G[i%4]}"><s
 <div class="tags">${t.city==city?'<span class="tag" style="color:var(--ok);border-color:var(--ok)">في مدينتك</span>':""}<span class="tag">${ic("truck")}${window.jkShipLbl(i,t.d)}</span>${window.jkShipCities(i)?`<span class="tag">يوصل: ${window.jkShipCities(i)}</span>`:""}<span class="tag">حد أدنى ${t.min} د.ل</span><span class="tag">${ps.length} منتجات</span></div>
 <button class="visit" data-s="${i}">تصفح المتجر</button></article>`}
 function home(){const s=$("#q").value.trim();
-const L=T.map((t,i)=>({t,i})).filter(({t,i})=>!window.jkHid(i)&&mt(t,s)&&(cat=="all"||P.some(p=>p.t==i&&p.c==cat))).sort((a,b)=>(b.t.city==city)-(a.t.city==city));
+const L=T.map((t,i)=>({t,i})).filter(({t,i})=>!window.jkHid(i)&&t.city==city&&mt(t,s)&&(cat=="all"||P.some(p=>p.t==i&&p.c==cat))).sort((a,b)=>(b.t.city==city)-(a.t.city==city));
 return `<div class="banner"><p>اطلب بسعر الجملة <em>واستلمه جاهز</em><small>جهّز قائمة طلباتك واستلمها من المتجر أو اطلب التوصيل</small></p><svg width="116" height="56" viewBox="0 0 70 34" aria-hidden="true" style="flex:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.22))"><path d="M3 4C20 34 50 34 67 4C52 22 18 22 3 4Z" fill="#F59E0B" stroke="#F59E0B" stroke-width="3" stroke-linejoin="round"/></svg></div>
 <div class="trust"><span>${ic("ok")}تجار موثّقون</span><span>${ic("store")}استلام من المتجر</span><span>${ic("bag")}أسعار الجملة</span></div><div class="chips fcw">${[["all","الكل","all"],["f","مواد غذائية","catf"],["c","مواد تنظيف","catc"]].map(c=>`<button class="chip fc" data-c="${c[0]}" aria-pressed="${cat==c[0]}"><span class="fi ${c[0]}">${ic(c[2])}</span><span class="fl">${c[1]}</span></button>`).join("")}</div>
-${L.length?L.map(({t,i})=>shop(t,i)).join(""):`<div class="empty">${ic("search")}<p>ما لقينا متجر بهالاسم.</p></div>`}`}
+${L.length?L.map(({t,i})=>shop(t,i)).join(""):`<div class="empty">${ic("search")}<p>${s?"ما لقينا متجر بهالاسم في "+city+".":"لا توجد متاجر في "+city+" حالياً."}</p></div>`}`}
 function prods(){const s=$("#q").value.trim();
 const L=P.filter(p=>(cat=="all"||p.c==cat)&&(tf===null||p.t==tf)&&(p.n.includes(s)||mt(T[p.t],s)));
 const cs=[["f","مواد غذائية","catf"],["c","مواد تنظيف","catc"]];
@@ -4838,13 +4841,13 @@ return `<article class="shop v6${(t.op===false||(t.op!==true&&!t.o))?" closed":"
 <div class="stats"><div class="rate"><b>★ ${t.r}</b><small>التقييم</small></div><div><b>${ps.length}</b><small>${pubL(ps.length)}</small></div><div class="sqr"><span class="sqi" data-q="jumlati-store-${t.no}">${window.qrSvg?qrSvg("jumlati-store-"+t.no):""}</span><small>رمز المتجر</small></div></div>
 <div class="ft"><button class="visit" data-s="${i}">تصفح المتجر</button></div></article>`}
 $("#q").addEventListener("input",render);
-$("#loc").innerHTML=ic("pin")+'اختر المدينة: <select id="city" aria-label="اختر المدينة">'+CITIES.map(c=>`<option ${c==city?"selected":""}>${c}</option>`).join("")+'</select>';$("#city").addEventListener("change",e=>{city=e.target.value;render()});$("#si").innerHTML=ic("search");
+$("#loc").innerHTML=ic("pin")+'اختر المدينة: <select id="city" aria-label="اختر المدينة">'+CITIES.map(c=>`<option ${c==city?"selected":""}>${c}</option>`).join("")+'</select>';$("#city").addEventListener("change",e=>{city=e.target.value;window.jkCitySet(city);render()});$("#si").innerHTML=ic("search");
 S.heart='<path d="M12 21s-8-5.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.5-8 11-8 11z"/>';
 const fav=new Set(),TM=[["h","خلال ساعة"],["t","اليوم"],["w","غداً"]];let tm="h",snap={};
 const _card=card,_home=home,_cv=cartV,_ov=ordersV;
 card=p=>_card(p);
 home=()=>{let h=_home();if($("#q").value.trim())return h;
-const top=T.map((t,i)=>({t,i})).filter(({i})=>!window.jkHid(i)).sort((a,b)=>b.t.r-a.t.r).map(({t,i})=>`<button class="ts" data-s="${i}"><span class="lg">${jkLG(t)}</span><b>${t.n}</b><small>${t.city}</small><span class="rt">★ ${t.r}</span></button>`).join("");
+const top=T.map((t,i)=>({t,i})).filter(({t,i})=>!window.jkHid(i)&&t.city==city).sort((a,b)=>b.t.r-a.t.r).map(({t,i})=>`<button class="ts" data-s="${i}"><span class="lg">${jkLG(t)}</span><b>${t.n}</b><small>${t.city}</small><span class="rt">★ ${t.r}</span></button>`).join("");
 const fv=fav.size?`<h2>مفضلتي <span class="cnt">${fav.size}</span></h2><div class="hs">${[...fav].map(id=>card(P.find(x=>x.id==id))).join("")}</div>`:"";
 const bm=h.match(/<div class="banner">[\s\S]*?<\/svg><\/div>/);let bn="";if(bm){h=h.replace(bm[0],"");const ps=bm[0].match(/<p>([\s\S]*?)<\/p>/);const sl=[ps[1],'أسعار الجملة مباشرة من التجار <em>بدون وسيط</em>','تجار موثّقون <em>وتوصيل لباب محلك</em><small>اطلب الآن وتابع طلبك من قسم الفواتير</small>'];
 bn=bm[0].replace(ps[0],'<div class="bns">'+sl.map(x=>'<div class="bs"><p>'+x+'</p></div>').join("")+'</div><div class="bnd"><i></i><i></i><i></i></div>')}
