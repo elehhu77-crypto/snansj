@@ -7398,6 +7398,17 @@ body:is([data-tab="orders"],[data-tab="cart"],[data-tab="fol"]):not(.cs1) .top .
 body[data-tab="cart"]:not(.cs1) .top .row::after{content:"\0642\0627\0626\0645\0629  \0646\0648\0627\0642\0635\064A"}
 body[data-tab="fol"]:not(.cs1) .top .row::after{content:"\0645\062A\0627\062C\0631  \0623\062A\0627\0628\0639\0647\0627"}
 </style>
+<style id="hm-qb">
+body[data-tab="home"]:not(.cs1) .top #qb{display:grid!important;place-items:center;width:40px!important;height:40px!important;min-height:0!important;padding:0!important;gap:0!important;border-radius:12px!important;background:var(--card)!important;border:1px solid var(--line)!important;box-shadow:none!important;color:var(--ink)!important;order:3;margin-inline-start:auto!important}
+body[data-tab="home"]:not(.cs1) .top #qb::after{content:none!important;display:none!important}
+body[data-tab="home"]:not(.cs1) .top #qb svg{width:22px;height:22px;stroke-width:1.8}
+</style>
+<style id="wh-bg">
+:root:not([data-theme="dark"]) body[data-tab],html:not([data-theme="dark"]):has(body[data-tab]){background:#fff!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body[data-tab]{background:var(--bg)!important}}
+html body[data-tab="home"]:not(.cs1) .top #qb{display:grid!important;place-items:center;width:40px!important;height:40px!important;min-height:0!important;padding:0!important;gap:0!important;border-radius:12px!important;background:var(--card)!important;border:1px solid var(--line)!important;box-shadow:none!important;color:var(--ink)!important;order:3;margin-inline-start:auto!important}
+html body[data-tab="home"]:not(.cs1) .top #qb::after{content:none!important;display:none!important}
+</style>
 </body>
 <script type="jk/def">(function(){var d=document.documentElement,n=0;function go(){if(n)return;n=1;requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.remove("jkb")})})}setTimeout(go,2500);go();window.addEventListener("load",go);window.__jkReady=1;try{var pt=window.__jkTab;if(pt&&pt!="home"&&typeof window.go=="function")window.go(pt)}catch(e){}})();</script>
 </html>
