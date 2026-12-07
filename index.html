@@ -7409,6 +7409,14 @@ body[data-tab="home"]:not(.cs1) .top #qb svg{width:22px;height:22px;stroke-width
 html body[data-tab="home"]:not(.cs1) .top #qb{display:grid!important;place-items:center;width:40px!important;height:40px!important;min-height:0!important;padding:0!important;gap:0!important;border-radius:12px!important;background:var(--card)!important;border:1px solid var(--line)!important;box-shadow:none!important;color:var(--ink)!important;order:3;margin-inline-start:auto!important}
 html body[data-tab="home"]:not(.cs1) .top #qb::after{content:none!important;display:none!important}
 </style>
+<style id="qr-line-only">
+#qrs .fr::after{content:none!important;display:none!important;background:none!important;animation:none!important}
+</style>
+<style id="logo-round">
+.top .logo{border-radius:50%!important;box-shadow:none!important;filter:none!important;-webkit-filter:none!important;backdrop-filter:none!important;object-fit:cover;aspect-ratio:1/1;overflow:hidden}
+.top .logo::before,.top .logo::after{content:none!important;display:none!important}
+.top .row:has(.logo)::before{box-shadow:none!important;filter:none!important}
+</style>
 </body>
 <script type="jk/def">(function(){var d=document.documentElement,n=0;function go(){if(n)return;n=1;requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.remove("jkb")})})}setTimeout(go,2500);go();window.addEventListener("load",go);window.__jkReady=1;try{var pt=window.__jkTab;if(pt&&pt!="home"&&typeof window.go=="function")window.go(pt)}catch(e){}})();</script>
 </html>
