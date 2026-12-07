@@ -211,11 +211,55 @@ if(!AUTH&&lget("jk_session"))lrem("jk_session");   /* جلسة بلا توكن =
 var ME=AUTH?{uid:AUTH.uid}:null;
 
 /* ---------- HTTP ---------- */
-var PRE={};
+var PRE={},CACHEU=URL_+"/functions/v1/public-cache";
+function directPrefetch(path){
+  return (gwOK(path)?fetch(GWU,{method:"POST",headers:hdr(),body:gwBody("GET",path)}):fetch(URL_+path,{headers:hdr()}))
+    .then(function(r){if(!r.ok)throw new Error("prefetch HTTP "+r.status);return r.json()});
+}
+function cachePrefetch(type){
+  return fetch(CACHEU+"?type="+encodeURIComponent(type),{method:"GET",headers:{apikey:KEY}})
+    .then(function(r){if(!r.ok)throw new Error("cache HTTP "+r.status);return r.json()})
+    .then(function(j){if(!j||!Array.isArray(j.data))throw new Error("bad cache payload: "+type);if(j.source)console.info("[jkdb] public-cache",type,j.source);return j.data});
+}
+function mergeRows(base,extra){
+  var map={};(base||[]).forEach(function(x){map[String(x.id)]=x});
+  (extra||[]).forEach(function(x){var k=String(x.id);if(map[k])Object.assign(map[k],x);else map[k]=x});
+  return Object.keys(map).map(function(k){return map[k]});
+}
 function prefetch(){
-  var P=["/rest/v1/stores?select=*&order=id","/rest/v1/products?select=*&order=id","/rest/v1/store_categories?select=*&order=id","/rest/v1/store_shipping?select=*","/rest/v1/shipping_zones?select=*&order=id","/rest/v1/store_subscriptions?select=store_id,plan_id,started_at&is_current=eq.true","/rest/v1/plans?select=*&order=sort_order","/rest/v1/cities?select=*&order=sort_order"];
+  var ps={stores:"/rest/v1/stores?select=*&order=id",products:"/rest/v1/products?select=*&order=id",plans:"/rest/v1/plans?select=*&order=sort_order",cities:"/rest/v1/cities?select=*&order=sort_order"};
+  var storeTask=cachePrefetch("stores").then(function(rows){PRE[ps.stores]=rows},function(){return directPrefetch(ps.stores).then(function(rows){PRE[ps.stores]=rows},function(){})});
+  var productTask=cachePrefetch("products").then(function(rows){PRE[ps.products]=rows},function(){return directPrefetch(ps.products).then(function(rows){PRE[ps.products]=rows},function(){})});
+  var planTask=cachePrefetch("plans").then(function(rows){PRE[ps.plans]=rows},function(){return directPrefetch(ps.plans).then(function(rows){PRE[ps.plans]=rows},function(){})});
+  var cityTask=cachePrefetch("cities").then(function(rows){PRE[ps.cities]=rows},function(){return directPrefetch(ps.cities).then(function(rows){PRE[ps.cities]=rows},function(){})});
+
+  // Public catalog comes from cache. Signed-in users receive their private ownership
+  // metadata and inactive stores/products through RLS-protected requests only.
+  if(ME){
+    storeTask=storeTask.then(function(){
+      return Promise.all([
+        directPrefetch("/rest/v1/stores?select=id,owner_id,is_active"),
+        directPrefetch("/rest/v1/stores?select=*&is_active=eq.false")
+      ]).then(function(a){
+        var meta={};(a[0]||[]).forEach(function(x){meta[String(x.id)]=x});
+        (PRE[ps.stores]||[]).forEach(function(x){var m=meta[String(x.id)];if(m){x.owner_id=m.owner_id;x.is_active=m.is_active}});
+        PRE[ps.stores]=mergeRows(PRE[ps.stores]||[],a[1]||[]);
+      }).catch(function(e){console.warn("[jkdb] private store supplement",e)})
+    });
+    productTask=Promise.all([storeTask,productTask]).then(function(){
+      var inactive=(PRE[ps.stores]||[]).filter(function(s){return s.is_active===false}).map(function(s){return +s.id}).filter(function(n){return Number.isFinite(n)});
+      var jobs=[directPrefetch("/rest/v1/products?select=*&is_active=eq.false")];
+      if(inactive.length)jobs.push(directPrefetch("/rest/v1/products?select=*&store_id=in.("+inactive.join(",")+")"));
+      return Promise.all(jobs).then(function(a){var more=[];a.forEach(function(x){more=more.concat(x||[])});PRE[ps.products]=mergeRows(PRE[ps.products]||[],more)})
+        .catch(function(e){console.warn("[jkdb] private product supplement",e)});
+    });
+  }
+
+  var P=["/rest/v1/store_categories?select=*&order=id","/rest/v1/store_shipping?select=*","/rest/v1/shipping_zones?select=*&order=id","/rest/v1/store_subscriptions?select=store_id,plan_id,started_at&is_current=eq.true"];
   if(ME)P=P.concat(["/rest/v1/follows?select=store_id","/rest/v1/store_staff?select=store_id&user_id=eq."+ME.uid,"/rest/v1/store_customers?select=*&order=id","/rest/v1/customer_requests?select=*&order=id","/rest/v1/debts?select=*&order=id","/rest/v1/debt_payments?select=*&order=id","/rest/v1/debt_reminders?select=*&order=id","/rest/v1/store_staff?select=*&order=id","/rest/v1/notifications?select=*&order=created_at.desc&limit=200","/rest/v1/store_invoices?select=*&order=id","/rest/v1/wallets?select=balance","/rest/v1/wallet_transactions?select=*&order=created_at.desc&limit=100","/rest/v1/profiles?select=*","/rest/v1/orders?select=*,order_items(*)&order=id.desc&limit=500"]);
-  return Promise.all(P.map(function(p){return (gwOK(p)?fetch(GWU,{method:"POST",headers:hdr(),body:gwBody("GET",p)}):fetch(URL_+p,{headers:hdr()})).then(function(r){return r.ok?r.json():null}).then(function(j){if(j!=null)PRE[p]=j},function(){})}))}
+  var rest=P.map(function(path){return directPrefetch(path).then(function(j){if(j!=null)PRE[path]=j},function(e){console.warn("[jkdb] prefetch",path,e)})});
+  return Promise.all([storeTask,productTask,planTask,cityTask].concat(rest));
+}
 window.__jkPre=prefetch();
 function getSync(path){
   if(PRE[path]!==undefined){var v=PRE[path];delete PRE[path];return v}
@@ -558,6 +602,30 @@ SP.removeItem=function(k){
 
 /* ---------- الطلبات ---------- */
 var SIG={};
+function newOrderRequestId(){
+  try{if(window.crypto&&crypto.randomUUID)return crypto.randomUUID()}catch(e){}
+  var h='xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx';
+  return h.replace(/[xy]/g,function(c){var r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)})
+}
+function orderRequestKey(o){
+  var items=Object.keys(o.items||{}).sort(function(a,b){return (+a)-(+b)}).map(function(id){return[+id,+o.items[id],(o.uq&&o.uq[id])?"piece":"carton"]});
+  return [ME&&ME.uid||"guest",sidOf(o.st),o.y,o.d,o.cy||"",o.d=="pickup"?(o.tm||"h"):"",JSON.stringify(items)].join("|");
+}
+function ensureOrderRequestId(o){
+  if(o.requestId&&o._requestKey)return o.requestId;
+  var key=orderRequestKey(o),map=jp(lget("jk_pending_order_ids"),{}),entry=map[key];
+  if(!entry||!entry.id)entry={id:newOrderRequestId(),at:Date.now()};
+  o._requestKey=key;o.requestId=entry.id;map[key]=entry;
+  var keys=Object.keys(map).sort(function(a,b){return (+map[a].at||0)-(+map[b].at||0)});
+  while(keys.length>60)delete map[keys.shift()];
+  lset("jk_pending_order_ids",JSON.stringify(map));
+  return o.requestId;
+}
+function clearOrderRequestId(o){
+  if(!o||!o._requestKey)return;
+  var map=jp(lget("jk_pending_order_ids"),{});delete map[o._requestKey];
+  lset("jk_pending_order_ids",JSON.stringify(map));o._requestKey=null;
+}
 function o2l(r){
   var items={},uq={};(r.order_items||[]).forEach(function(it){if(it.product_id==null)return;items[it.product_id]=it.qty;if(it.unit=="piece")uq[it.product_id]=Math.round(it.unit_price*1000)});
   return{id:+r.id,n:r.cartons,np:r.pieces,t:Math.round(r.total*1000),y:r.payment_method,d:r.delivery_mode,s:r.status,st:IDX[r.store_id],items:items,uq:uq,
@@ -576,8 +644,9 @@ function isMine(i){return B.jk_managed().indexOf(i)>-1}
 function placeOrder(o){
   o._busy=1;
   var items=Object.keys(o.items).map(function(pid){return{product_id:+pid,qty:o.items[pid],unit:(o.uq&&o.uq[pid])?"piece":"carton"}});
-  return api("POST","/rest/v1/rpc/place_order",{p_store_id:sidOf(o.st),p_payment:o.y,p_mode:o.d,p_city:o.cy||null,p_slot:o.d=="pickup"?(o.tm||"h"):null,p_items:items})
-    .then(function(r){o.id=+r.id;if(r.code)o.code=r.code;o._sv=1;o._busy=0;SIG[o.id]=osig(o);redraw()},
+  ensureOrderRequestId(o);
+  return api("POST","/rest/v1/rpc/place_order",{p_store_id:sidOf(o.st),p_payment:o.y,p_mode:o.d,p_city:o.cy||null,p_slot:o.d=="pickup"?(o.tm||"h"):null,p_items:items,p_request_id:o.requestId})
+    .then(function(r){clearOrderRequestId(o);o.id=+r.id;if(r.code)o.code=r.code;o._sv=1;o._busy=0;SIG[o.id]=osig(o);redraw()},
       function(e){console.error("[jkdb] order",e);o._busy=0;
         if(typeof orders!="undefined"){var i=orders.indexOf(o);if(i>-1)orders.splice(i,1)}
         note("تعذّر إرسال الطلب، حاول مجدداً");redraw()})}
@@ -7145,7 +7214,7 @@ html{overflow-anchor:none}
 .bz-r{transform:none!important;will-change:auto}
 html,body{overflow-anchor:none}
 </style>
-<style id="nsp-icons-css">.nsp-chips button{display:inline-flex!important;align-items:center;justify-content:center;gap:6px}.nsp-chips .nsi{display:inline-flex;width:18px;height:18px;flex:none}.nsp-chips .nsi svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.nsp-chips button:not(.on){color:var(--mut)}</style><style id="nsp-tiles-css">.nsp-chips{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px}.nsp-chips button{height:52px!important;min-height:0;aspect-ratio:auto;width:100%;flex-direction:column;border-radius:14px!important;padding:0 6px!important;gap:0!important;font-size:13px!important;line-height:1.2;box-shadow:none!important}</style><style id="nsp-hide-steps">html body .nsp .nsp-c .wz-p.wz-p.wz-p,html body .nsp .wz-p.wz-p.wz-p{display:none!important}</style><style id="nsp-card-offset">html body .nsp.nsp .nsp-c{margin-top:10px!important}</style><style id="nsp-header-flow">html body .nsp.nsp>.ms-bar{position:sticky!important;top:0!important;left:auto!important;right:auto!important;bottom:auto!important;width:auto!important;max-width:none!important;margin:0 -12px 0!important;z-index:6}html body .nsp.nsp,html body .nsp.nsp:has(.wz-p[data-step="2"]){padding-top:0!important}</style><style id="dw-line-restore">#dw#dw#dw#dw#dw#dw .dw-ft{border-top:1px solid var(--line)!important;margin-top:14px!important;padding-top:12px!important}</style><style id="jk-ptr-css">#jkptr{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;z-index:99999;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:var(--card,#fff);box-shadow:0 2px 10px rgba(0,0,0,.10);display:flex;align-items:center;justify-content:center;transform:translateY(-160px);opacity:0;pointer-events:none;color:#8e8e93}#jkptr svg{width:26px;height:26px}#jkptr.spin svg{transition:none!important;animation:jkptrs .9s steps(12,end) infinite!important}@keyframes jkptrs{to{transform:rotate(360deg)}}</style>
+<style id="nsp-icons-css">.nsp-chips button{display:inline-flex!important;align-items:center;justify-content:center;gap:6px}.nsp-chips .nsi{display:inline-flex;width:18px;height:18px;flex:none}.nsp-chips .nsi svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.nsp-chips button:not(.on){color:var(--mut)}</style><style id="nsp-tiles-css">.nsp-chips{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px}.nsp-chips button{height:52px!important;min-height:0;aspect-ratio:auto;width:100%;flex-direction:column;border-radius:14px!important;padding:0 6px!important;gap:0!important;font-size:13px!important;line-height:1.2;box-shadow:none!important}</style><style id="nsp-hide-steps">html body .nsp .nsp-c .wz-p.wz-p.wz-p,html body .nsp .wz-p.wz-p.wz-p{display:none!important}</style><style id="nsp-card-offset">html body .nsp.nsp .nsp-c{margin-top:10px!important}</style><style id="nsp-header-flow">html body .nsp.nsp>.ms-bar{position:sticky!important;top:0!important;left:auto!important;right:auto!important;bottom:auto!important;width:auto!important;max-width:none!important;margin:0 -12px 0!important;z-index:6}html body .nsp.nsp,html body .nsp.nsp:has(.wz-p[data-step="2"]){padding-top:0!important}</style><style id="dw-line-restore">#dw#dw#dw#dw#dw#dw .dw-ft{border-top:1px solid var(--line)!important;margin-top:14px!important;padding-top:12px!important}</style><style id="jk-ptr-css">#jkptr{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;z-index:99999;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:var(--card,#fff);box-shadow:0 2px 10px rgba(0,0,0,.10);display:flex;align-items:center;justify-content:center;transform:translateY(-160px);opacity:0;pointer-events:none;color:#8e8e93}#jkptr svg{width:26px;height:26px}#jkptr svg{will-change:transform}#jkptr.spin svg{transition:none!important;animation:jkptrs .8s linear infinite!important}@keyframes jkptrs{from{transform:rotate(0)}to{transform:rotate(360deg)}}</style>
 <script type="jk/def" id="jk-ptr">(function(){
 var OV="#nsw,#pkm,#cuw,#dbw,#mnw,#invs,#pd,#lg,#lgr,#wsh,#dw,#ptw,input,textarea,select,[role=dialog]",TH=70,MAXP=110;
 var el=document.createElement("div");el.id="jkptr";
@@ -7168,13 +7237,23 @@ document.addEventListener("touchend",function(){
   if(!on||busy){on=false;return}on=false;
   if(dy*.5>=TH/1.4)refresh();else hide()},{passive:true});
 function refresh(){
-  busy=true;el.style.transition="transform .2s";el.style.transform="translateY(40px)";el.style.opacity=1;el.classList.add("spin");
+  busy=true;
   try{var t=window.tab;if(["home","fol","cart","orders","prof","wallet"].indexOf(t)>-1)sessionStorage.setItem("jk_ptr_tab",t)}catch(e){}
-  var go=function(){location.reload()},q;
+  /* الأيقونة تلف بسرعة ثابتة وبمدة ثابتة (1.2 ثانية) ثم تختفي، وبعدها فقط تُعاد الصفحة */
+  el.firstChild.style.transform="";
+  el.style.transition="transform .2s ease-out,opacity .15s";el.style.transform="translateY(40px)";el.style.opacity=1;
+  void el.offsetWidth;el.classList.add("spin");
+  var q,flushed=false;
   try{q=window.JKDB&&JKDB.flush&&JKDB.flush()}catch(e){}
-  if(q&&q.then){var d=false;var f=function(){if(!d){d=true;go()}};q.then(f,f);setTimeout(f,1200)}else setTimeout(go,500);
-  /* لو لم تُعاد الصفحة (بدون إنترنت مثلًا) اختفِ الأيقونة بسلاسة */
-  setTimeout(function(){el.classList.remove("spin");hide();busy=false},3000)}
+  if(q&&q.then){q.then(function(){flushed=true},function(){flushed=true});setTimeout(function(){flushed=true},1200)}else flushed=true;
+  var t0=Date.now();
+  (function wait(){
+    if(Date.now()-t0<1200||!flushed){setTimeout(wait,60);return}
+    el.style.transition="transform .25s ease-in,opacity .25s";el.style.transform="translateY(0) scale(.6)";el.style.opacity=0;
+    setTimeout(function(){el.classList.remove("spin");location.reload()},280);
+    /* لو لم تُعاد الصفحة (بدون إنترنت مثلًا) */
+    setTimeout(function(){el.style.transition="";el.style.transform="translateY(-160px)";busy=false},3000)
+  })()}
 /* بعد إعادة التحميل: ارجع لنفس الصفحة */
 window.addEventListener("load",function(){setTimeout(function(){
   try{var t=sessionStorage.getItem("jk_ptr_tab");sessionStorage.removeItem("jk_ptr_tab");
