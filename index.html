@@ -7386,6 +7386,18 @@ if(window.visualViewport){visualViewport.addEventListener("resize",later);visual
 window.addEventListener("orientationchange",later);
 })();</script>
 
+<style id="ob-bar">
+body:is([data-tab="orders"],[data-tab="cart"],[data-tab="fol"]):not(.cs1) .top .row>*:not(.top-bk):not(#qb){display:none!important}
+body:is([data-tab="orders"],[data-tab="cart"],[data-tab="fol"]):not(.cs1) .top .search{display:none!important}
+body:is([data-tab="orders"],[data-tab="cart"],[data-tab="fol"]):not(.cs1) .top-bk{display:grid!important;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--ink);order:-1;margin:0}
+body:is([data-tab="orders"],[data-tab="cart"],[data-tab="fol"]):not(.cs1) .top-bk svg{width:22px;height:22px}
+body:is([data-tab="orders"],[data-tab="cart"],[data-tab="fol"]):not(.cs1) .top #qb{display:grid!important;place-items:center;width:40px!important;height:40px!important;min-height:0!important;padding:0!important;gap:0!important;border-radius:12px!important;background:var(--card)!important;border:1px solid var(--line)!important;box-shadow:none!important;color:var(--ink)!important;order:3;margin:0!important}
+body:is([data-tab="orders"],[data-tab="cart"],[data-tab="fol"]):not(.cs1) .top #qb::after{content:none!important;display:none!important}
+body:is([data-tab="orders"],[data-tab="cart"],[data-tab="fol"]):not(.cs1) .top #qb svg{width:22px;height:22px;stroke-width:1.8}
+body:is([data-tab="orders"],[data-tab="cart"],[data-tab="fol"]):not(.cs1) .top .row::after{content:"\0642\0627\0626\0645\0629  \0627\0644\0641\0648\0627\062A\064A\0631";flex:1;min-width:0;display:block;text-align:center;font-family:var(--font);font-size:15px;font-weight:700;color:var(--ink);pointer-events:none}
+body[data-tab="cart"]:not(.cs1) .top .row::after{content:"\0642\0627\0626\0645\0629  \0646\0648\0627\0642\0635\064A"}
+body[data-tab="fol"]:not(.cs1) .top .row::after{content:"\0645\062A\0627\062C\0631  \0623\062A\0627\0628\0639\0647\0627"}
+</style>
 </body>
 <script type="jk/def">(function(){var d=document.documentElement,n=0;function go(){if(n)return;n=1;requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.remove("jkb")})})}setTimeout(go,2500);go();window.addEventListener("load",go);window.__jkReady=1;try{var pt=window.__jkTab;if(pt&&pt!="home"&&typeof window.go=="function")window.go(pt)}catch(e){}})();</script>
 </html>
