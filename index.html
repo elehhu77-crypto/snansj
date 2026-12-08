@@ -185,13 +185,15 @@ function refreshSync(){
   if(!AUTH||!AUTH.rt)return false;
   try{var x=new XMLHttpRequest();x.open("POST",GWU,false);
     x.setRequestHeader("apikey",KEY);x.setRequestHeader("Content-Type","application/json");x.send(gwAuthBody("/auth/v1/token?grant_type=refresh_token",{refresh_token:AUTH.rt}));
-    if(x.status==200){saveAuth(parseTok(JSON.parse(x.responseText)));return true}}catch(e){}
+    if(x.status==200){saveAuth(parseTok(JSON.parse(x.responseText)));return true}
+    try{var ej=JSON.parse(x.responseText);if(window.jkIsBanErr&&jkIsBanErr(ej)){var sj=jp(lget("jk_session"),null);try{localStorage.setItem("jk_disabled",JSON.stringify({ph:(sj&&sj.ph)||"",reason:""}))}catch(e2){}}}catch(e1){}
+  }catch(e){}
   return false}
 var refreshing=null;
 function refreshAsync(){
   if(!AUTH||!AUTH.rt)return Promise.reject({message:"no session"});
   if(!refreshing)refreshing=fetch(GWU,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:gwAuthBody("/auth/v1/token?grant_type=refresh_token",{refresh_token:AUTH.rt})})
-    .then(function(r){return r.json().then(function(j){if(!r.ok)throw j;saveAuth(parseTok(j))})}).then(function(){refreshing=null},function(e){refreshing=null;throw e});
+    .then(function(r){return r.json().then(function(j){if(!r.ok){if(window.jkIsBanErr&&jkIsBanErr(j)){var sj=jp(lget("jk_session"),null);saveAuth(null);window.jkAccountDisabled&&jkAccountDisabled((sj&&sj.ph)||"")}throw j}saveAuth(parseTok(j))})}).then(function(){refreshing=null},function(e){refreshing=null;throw e});
   return refreshing}
 if(AUTH&&AUTH.exp<Date.now()+60000){if(!refreshSync())saveAuth(null)}
 if(!AUTH&&lget("jk_session"))lrem("jk_session");   /* جلسة بلا توكن = غير مسجّل */
@@ -289,6 +291,7 @@ function load(){
   SNAP.wal=ME?(g("/rest/v1/wallets?select=balance")[0]||{balance:0}):{balance:0};
   SNAP.wtx=gg("/rest/v1/wallet_transactions?select=*&order=created_at.desc&limit=100");
   SNAP.prof=ME?(g("/rest/v1/profiles?select=*")[0]||null):null;
+  if(SNAP.prof&&SNAP.prof.is_disabled&&window.jkShowDisabled){var _ph=SNAP.prof.phone||myPh();saveAuth(null);jkShowDisabled(_ph,SNAP.prof.disabled_reason||"")}
   SNAP.plans=g("/rest/v1/plans?select=*&order=sort_order");
   SNAP.cities=g("/rest/v1/cities?select=*&order=sort_order");
   reindex();return SNAP}
@@ -733,6 +736,7 @@ function signIn(ph,pw,eventType){
   return authCall("/auth/v1/token?grant_type=password",{email:emailOf(ph),password:pw}).then(function(x){
     if(!x.ok){var m=String(x.j.error_code||x.j.msg||"");
       if(x.j.error_code=="invalid_credentials"||/invalid/i.test(m))throw"رقم الهاتف أو كلمة المرور غير صحيحة";
+      if(window.jkIsBanErr&&jkIsBanErr(x.j)){window.jkAccountDisabled&&jkAccountDisabled(ph);throw"حسابك معطّل، تواصل مع إدارة المنصة"}
       if(/rate|429/i.test(m)||x.j.code==429)throw"محاولات كثيرة، انتظر قليلاً ثم حاول مجدداً";
       throw"تعذّر تسجيل الدخول ("+(m||"خطأ")+")"}
     saveAuth(parseTok(x.j));
@@ -4690,7 +4694,65 @@ html,body{overflow-anchor:none}
 .bz-m:has(.fp-h,.ap-card) .bz-r:not(#xa):not(#xb):not(#xc):not(#xd):not(#xe) .bz-p{flex:1 1 0!important;height:52px!important;margin:0!important}
 .bz-m:has(.fp-h,.ap-card) .bz-r:not(#xa):not(#xb):not(#xc):not(#xd):not(#xe) .bz-sw{flex:0 0 100px!important;height:52px!important;margin:0!important}
 .bz-m:has(.fp-h,.ap-card) .bz-r:not(#xa):not(#xb):not(#xc):not(#xd):not(#xe) [hidden]{display:none!important}
-</style><style id="pw-mask">input.pwm{-webkit-text-security:disc;text-security:disc}</style></head>
+</style><style id="pw-mask">input.pwm{-webkit-text-security:disc;text-security:disc}</style>
+<style id="jk-dis-css">
+html.jk-dis,html.jk-dis body{overflow:hidden!important}
+#jk-dis{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:var(--bg,#F6F2F0);color:var(--ink,#1F1514);padding:calc(24px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px));direction:rtl;text-align:center;font-family:inherit;overflow:auto}
+#jk-dis .d-box{width:100%;max-width:380px;display:flex;flex-direction:column;align-items:center}
+#jk-dis .d-ic{width:88px;height:88px;border-radius:28px;background:var(--tc,#FDE3DE);color:var(--red,#D63323);display:flex;align-items:center;justify-content:center;margin-bottom:26px}
+#jk-dis .d-ic svg{width:42px;height:42px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#jk-dis h1{font-size:24px;font-weight:800;line-height:1.4;margin:0 0 10px}
+#jk-dis p{font-size:15px;line-height:1.9;color:var(--mut,#76635E);margin:0 0 18px}
+#jk-dis .d-why{width:100%;box-sizing:border-box;background:var(--card,#fff);border:1px solid var(--line,#EAE2DE);border-radius:16px;padding:14px 16px;margin:0 0 18px;text-align:right}
+#jk-dis .d-why small{display:block;font-size:12px;font-weight:700;color:var(--mut,#76635E);margin-bottom:4px}
+#jk-dis .d-why b{font-size:15px;font-weight:700;line-height:1.8;word-break:break-word}
+#jk-dis .d-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border:0;border-radius:14px;background:var(--red,#D63323);color:#fff;font:inherit;font-size:16px;font-weight:800;cursor:pointer;margin-top:6px}
+#jk-dis .d-btn:active{background:var(--red2,#A8281B)}
+</style>
+<script id="jk-dis-js">
+/* ===== شاشة الحساب المعطّل ===== */
+(function(){
+var URL_="https://nphzmrfblrabqkczqgka.supabase.co",KEY="sb_publishable_xeuFG6N7DtZoq6PkrMQC5Q_DkfXWJ4Y",FK="jk_disabled",ID="jk-dis",html=document.documentElement;
+function gf(){try{return JSON.parse(localStorage.getItem(FK))||null}catch(e){return null}}
+function sf(v){try{if(v)localStorage.setItem(FK,JSON.stringify(v));else localStorage.removeItem(FK)}catch(e){}}
+function build(d){
+  var el=document.createElement("div");el.id=ID;el.setAttribute("role","alertdialog");el.setAttribute("aria-modal","true");
+  el.innerHTML='<div class="d-box"><div class="d-ic"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><path d="M12 15v2"/></svg></div>'
+   +'<h1>حسابك معطّل</h1>'
+   +'<p>تم تعطيل حسابك مؤقتًا لأسباب أمنية. للمتابعة يرجى التواصل مع إدارة المنصة.</p>'
+   +'<div class="d-why"><small>سبب التعطيل</small><b></b></div>'
+   +'<button type="button" class="d-btn">تسجيل الخروج</button></div>';
+  el.querySelector("b").textContent=d.reason||"أسباب أمنية";
+  el.querySelector(".d-btn").onclick=function(){
+    try{["jk_sb","jk_session",FK].forEach(function(k){localStorage.removeItem(k)})}catch(e){}
+    location.reload()};
+  return el}
+function show(d){
+  d=d||{};sf({ph:d.ph||(gf()||{}).ph||"",reason:d.reason||""});
+  html.classList.add("jk-dis");
+  var old=document.getElementById(ID);if(old)old.remove();
+  html.appendChild(build(d));
+  if(document.body){document.body.inert=true;document.body.setAttribute("aria-hidden","true")}}
+function hide(){
+  var el=document.getElementById(ID);if(el)el.remove();
+  html.classList.remove("jk-dis");
+  if(document.body){document.body.inert=false;document.body.removeAttribute("aria-hidden")}}
+function lookup(ph){
+  return fetch(URL_+"/rest/v1/rpc/account_disabled_info",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({p_phone:ph||""})})
+    .then(function(r){return r.ok?r.json():null}).then(function(a){return a&&a[0]?{reason:a[0].reason}:null}).catch(function(){return undefined})}
+/* يُستدعى عند اكتشاف أن الحساب محظور (فشل دخول/تجديد جلسة) */
+window.jkAccountDisabled=function(ph){
+  var f=gf();ph=ph||(f&&f.ph)||"";
+  show({ph:ph,reason:(f&&f.reason)||""});
+  lookup(ph).then(function(r){if(r)show({ph:ph,reason:r.reason});else if(r===null){sf(null);hide();location.reload()}})};
+window.jkIsBanErr=function(j){j=j||{};return /ban/i.test(String(j.error_code||"")+" "+String(j.msg||j.message||j.error_description||""))};
+window.jkShowDisabled=function(ph,reason){show({ph:ph,reason:reason})};
+function start(){var f=gf();if(f)window.jkAccountDisabled(f.ph)}
+document.readyState==="loading"?document.addEventListener("DOMContentLoaded",start):start();
+new MutationObserver(function(){if(html.classList.contains("jk-dis")&&!document.getElementById(ID)){var f=gf();if(f)show(f)}}).observe(html,{childList:true});
+})();
+</script>
+</head>
 <body data-tab="home">
 
 <script type="jk/def">/* إصلاح إزاحة الصفحة بعد إغلاق لوحة المفاتيح (كل الصفحات) */
