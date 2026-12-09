@@ -4780,8 +4780,6 @@ new MutationObserver(function(){if(html.classList.contains("jk-dis")&&!document.
 <style id="ap-scan-css">#nsw#nsw#nsw .ap-bc input{padding-inline-end:62px!important;direction:ltr;text-align:right}#nsw#nsw#nsw .ap-bc .ap-scan{position:absolute;inset-block:9px;inset-inline-end:8px;width:44px;display:grid;place-items:center;padding:0;border:0;border-radius:10px;background:#F3EFED;color:var(--red);cursor:pointer;-webkit-tap-highlight-color:transparent}#nsw#nsw#nsw .ap-bc .ap-scan:active{background:#FBE9E6}#nsw#nsw#nsw .ap-bc .ap-scan svg{width:22px;height:22px}</style>
 </head>
 <body data-tab="home">
-<div id="jk-splash" style="position:fixed;inset:0;z-index:99999;background:#D93627;display:flex;align-items:center;justify-content:center;transition:opacity .25s ease;font-family:Cairo,sans-serif;color:#FFF3C4;font-size:34px;font-weight:800">جملتي kr</div>
-<script>(function(){var s=document.getElementById("jk-splash");function h(){if(!s)return;s.style.opacity="0";var x=s;s=null;setTimeout(function(){x.remove()},260)}window.addEventListener("load",h);setTimeout(h,3000)})();</script>
 
 
 <script type="jk/def">/* إصلاح إزاحة الصفحة بعد إغلاق لوحة المفاتيح (كل الصفحات) */
@@ -7496,7 +7494,7 @@ function refresh(){
   var sc=scopeOf(),p;try{p=JKDB.refresh(sc)}catch(x){p=Promise.reject(x)}
   p.then(function(){try{apply(sc)}catch(x){console.error(x);location.reload();return}done()},
     function(){try{toast("تعذّر التحديث، تحقق من الاتصال")}catch(x){}done()});
-  setTimeout(done,4000)}
+  setTimeout(done,2500)}
 /* بعد إعادة التحميل: ارجع لنفس الصفحة */
 window.addEventListener("load",function(){setTimeout(function(){
   try{var t=sessionStorage.getItem("jk_ptr_tab");sessionStorage.removeItem("jk_ptr_tab");
