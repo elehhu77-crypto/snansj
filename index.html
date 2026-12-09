@@ -4925,7 +4925,7 @@ const mt=(t,s)=>t.n.includes(s)||(/^\d+$/.test(qn(s))&&t.no.includes(qn(s)));
 const pubL=n=>n==0?"لا منتجات منشورة":n==1?"منتج منشور":n==2?"منتجان منشوران":n<=10?"منتجات منشورة":"منتجاً منشوراً";
 const cntL=k=>{const n=P.filter(p=>k=="all"||p.c==k).length;return n};
 function shop(t,i){const ps=P.filter(p=>p.t==i),near=t.city==city;
-return `<article class="shop v6${(t.op===false||(t.op!==true&&!t.o))?" closed":""}"><div class="sh"><span class="lg">${jkLG(t)}</span><div class="nm"><b>${t.n}${ic("ok")}</b><small>${ic("pin")}${t.city} · ${cn(i)}</small></div><span class="tag st ${(t.op===false||(t.op!==true&&!t.o))?"off":"on"}"><i></i>${(t.op===false||(t.op!==true&&!t.o))?"مغلق":"متاح"}</span></div>
+return `<article data-si="${i}" class="shop v6${(t.op===false||(t.op!==true&&!t.o))?" closed":""}"><div class="sh"><span class="lg">${jkLG(t)}</span><div class="nm"><b>${t.n}${ic("ok")}</b><small>${ic("pin")}${t.city} · ${cn(i)}</small></div><span class="tag st ${(t.op===false||(t.op!==true&&!t.o))?"off":"on"}"><i></i>${(t.op===false||(t.op!==true&&!t.o))?"مغلق":"متاح"}</span></div>
 <div class="stats"><div class="rate"><b>★ ${t.r}</b><small>التقييم</small></div><div><b>${ps.length}</b><small>${pubL(ps.length)}</small></div><div class="sqr"><span class="sqi" data-q="jumlati-store-${t.no}">${window.qrSvg?qrSvg("jumlati-store-"+t.no):""}</span><small>رمز المتجر</small></div></div>
 <div class="ft"><button class="visit" data-s="${i}">تصفح المتجر</button></div></article>`}
 $("#q").addEventListener("input",render);
@@ -6389,6 +6389,7 @@ render=function(){
  if(browse){if(tf!==null&&!see(tf))tf=null;P.splice.apply(P,[0,P.length].concat(all.filter(function(p){return see(p.t)})))}
  try{_r()}finally{if(browse)P.splice.apply(P,[0,P.length].concat(all))}
  card();
+ try{var me2=rd("jk_session",{});document.querySelectorAll("article.shop[data-si]").forEach(function(a){var i=+a.dataset.si;if(!rd(VK,{})[i]||see(i))return;var tg=a.querySelector(".tag.st");if(!tg)return;var pend=reqs(i).some(function(x){return same(x,me2)&&x.st=="p"});tg.className="tag st";tg.style.cssText="color:#B26A00;background:rgba(230,150,20,.15)";tg.innerHTML="<i></i>"+(pend?"بانتظار الموافقة":"يتطلب موافقة")})}catch(x){}
 };
 render();
 })();
@@ -6944,10 +6945,8 @@ st.bc=bc;if(bc.length<8||bc.length>14)return;
 msg("","",0);var b=box();var c=document.createElement("div");c.className="jc";c.textContent="جارٍ البحث في كتالوج المنصة…";b.appendChild(c);
 look(bc).then(function(x){if(st.bc!==bc)return;if(x)fill(x,bc);else{msg("",IN,"هذا الباركود غير موجود في كتالوج المنصة","أكمل بيانات المنتج يدويًا.");var n=g("apn");if(n&&!n.value)n.focus()}},function(){if(st.bc!==bc)return;msg("",IN,"تعذّر الاتصال بكتالوج المنصة","أكمل بيانات المنتج يدويًا.")})}
 document.addEventListener("input",function(e){if(e.target.id!=="apb")return;clearTimeout(tm);tm=setTimeout(run,450)});
-/* عند فتح «إضافة منتج جديد»: يفتح قارئ الباركود تلقائيًا (الإغلاق = إدخال يدوي) */
-new MutationObserver(function(){var inp=g("apb");if(!inp){st={bc:"",lock:0};return}if(inp.dataset.jka)return;inp.dataset.jka="1";st={bc:"",lock:0};setTimeout(function(){var b=document.querySelector("#nsw [data-apscan]");if(b&&g("apb")===inp&&!inp.value&&!inp.dataset.jkd&&!document.getElementById("qrs"))b.click()},350)}).observe(document.body,{childList:true,subtree:true});
-/* الضغط على «إضافة منتج»: يفتح قارئ الباركود فورًا ضمن نفس النقرة، فوق النموذج وقبل ظهوره (الإغلاق = إدخال يدوي) */
-document.addEventListener("click",function(e){var t=e.target&&e.target.closest&&e.target.closest("[data-ap]");if(!t||t.closest("#nsw"))return;var inp=g("apb"),b=document.querySelector("#nsw [data-apscan]");if(!inp||!b||inp.value||g("qrs"))return;inp.dataset.jka="1";inp.dataset.jkd="1";b.click()});
+/* إضافة منتج: يفتح النموذج مباشرة (المسح بزر الباركود اختياري) */
+new MutationObserver(function(){var inp=g("apb");if(!inp){st={bc:"",lock:0};return}if(inp.dataset.jka)return;inp.dataset.jka="1";st={bc:"",lock:0};}).observe(document.body,{childList:true,subtree:true});
 })();</script>
 <script type="jk/def">document.addEventListener("change",function(e){var t=e.target;if(t.id!="apm"&&t.id!="epm")return;var x=t.id=="apm"?"ap":"ep",g=document.getElementById(x+"g"),l=document.getElementById(x+"l");if(g)g.hidden=x=="ap"?t.value=="p":t.value!="b";if(x=="ap"){var w=document.getElementById("apmw"),ul=document.getElementById("apul");var qw=document.getElementById("apqw");if(w)w.hidden=t.value!="b"||!!(qw&&qw.hidden);if(ul)ul.textContent=t.value=="b"?"عدد القطع في الكرتونة":"عدد القطع في الكرتونة"}if(l)l.textContent=t.value=="p"?"سعر القطعة (د.ل)":"سعر الكارتون (د.ل)";var q=document.getElementById(x+"ql");if(q)q.textContent=t.value=="p"?"أقل كمية للطلب (قطعة)":t.value=="b"?"أقل كمية بالكرتونة":"أقل كمية للطلب (كرتون)"});</script>
 
