@@ -7545,14 +7545,15 @@ window.mcpV=function(){
  if(!s.ph)return '<div class="bz mcp">'+top+'<div class="mcp-em">سجّل الدخول أولاً لربط المساعد بحسابك.</div><button class="acr" data-lo="1" style="justify-content:center"><span>تسجيل الدخول</span></button></div>';
  if(st.tokens==null&&!st.loading)setTimeout(load,0);
  return '<div class="bz mcp">'+top
- +'<section class="mcp-h"><div class="mcp-hi">'+I.pl+'</div><h3>أدِر متاجرك بالذكاء الاصطناعي</h3><p>اربط Claude أو أي مساعد يدعم MCP بحسابك ليقرأ طلباتك وعملاءك ويضيف المنتجات ويعدّل إعدادات المتجر. تتحكم أنت بالمتاجر والصلاحيات ويمكنك الإلغاء في أي وقت.</p></section>'
+ +'<section class="mcp-h"><div class="mcp-hi">'+I.pl+'</div><h3>أدِر متاجرك بالذكاء الاصطناعي</h3><p>اربط Claude أو أي مساعد يدعم MCP بحسابك ليقرأ طلباتك وعملاءك ويضيف المنتجات ويعدّل إعدادات المتجر</p></section>'
  +'<section class="mcp-k"><small>رابط الخادم (MCP URL)</small><div class="mcp-u"><bdi dir="ltr">'+MURL+'</bdi><button data-mcpcp="1" aria-label="نسخ الرابط">'+I.cp+'</button></div></section>'
  +'<h4 class="mcp-t">طريقة الربط</h4>'+steps()
  +'<h4 class="mcp-t">الاتصالات النشطة</h4>'+(st.err?'<div class="mcp-er">'+esc(st.err)+'</div>':'')+conn()
  +'<h4 class="mcp-t">آخر العمليات</h4>'+logs()
  +'<div class="mcp-ft">الحذف النهائي يتطلب موافقتك الصريحة دائماً، وكل عملية تعديل تُسجَّل هنا.</div></div>'};
 /* صف في قائمة حسابي */
-var _a=acctV;acctV=function(){var h=_a();if(!sess().ph)return h;
+var SHOW_ACCT_MCP=false; /* غيّرها إلى true لإظهار بطاقة MCP في صفحة حسابي */
+var _a=acctV;acctV=function(){var h=_a();if(!sess().ph||!SHOW_ACCT_MCP)return h;
  var row='<div class="ax-grp"><button class="ax-row" data-mcpgo="1"><span class="ax-ic" style="--c:#D63323">'+I.ai+'</span><span class="ax-t">ربط الذكاء الاصطناعي (MCP)</span><span class="ax-ch"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></span></button></div>';
  var i=h.lastIndexOf('<button class="ax-out"');
  return i>-1?h.slice(0,i)+row+h.slice(i):h.replace(/(<div class="ax-ft">)/,row+"$1")};
@@ -7562,8 +7563,13 @@ render=function(){if(tab!="mcp")return _r();var t=tab,d=window.debtsV;tab="debts
  document.body.classList.add("ac");var n=document.querySelector('#nv button[data-n="acct"]');if(n)n.setAttribute("aria-current","page")};
 document.addEventListener("click",function(e){var t=e.target,b;
  if(t.closest("[data-mcpgo]")){var w=document.getElementById("nsw");if(w)w.remove();st.tokens=null;st.audit=null;go("mcp");return}
- if(t.closest("[data-mcpcp]")){var ok=function(){if(window.toast)toast("تم نسخ الرابط")};
-  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(MURL).then(ok).catch(function(){});else{var x=document.createElement("textarea");x.value=MURL;document.body.appendChild(x);x.select();try{document.execCommand("copy");ok()}catch(_){}x.remove()}return}
+ if(b=t.closest("[data-mcpcp]")){if(b.getAttribute("data-cp"))return;
+  var ok=function(){var m=document.createElement("div");m.className="toast";m.textContent="تم نسخ الرابط";document.body.appendChild(m);setTimeout(function(){m.remove()},1800);
+   var h=b.innerHTML;b.setAttribute("data-cp","1");b.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.500"/></svg>';b.style.color="#16a34a";
+   setTimeout(function(){b.innerHTML=h;b.style.color="";b.removeAttribute("data-cp")},1800)};
+  var fb=function(){var x=document.createElement("textarea");x.value=MURL;x.setAttribute("readonly","");x.style.cssText="position:fixed;top:0;left:0;opacity:0;font-size:16px";document.body.appendChild(x);x.focus();x.select();try{x.setSelectionRange(0,MURL.length)}catch(_){}var r=false;try{r=document.execCommand("copy")}catch(_){}x.remove();if(r)ok();else if(window.toast)toast("تعذّر النسخ، انسخ الرابط يدوياً")};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(MURL).then(ok).catch(fb);else fb();
+  return}
  if(b=t.closest("[data-mcprv]")){var id=b.getAttribute("data-mcprv");if(!confirm("إلغاء ربط هذا المساعد؟ سيتوقف فوراً عن الوصول لمتاجرك."))return;
   b.disabled=true;rpc("mcp_revoke_token",{p_id:id}).then(function(){st.tokens=null;st.audit=null;load()}).catch(function(){b.disabled=false;if(window.toast)toast("تعذّر الإلغاء، حاول مرة أخرى")})}
 },false);
