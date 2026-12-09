@@ -6389,7 +6389,7 @@ render=function(){
  if(browse){if(tf!==null&&!see(tf))tf=null;P.splice.apply(P,[0,P.length].concat(all.filter(function(p){return see(p.t)})))}
  try{_r()}finally{if(browse)P.splice.apply(P,[0,P.length].concat(all))}
  card();
- try{var me2=rd("jk_session",{});document.querySelectorAll("article.shop[data-si]").forEach(function(a){var i=+a.dataset.si;if(!rd(VK,{})[i]||see(i))return;var tg=a.querySelector(".tag.st");if(!tg)return;var pend=reqs(i).some(function(x){return same(x,me2)&&x.st=="p"});tg.className="tag st";tg.style.cssText="color:#B26A00;background:rgba(230,150,20,.15)";tg.innerHTML="<i></i>"+(pend?"بانتظار الموافقة":"يتطلب موافقة")})}catch(x){}
+ try{var me2=rd("jk_session",{});document.querySelectorAll("article.shop[data-si]").forEach(function(a){var i=+a.dataset.si,v2=rd(VK,{})[i];if(!v2)return;var own2=isOwn(v2,me2);if(!own2&&see(i))return;var tg=a.querySelector(".tag.st");if(!tg)return;var pend=reqs(i).some(function(x){return same(x,me2)&&x.st=="p"});tg.className="tag st";tg.style.cssText="color:#B26A00;background:rgba(230,150,20,.15)";tg.innerHTML="<i></i>"+(own2?"للمعتمدين فقط":pend?"بانتظار الموافقة":"يتطلب موافقة")})}catch(x){}
 };
 render();
 })();
