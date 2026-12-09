@@ -4906,7 +4906,7 @@ function acctV(){return `<button class="acv" data-n="prof" style="width:100%;tex
 function go(t){tab=t;applyBrand();render();scrollTo(0,0)}
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset,y=scrollY;
 if(d.n)go(d.n);
-else if(d.c){cat=cat==d.c?"all":d.c;tf=null;render();if(tab=="store")scrollTo(0,y)}
+else if(d.c){if(tab=="home"){cat=d.c;tf=null;go("prods")}else{cat=cat==d.c?"all":d.c;tf=null;render();if(tab=="store")scrollTo(0,y)}}
 else if(d.r){cat="all";tf=null;render()}
 else if(d.s){sv=+d.s;cat="all";sq="";if(tab!="store")bk=tab;go("store")}
 else if(d.sp){tf=+d.sp;cat="all";$("#q").value="";go("prods")}
