@@ -4865,6 +4865,12 @@ const L=T.map((t,i)=>({t,i})).filter(({t,i})=>!window.jkHid(i)&&t.city==city&&mt
 return `<div class="banner"><p>اطلب بسعر الجملة <em>واستلمه جاهز</em><small>جهّز قائمة طلباتك واستلمها من المتجر أو اطلب التوصيل</small></p><svg width="116" height="56" viewBox="0 0 70 34" aria-hidden="true" style="flex:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.22))"><path d="M3 4C20 34 50 34 67 4C52 22 18 22 3 4Z" fill="#F59E0B" stroke="#F59E0B" stroke-width="3" stroke-linejoin="round"/></svg></div>
 <div class="trust"><span>${ic("ok")}تجار موثّقون</span><span>${ic("store")}استلام من المتجر</span><span>${ic("bag")}أسعار الجملة</span></div><div class="chips fcw">${[["all","الكل","all"],["f","مواد غذائية","catf"],["c","مواد تنظيف","catc"]].map(c=>`<button class="chip fc" data-c="${c[0]}" aria-pressed="${cat==c[0]}"><span class="fi ${c[0]}">${ic(c[2])}</span><span class="fl">${c[1]}</span></button>`).join("")}</div>
 ${L.length?L.map(({t,i})=>shop(t,i)).join(""):`<div class="empty">${ic("search")}<p>${s?"ما لقينا متجر بهالاسم في "+city+".":"لا توجد متاجر في "+city+" حالياً."}</p></div>`}`}
+function catStores(){const s=$("#q").value.trim();
+const L=T.map((t,i)=>({t,i})).filter(({t,i})=>!window.jkHid(i)&&t.city==city&&mt(t,s)&&(cat=="all"||P.some(p=>p.t==i&&p.c==cat))).sort((a,b)=>(b.t.city==city)-(a.t.city==city));
+const cs=[["f","مواد غذائية","catf"],["c","مواد تنظيف","catc"]];
+return `<div class="cats">${cs.map(c=>`<button class="cat" data-c="${c[0]}" aria-pressed="${cat==c[0]}"><span class="ic ${c[0]}">${ic(c[2])}</span><span>${c[1]}<small>${P.filter(p=>p.c==c[0]).length} منتجات</small></span></button>`).join("")}</div>
+<h2>${cat=="all"?"كل المتاجر":cat=="f"?"مواد غذائية":"مواد تنظيف"}</h2>
+${L.length?L.map(({t,i})=>shop(t,i)).join(""):`<div class="empty">${ic("search")}<p>${s?"ما لقينا متجر بهالاسم في "+city+".":"لا توجد متاجر في "+city+" حالياً."}</p></div>`}`}
 function prods(){const s=$("#q").value.trim();
 const L=P.filter(p=>(cat=="all"||p.c==cat)&&(tf===null||p.t==tf)&&(p.n.includes(s)||mt(T[p.t],s)));
 const cs=[["f","مواد غذائية","catf"],["c","مواد تنظيف","catc"]];
@@ -4898,7 +4904,7 @@ if(x.nodeName=="INPUT"){if(document.activeElement!==x&&x.value!==y.getAttribute(
 else mc(x,y)}}
 x=nx;y=ny}
 while(x){const nx=x.nextSibling;a.removeChild(x);x=nx}}
-function render(){const v={home,prods,cart:cartV,orders:ordersV,store:storeV,acct:acctV,debts:function(){return window.debtsV()},wallet:function(){return window.walletV()},prof:function(){return window.profV()},fol:window.folV,tools:function(){return window.toolsV()},mgr:function(){return window.mgrV()}}[tab]();
+function render(){const v={home,prods:()=>tf===null?catStores():prods(),cart:cartV,orders:ordersV,store:storeV,acct:acctV,debts:function(){return window.debtsV()},wallet:function(){return window.walletV()},prof:function(){return window.profV()},fol:window.folV,tools:function(){return window.toolsV()},mgr:function(){return window.mgrV()}}[tab]();
 morph($("#v"),v);
 $("#sb").style.display=tab=="home"||tab=="prods"?"flex":"none";
 morph($("#nv"),[["home","المتاجر","store"],["fol","أتابع","star"],["cart","نواقصي","cart"],["orders","الفواتير","inv"],["acct","حسابي","user"]].map(n=>`<button data-n="${n[0]}" ${(tab==n[0]||(tab=="store"&&n[0]=="home")||((tab=="tools"||tab=="mgr")&&n[0]=="acct"))?'aria-current="page"':""}>${ic(n[2])}${n[1]}${n[0]=="cart"&&Object.keys(cart).length?`<span class="bd">${Object.keys(cart).length}</span>`:""}</button>`).join(""))}
@@ -4982,7 +4988,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button[data-sk]"
 
 function headBrand(){const si=[...new Set(Object.keys(cart).map(i=>P.find(x=>x.id==i).t))],one=tab=="cart"&&si.length==1&&cstore!=null,g=$("#slg"),l=$("#sl"),n=$("#hn");
 document.body.classList.toggle("cs1",one);g.hidden=l.hidden=!one;$("#hv").hidden=!one;$("#ac").innerHTML=ic("user");$("#qb").innerHTML=ic("qr");
-if(one){const t=T[si[0]];$("#hv").dataset.s=si[0];$("#hv").innerHTML=ic("store")+"زيارة المتجر";g.innerHTML=jkLG(t);n.innerHTML=t.n+ic("ok");l.innerHTML=ic("pin")+t.city+" \u00b7 "+cn(si[0])}else n.textContent="جملتي kr"}
+if(one){const t=T[si[0]];$("#hv").dataset.s=si[0];$("#hv").innerHTML=ic("store")+"زيارة المتجر";g.innerHTML=jkLG(t);n.innerHTML=t.n+ic("ok");l.innerHTML=ic("pin")+t.city+" \u00b7 "+cn(si[0])}else n.textContent=(tab=="prods"&&tf===null)?(cat=="f"?"مواد غذائية":cat=="c"?"مواد تنظيف":"كل المتاجر"):"جملتي kr";document.body.classList.toggle("cpg",tab=="prods"&&tf===null)}
 S.user='<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>';S.trash='<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>';let pt="home";const _go=go;go=t=>{if(t=="cart"&&tab!="cart")pt=tab;_go(t)};
 document.addEventListener("click",e=>{if(e.target.closest("[data-cb]"))go(pt&&pt!="cart"?pt:"home")});
 const _r2=render;render=()=>{_r2();headBrand()};
@@ -7520,6 +7526,13 @@ if(window.visualViewport){visualViewport.addEventListener("resize",later);visual
 window.addEventListener("orientationchange",later);
 })();</script>
 
+<style id="cpg-bar">
+body.cpg .top .row>*:not(.top-bk):not(#qb):not(.hello){display:none!important}
+body.cpg .top .hello{display:block!important;flex:1;text-align:center}
+body.cpg .top .hello b{font-size:17px;font-weight:800}
+body.cpg .top-bk{display:grid!important;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--ink);order:-1;margin:0}
+body.cpg .top-bk svg{width:22px;height:22px}
+</style>
 <style id="ob-bar">
 body:is([data-tab="orders"],[data-tab="cart"],[data-tab="fol"]):not(.cs1) .top .row>*:not(.top-bk):not(#qb){display:none!important}
 body:is([data-tab="orders"],[data-tab="cart"],[data-tab="fol"]):not(.cs1) .top .search{display:none!important}
