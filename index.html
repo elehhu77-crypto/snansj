@@ -201,9 +201,34 @@ var ME=AUTH?{uid:AUTH.uid}:null;
 
 /* ---------- HTTP ---------- */
 var PRE={},CACHEU=URL_+"/functions/v1/public-cache";
-function directPrefetch(path){
+/* جلب البيانات على دفعات: 100 سجل في كل طلب (كان 15، ما يسبب مئات الطلبات المتتالية ويصطدم بحد المعدّل 240/دقيقة) */
+var JK_PAGE_SIZE=100;
+function directPrefetchPage(path){
   return (gwOK(path)?fetch(GWU,{method:"POST",headers:hdr(),body:gwBody("GET",path)}):fetch(URL_+path,{headers:hdr()}))
     .then(function(r){if(!r.ok)throw new Error("prefetch HTTP "+r.status);return r.json()});
+}
+function directPrefetch(path){
+  var q=path.split("?"),base=q[0],params=new URLSearchParams(q[1]||"");
+  var requestedLimit=params.has("limit")?Math.max(0,parseInt(params.get("limit"),10)||0):0;
+  var pageLimit=requestedLimit?Math.min(JK_PAGE_SIZE,requestedLimit):JK_PAGE_SIZE;
+  var startOffset=params.has("offset")?Math.max(0,parseInt(params.get("offset"),10)||0):0;
+  var rows=[],offset=startOffset;
+  function next(){
+    var left=requestedLimit?requestedLimit-(offset-startOffset):JK_PAGE_SIZE;
+    var take=requestedLimit?Math.min(JK_PAGE_SIZE,left):JK_PAGE_SIZE;
+    if(take<=0)return Promise.resolve(rows);
+    var pageParams=new URLSearchParams(params.toString());
+    pageParams.set("limit",String(take));
+    pageParams.set("offset",String(offset));
+    return directPrefetchPage(base+"?"+pageParams.toString()).then(function(batch){
+      batch=Array.isArray(batch)?batch:[];
+      rows=rows.concat(batch);
+      offset+=batch.length;
+      if(batch.length===take && (!requestedLimit || offset-startOffset<requestedLimit))return next();
+      return rows;
+    });
+  }
+  return next();
 }
 function cachePrefetch(type){
   return fetch(CACHEU+"?type="+encodeURIComponent(type),{method:"GET",headers:{apikey:KEY}})
@@ -5212,7 +5237,7 @@ if(window.visualViewport){visualViewport.addEventListener('resize',fix);visualVi
 <form id="lgf" novalidate autocomplete="off">
 <div class="fl" id="lgn" hidden><input id="lgname" placeholder=" " autocomplete="name"><label for="lgname">الاسم أو اسم المحل</label></div>
 <div class="fl cc" id="lgphb"><input id="lgph" type="tel" inputmode="numeric" enterkeyhint="next" autocomplete="tel" placeholder=" " dir="ltr" style="text-align:right"><label for="lgph">رقم الهاتف</label><select id="lgcc" class="ccs" aria-label="رمز الدولة" dir="ltr"><option value="218" data-f="🇱🇾" selected>+218</option></select></div>
-<div class="fl pw" id="lgpwb"><input id="lgpw" type="text" class="pwm" name="f_lgpw_x" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" enterkeyhint="go" placeholder=" "><label for="lgpw">كلمة المرور</label><button type="button" class="eye" id="lgeye" aria-label="إظهار كلمة المرور"></button></div>
+<div class="fl pw" id="lgpwb"><input id="lgpw" type="text" class="pwm" name="f_lgpw_x" autocomplete="off" data-no-save="1" inputmode="text" aria-autocomplete="none" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" enterkeyhint="go" placeholder=" "><label for="lgpw">كلمة المرور</label><button type="button" class="eye" id="lgeye" aria-label="إظهار كلمة المرور"></button></div>
 <div class="fl" id="lgc" hidden><input id="lgpw2" type="text" class="pwm" name="f_lgpw2_x" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" placeholder=" "><label for="lgpw2">تأكيد كلمة المرور</label></div>
 <div class="er-t" id="lge" role="alert" aria-live="polite"></div>
 <button class="fp" type="button" id="lgfp">نسيت كلمة المرور؟</button>
@@ -5283,7 +5308,7 @@ var P=parse($l("#lgph").value,"#lgcc"),ph=P.k,pw=$l("#lgpw").value,nm=$l("#lgnam
 if(!P.ok)return err(bad(P.cc),"#lgphb");ccSet(P.cc);
 if(pw.length<6)return err("كلمة المرور 6 أحرف على الأقل","#lgpwb");
 var b=$l("#lgs");b.disabled=true;
-JKDB.auth(mode,ph,pw,nm).then(function(u){login(u);setTimeout(function(){location.reload()},250)},function(m){err(typeof m=="string"?m:"تعذّر الاتصال بالخادم","#lgpwb")}).then(function(){b.disabled=false})});
+JKDB.auth(mode,ph,pw,nm).then(function(u){["#lgpw","#lgpw2"].forEach(function(q){var e=$l(q);if(e){e.value="";e.type="text";e.blur()}});login(u);setTimeout(function(){location.reload()},250)},function(m){err(typeof m=="string"?m:"تعذّر الاتصال بالخادم","#lgpwb")}).then(function(){b.disabled=false})});
 /* ===== استعادة كلمة المرور برمز OTP ===== */
 var RC={
  DEMO:true,       /* true = وضع تجريبي: الرمز يظهر برسالة على الشاشة ولا تُرسل SMS. اجعلها false بعد ربط خدمة الرسائل */
@@ -7474,6 +7499,109 @@ html body[data-tab="home"]:not(.cs1) .top #qb::after{content:none!important;disp
 <style id="qr-line-only">
 #qrs .fr::after{content:none!important;display:none!important;background:none!important;animation:none!important}
 </style>
+<script type="jk/def" id="mcp-link-js">
+/* ===== ربط الذكاء الاصطناعي (MCP): صفحة داخل حسابي ===== */
+(function(){
+var MURL="https://nphzmrfblrabqkczqgka.supabase.co/functions/v1/mcp";
+var st={loading:0,tokens:null,audit:null,err:"",tab:"conn"};
+function sess(){try{return JSON.parse(localStorage.getItem("jk_session"))||{}}catch(e){return {}}}
+function esc(s){return String(s==null?"":s).replace(/[<>&"]/g,"")}
+function fmt(d){if(!d)return "—";try{return new Date(d).toLocaleString("ar-LY",{dateStyle:"short",timeStyle:"short"})}catch(e){return esc(d)}}
+var SB="https://nphzmrfblrabqkczqgka.supabase.co",KEY="sb_publishable_xeuFG6N7DtZoq6PkrMQC5Q_DkfXWJ4Y";
+function rpc(n,b){var a=null;try{a=JSON.parse(localStorage.getItem("jk_sb"))}catch(e){}
+ if(!a||!a.at)return Promise.reject({message:"سجّل الدخول من جديد"});
+ return fetch(SB+"/rest/v1/rpc/"+n,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json",Authorization:"Bearer "+a.at},body:JSON.stringify(b||{})})
+ .then(function(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}
+  if(r.status==401)throw{message:"انتهت الجلسة، أعد فتح التطبيق وجرّب مجدداً"};
+  if(!r.ok)throw(j||{message:"HTTP "+r.status});return j})})}
+function load(){
+  if(st.loading)return;st.loading=1;st.err="";
+  Promise.all([rpc("mcp_list_tokens"),rpc("mcp_list_audit",{p_limit:30})]).then(function(r){st.tokens=r[0]||[];st.audit=r[1]||[]})
+  .catch(function(e){st.err=(e&&(e.message||e.error))||"تعذّر التحميل";st.tokens=st.tokens||[];st.audit=st.audit||[]})
+  .then(function(){st.loading=0;if(tab=="mcp")render()})}
+var I={
+ bk:'<svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+ cp:'<svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>',
+ pl:'<svg class="i" viewBox="0 0 24 24"><path d="M9 3v4M15 3v4M7 7h10v4a5 5 0 0 1-10 0V7zM12 16v5"/></svg>'};
+function steps(){
+ var s=["افتح Claude (أو أي تطبيق يدعم MCP) ← الإعدادات ← الموصّلات (Connectors).","اختر «إضافة موصّل مخصّص» والصق رابط الخادم أعلاه.","سيفتح لك تسجيل دخول جملتي: اختر المتاجر وصلاحية «قراءة» أو «قراءة وتعديل».","اضغط «سماح»، وبعدها اطلب من المساعد: «اعرض طلبات متجري» أو «أضف منتج»."];
+ return '<ol class="mcp-st">'+s.map(function(x){return '<li>'+x+'</li>'}).join("")+'</ol>'}
+function conn(){
+ if(st.tokens==null)return '<div class="mcp-em">جارِ التحميل…</div>';
+ if(!st.tokens.length)return '<div class="mcp-em">لا توجد اتصالات نشطة. اربط مساعدك بالخطوات أعلاه.</div>';
+ return st.tokens.map(function(t){var w=t.scope=="write";
+  return '<div class="mcp-c"><div class="mcp-ch"><b>'+esc(t.name||"AI client")+'</b><em class="'+(w?"w":"r")+'">'+(w?"قراءة وتعديل":"قراءة فقط")+'</em></div>'
+  +'<small>المتاجر: '+(t.store_ids&&t.store_ids.length?t.store_ids.length+" متجر":"كل متاجري")+' · آخر استخدام: '+fmt(t.last_used_at)+'</small>'
+  +'<small>ينتهي: '+fmt(t.expires_at)+'</small>'
+  +'<button class="mcp-rv" data-mcprv="'+esc(t.id)+'">إلغاء الربط</button></div>'}).join("")}
+function logs(){
+ if(st.audit==null)return '<div class="mcp-em">جارِ التحميل…</div>';
+ if(!st.audit.length)return '<div class="mcp-em">لا توجد عمليات تعديل مسجّلة بعد.</div>';
+ return st.audit.map(function(a){return '<div class="mcp-l"><span class="'+(a.ok?"ok":"no")+'">'+(a.ok?"✓":"✕")+'</span><div><b>'+esc(a.tool)+'</b><small>'+fmt(a.created_at)+(a.store_id?" · متجر "+esc(a.store_id):"")+(a.error?" · "+esc(a.error):"")+'</small></div></div>'}).join("")}
+window.mcpV=function(){
+ var s=sess();
+ var top='<div class="mg-top"><button class="mg-bk" data-n="acct" aria-label="رجوع">'+I.bk+'</button><b>ربط الذكاء الاصطناعي</b><span style="width:38px;flex:none"></span></div>';
+ if(!s.ph)return '<div class="bz mcp">'+top+'<div class="mcp-em">سجّل الدخول أولاً لربط المساعد بحسابك.</div><button class="acr" data-lo="1" style="justify-content:center"><span>تسجيل الدخول</span></button></div>';
+ if(st.tokens==null&&!st.loading)setTimeout(load,0);
+ return '<div class="bz mcp">'+top
+ +'<section class="mcp-h"><div class="mcp-hi">'+I.pl+'</div><h3>أدِر متاجرك بالذكاء الاصطناعي</h3><p>اربط Claude أو أي مساعد يدعم MCP بحسابك ليقرأ طلباتك وعملاءك ويضيف المنتجات ويعدّل إعدادات المتجر. تتحكم أنت بالمتاجر والصلاحيات ويمكنك الإلغاء في أي وقت.</p></section>'
+ +'<section class="mcp-k"><small>رابط الخادم (MCP URL)</small><div class="mcp-u"><bdi dir="ltr">'+MURL+'</bdi><button data-mcpcp="1" aria-label="نسخ الرابط">'+I.cp+'</button></div></section>'
+ +'<h4 class="mcp-t">طريقة الربط</h4>'+steps()
+ +'<h4 class="mcp-t">الاتصالات النشطة</h4>'+(st.err?'<div class="mcp-er">'+esc(st.err)+'</div>':'')+conn()
+ +'<h4 class="mcp-t">آخر العمليات</h4>'+logs()
+ +'<div class="mcp-ft">الحذف النهائي يتطلب موافقتك الصريحة دائماً، وكل عملية تعديل تُسجَّل هنا.</div></div>'};
+/* صف في قائمة حسابي */
+var _a=acctV;acctV=function(){var h=_a();if(!sess().ph)return h;
+ var row='<div class="ax-grp"><button class="ax-row" data-mcpgo="1"><span class="ax-ic" style="--c:#7C3AED">'+I.pl+'</span><span class="ax-t">ربط الذكاء الاصطناعي (MCP)</span><span class="ax-ch"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></span></button></div>';
+ var i=h.lastIndexOf('<button class="ax-out"');
+ return i>-1?h.slice(0,i)+row+h.slice(i):h.replace(/(<div class="ax-ft">)/,row+"$1")};
+/* ربط الصفحة بالتوجيه (نفس أسلوب صفحة QR) */
+var _r=render;
+render=function(){if(tab!="mcp")return _r();var t=tab,d=window.debtsV;tab="debts";window.debtsV=window.mcpV;try{_r()}finally{window.debtsV=d;tab=t}
+ document.body.classList.add("ac");var n=document.querySelector('#nv button[data-n="acct"]');if(n)n.setAttribute("aria-current","page")};
+document.addEventListener("click",function(e){var t=e.target,b;
+ if(t.closest("[data-mcpgo]")){st.tokens=null;st.audit=null;go("mcp");return}
+ if(t.closest("[data-mcpcp]")){var ok=function(){if(window.toast)toast("تم نسخ الرابط")};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(MURL).then(ok).catch(function(){});else{var x=document.createElement("textarea");x.value=MURL;document.body.appendChild(x);x.select();try{document.execCommand("copy");ok()}catch(_){}x.remove()}return}
+ if(b=t.closest("[data-mcprv]")){var id=b.getAttribute("data-mcprv");if(!confirm("إلغاء ربط هذا المساعد؟ سيتوقف فوراً عن الوصول لمتاجرك."))return;
+  b.disabled=true;rpc("mcp_revoke_token",{p_id:id}).then(function(){st.tokens=null;st.audit=null;load()}).catch(function(){b.disabled=false;if(window.toast)toast("تعذّر الإلغاء، حاول مرة أخرى")})}
+},false);
+})();
+</script>
+<style id="mcp-css">
+.mcp{padding:0 0 28px}
+.mcp-h{margin:14px 0;padding:20px 16px;border-radius:20px;background:linear-gradient(135deg,#7C3AED,#5B21B6);color:#fff;text-align:center}
+.mcp-hi{width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.18);display:grid;place-items:center;margin:0 auto 10px}
+.mcp-hi svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mcp-h h3{font-size:18px;margin:0 0 6px}.mcp-h p{font-size:13px;line-height:1.7;opacity:.92;margin:0}
+.mcp-k{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:6px}
+.mcp-k small{color:var(--mut);font-size:12px}
+.mcp-u{display:flex;align-items:center;gap:8px;margin-top:6px}
+.mcp-u bdi{flex:1;min-width:0;font:600 12px/1.5 ui-monospace,Menlo,monospace;word-break:break-all;text-align:left}
+.mcp-u button{flex:none;width:38px;height:38px;border-radius:11px;border:1px solid var(--line);display:grid;place-items:center;color:var(--ink);background:var(--bg)}
+.mcp-u svg,.mcp-ft svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mcp-t{margin:20px 4px 8px;font-size:14px;font-weight:800}
+.mcp-st{margin:0;padding:0;list-style:none;counter-reset:s;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.mcp-st li{counter-increment:s;display:flex;gap:10px;padding:11px 14px;font-size:13px;line-height:1.7;border-bottom:1px solid var(--line)}
+.mcp-st li:last-child{border:0}
+.mcp-st li::before{content:counter(s);flex:none;width:22px;height:22px;border-radius:50%;background:#7C3AED;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;margin-top:2px}
+.mcp-c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:8px}
+.mcp-ch{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.mcp-ch em{font-style:normal;font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px}
+.mcp-ch em.r{background:#E0F2FE;color:#075985}.mcp-ch em.w{background:#FEF3C7;color:#92400E}
+.mcp-c small{display:block;color:var(--mut);font-size:12px;line-height:1.7}
+.mcp-rv{margin-top:8px;width:100%;padding:9px;border-radius:11px;border:1.5px solid var(--red);color:var(--red);font-weight:700;font-size:13px;background:transparent}
+.mcp-rv:disabled{opacity:.5}
+.mcp-l{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:6px}
+.mcp-l>span{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff}
+.mcp-l>span.ok{background:#16A34A}.mcp-l>span.no{background:var(--red)}
+.mcp-l b{font-size:13px;display:block}.mcp-l small{color:var(--mut);font-size:11.5px;line-height:1.6}
+.mcp-em{padding:16px;text-align:center;color:var(--mut);font-size:13px;background:var(--card);border:1px dashed var(--line);border-radius:14px}
+.mcp-er{padding:10px 12px;margin-bottom:8px;border-radius:12px;background:#FEE2E2;color:#991B1B;font-size:12.5px}
+.mcp-ft{margin-top:16px;text-align:center;color:var(--mut);font-size:11.5px;line-height:1.7;padding:0 12px}
+@media (prefers-color-scheme:dark){.mcp-ch em.r{background:#0C4A6E;color:#BAE6FD}.mcp-ch em.w{background:#78350F;color:#FDE68A}.mcp-er{background:#450A0A;color:#FECACA}}
+</style>
+
 </body>
 <script type="jk/def">(function(){var d=document.documentElement,n=0;function go(){if(n)return;n=1;requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.remove("jkb")})})}setTimeout(go,2500);go();window.addEventListener("load",go);window.__jkReady=1;try{var pt=window.__jkTab;if(pt&&pt!="home"&&typeof window.go=="function")window.go(pt)}catch(e){}})();</script>
 <style id="white-pages">/* خلفية الصفحات بيضاء في الوضع الفاتح */@media (prefers-color-scheme:light){html:not([data-theme="dark"]):has(.dbp),html:not([data-theme="dark"]):has(.dbp) body,html:not([data-theme="dark"]) body:has(.dbp),html:not([data-theme="dark"]) body:has(.dbp) #v{background:#fff!important}html:not([data-theme="dark"]) #nsw#nsw#nsw#nsw#nsw#nsw#nsw .bz-m:has(.ap-card,#mst,#apn,#esn,#stbox,#cun,#mnn,#dasq,#dstep2,#dfv){background:#fff!important}html:not([data-theme="dark"]) #nsw#nsw#nsw#nsw#nsw#nsw#nsw .bz-m:has(.ap-card,#apn,#esn,#stbox,#cun,#mnn,#dasq,#dstep2) .bz-r{background:#fff!important;background-image:none!important}html:not([data-theme="dark"]) #cuw#cuw#cuw#cuw#cuw#cuw#cuw .bz-m:has(.ap-card,#mst,#apn,#esn,#stbox,#cun,#mnn,#dasq,#dstep2,#dfv){background:#fff!important}html:not([data-theme="dark"]) #cuw#cuw#cuw#cuw#cuw#cuw#cuw .bz-m:has(.ap-card,#apn,#esn,#stbox,#cun,#mnn,#dasq,#dstep2) .bz-r{background:#fff!important;background-image:none!important}html:not([data-theme="dark"]) #dbw#dbw#dbw#dbw#dbw#dbw#dbw .bz-m:has(.ap-card,#mst,#apn,#esn,#stbox,#cun,#mnn,#dasq,#dstep2,#dfv){background:#fff!important}html:not([data-theme="dark"]) #dbw#dbw#dbw#dbw#dbw#dbw#dbw .bz-m:has(.ap-card,#apn,#esn,#stbox,#cun,#mnn,#dasq,#dstep2) .bz-r{background:#fff!important;background-image:none!important}html:not([data-theme="dark"]) #mnw#mnw#mnw#mnw#mnw#mnw#mnw .bz-m:has(.ap-card,#mst,#apn,#esn,#stbox,#cun,#mnn,#dasq,#dstep2,#dfv){background:#fff!important}html:not([data-theme="dark"]) #mnw#mnw#mnw#mnw#mnw#mnw#mnw .bz-m:has(.ap-card,#apn,#esn,#stbox,#cun,#mnn,#dasq,#dstep2) .bz-r{background:#fff!important;background-image:none!important}}html[data-theme="light"]:has(.dbp),html[data-theme="light"]:has(.dbp) body,html[data-theme="light"] body:has(.dbp),html[data-theme="light"] body:has(.dbp) #v{background:#fff!important}html[data-theme="light"] #nsw#nsw#nsw#nsw#nsw#nsw#nsw .bz-m:has(.ap-card,#mst,#apn,#esn,#stbox,#cun,#mnn,#dasq,#dstep2,#dfv){background:#fff!important}html[data-theme="light"] #nsw#nsw#nsw#nsw#nsw#nsw#nsw .bz-m:has(.ap-card,#apn,#esn,#stbox,#cun,#mnn,#dasq,#dstep2) .bz-r{background:#fff!important;background-image:none!important}html[data-theme="light"] #cuw#cuw#cuw#cuw#cuw#cuw#cuw .bz-m:has(.ap-card,#mst,#apn,#esn,#stbox,#cun,#mnn,#dasq,#dstep2,#dfv){background:#fff!important}html[data-theme="light"] #cuw#cuw#cuw#cuw#cuw#cuw#cuw .bz-m:has(.ap-card,#apn,#esn,#stbox,#cun,#mnn,#dasq,#dstep2) .bz-r{background:#fff!important;background-image:none!important}html[data-theme="light"] #dbw#dbw#dbw#dbw#dbw#dbw#dbw .bz-m:has(.ap-card,#mst,#apn,#esn,#stbox,#cun,#mnn,#dasq,#dstep2,#dfv){background:#fff!important}html[data-theme="light"] #dbw#dbw#dbw#dbw#dbw#dbw#dbw .bz-m:has(.ap-card,#apn,#esn,#stbox,#cun,#mnn,#dasq,#dstep2) .bz-r{background:#fff!important;background-image:none!important}html[data-theme="light"] #mnw#mnw#mnw#mnw#mnw#mnw#mnw .bz-m:has(.ap-card,#mst,#apn,#esn,#stbox,#cun,#mnn,#dasq,#dstep2,#dfv){background:#fff!important}html[data-theme="light"] #mnw#mnw#mnw#mnw#mnw#mnw#mnw .bz-m:has(.ap-card,#apn,#esn,#stbox,#cun,#mnn,#dasq,#dstep2) .bz-r{background:#fff!important;background-image:none!important}@media (prefers-color-scheme:light){html:not([data-theme="dark"]) #dw#dw#dw#dw#dw#dw .dw-p,html:not([data-theme="dark"]) #dw#dw#dw#dw#dw#dw .dw-bd,html:not([data-theme="dark"]) #dw#dw#dw#dw#dw#dw .dw-ft{background:#fff!important}}html[data-theme="light"] #dw#dw#dw#dw#dw#dw .dw-p,html[data-theme="light"] #dw#dw#dw#dw#dw#dw .dw-bd,html[data-theme="light"] #dw#dw#dw#dw#dw#dw .dw-ft{background:#fff!important}@media (prefers-color-scheme:light){html:not([data-theme="dark"]) body .dk-tb{background:#fff!important;border:1px solid var(--line)}html:not([data-theme="dark"]) body .dk-tb button[aria-selected=true]{background:var(--tc)!important;color:var(--red)!important;box-shadow:none!important}}html[data-theme="light"] body .dk-tb{background:#fff!important;border:1px solid var(--line)}html[data-theme="light"] body .dk-tb button[aria-selected=true]{background:var(--tc)!important;color:var(--red)!important;box-shadow:none!important}</style>
