@@ -4827,7 +4827,7 @@ let city=window.jkCityGet(),tab="home",cat="all",tf=null,cart={},pay="cash",dm="
 window.jkShip=function(i){var d={pk:true,dl:true,cities:[],zones:{}};try{var o=(JSON.parse(localStorage.getItem("jk_ship"))||{})[i];if(o)d={pk:o.pk!==false,dl:o.dl!==false,cities:Array.isArray(o.cities)?o.cities:[],zones:o.zones&&typeof o.zones=="object"?o.zones:{}}}catch(e){}return d};
 window.jkShipLbl=function(i,def){var h=window.jkShip(i);if(!h.dl)return"استلام فقط";var pr=[];try{var cs=(typeof city!="undefined"&&h.cities.indexOf(city)>-1)?[city]:h.cities;cs.forEach(function(c){window.shRows(h.zones[c],c).forEach(function(r){if(r.a&&r.p!==""&&r.p!=null)pr.push(+r.p||0)})})}catch(e){}return pr.length?"توصيل من "+Math.min.apply(null,pr)+" د.ل":def};
 window.jkShipCities=function(i){var h=window.jkShip(i);if(!h.dl||!h.cities.length)return"";return h.cities.slice(0,3).join("، ")+(h.cities.length>3?" +"+(h.cities.length-3):"")};
-window.jkHid=function(i){try{var m=JSON.parse(localStorage.getItem("jk_managed"))||[];if(m.indexOf(i)<0)return false;var o=(JSON.parse(localStorage.getItem("jk_plans"))||{})[i];return !(o&&o.id)}catch(e){return false}};
+window.jkHid=function(i){try{var o=(JSON.parse(localStorage.getItem("jk_plans"))||{})[i];return !(o&&o.id)}catch(e){return false}};
 const $=s=>document.querySelector(s),f=n=>(n/1000).toLocaleString("en-US")+" د.ل";
 let jkCU={};try{jkCU=JSON.parse(localStorage.getItem("jk_cartu")||"{}")||{}}catch(e){jkCU={}}
 const jkU=p=>p&&p.u>1?p.u:0;
@@ -5189,7 +5189,7 @@ var _shop=shop;
 shop=function(t,i){return _shop(t,i).replace('<button class="visit" data-s="'+i+'">','<div class="fb">'+fb(i)+'<button class="visit" data-s="'+i+'">').replace('تصفح المتجر</button>','تصفح المتجر</button></div>')};
 var _sv=storeV;
 storeV=function(){return _sv().replace('<label class="search sv-s">',fb(sv,"wide")+'<label class="search sv-s">').replace('<button class="sv-back sv-share"',fb(sv,"sv-fl")+'<button class="sv-back sv-share"')};
-window.folV=function(){var L=[...fol].filter(function(i){return T[i]});
+window.folV=function(){var L=[...fol].filter(function(i){return T[i]&&!window.jkHid(i)});
 return '<div style="height:14px"></div>'+(L.length?L.map(function(i){return shop(T[i],i)}).join(""):'<div class="empty big"><div class="art"><i class="d d1"></i><i class="d d2"></i><i class="d d3"></i><div class="m">'+ic("star")+'</div></div><h3>لم تتابع أي متجر بعد</h3><p>اضغط على النجمة في أي متجر لتجده هنا</p><button class="cta2" data-n="home">'+ic("store")+'تصفح المتاجر</button></div>')};
 document.addEventListener("click",function(e){var b=e.target.closest("[data-fl]");if(!b)return;var i=+b.dataset.fl,y=scrollY;
 if(fol.has(i)){fol.delete(i);toast("تم إلغاء المتابعة")}else{fol.add(i);toast("تمت متابعة "+T[i].n)}
