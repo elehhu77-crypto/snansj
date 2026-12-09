@@ -4868,8 +4868,7 @@ ${L.length?L.map(({t,i})=>shop(t,i)).join(""):`<div class="empty">${ic("search")
 function catStores(){const s=$("#q").value.trim();
 const L=T.map((t,i)=>({t,i})).filter(({t,i})=>!window.jkHid(i)&&t.city==city&&mt(t,s)&&(cat=="all"||P.some(p=>p.t==i&&p.c==cat))).sort((a,b)=>(b.t.city==city)-(a.t.city==city));
 const cs=[["f","مواد غذائية","catf"],["c","مواد تنظيف","catc"]];
-return `<div class="cats">${cs.map(c=>`<button class="cat" data-c="${c[0]}" aria-pressed="${cat==c[0]}"><span class="ic ${c[0]}">${ic(c[2])}</span><span>${c[1]}<small>${P.filter(p=>p.c==c[0]).length} منتجات</small></span></button>`).join("")}</div>
-<h2>${cat=="all"?"كل المتاجر":cat=="f"?"مواد غذائية":"مواد تنظيف"}</h2>
+return `<h2>${cat=="all"?"كل المتاجر":cat=="f"?"مواد غذائية":"مواد تنظيف"}</h2>
 ${L.length?L.map(({t,i})=>shop(t,i)).join(""):`<div class="empty">${ic("search")}<p>${s?"ما لقينا متجر بهالاسم في "+city+".":"لا توجد متاجر في "+city+" حالياً."}</p></div>`}`}
 function prods(){const s=$("#q").value.trim();
 const L=P.filter(p=>(cat=="all"||p.c==cat)&&(tf===null||p.t==tf)&&(p.n.includes(s)||mt(T[p.t],s)));
@@ -7526,6 +7525,12 @@ if(window.visualViewport){visualViewport.addEventListener("resize",later);visual
 window.addEventListener("orientationchange",later);
 })();</script>
 
+<style id="cpg-city">
+body.cpg #sb{display:flex!important;background:transparent!important;box-shadow:none!important;border:0!important;padding:4px 16px 12px!important;margin:0!important}
+body.cpg #sb #si,body.cpg #sb input{display:none!important}
+body.cpg #qb{width:40px!important;height:40px!important;min-height:0!important;padding:0!important;border-radius:12px!important;background:var(--card)!important;border:1px solid var(--line)!important;box-shadow:none!important;justify-content:center;gap:0}
+body.cpg #qb::after{content:none!important;display:none!important}
+</style>
 <style id="cpg-bar">
 body.cpg .top .row>*:not(.top-bk):not(#qb):not(.hello){display:none!important}
 body.cpg .top .hello{display:block!important;flex:1;text-align:center}
