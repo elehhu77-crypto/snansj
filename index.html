@@ -4926,15 +4926,15 @@ return `<article class="shop"><div class="cover" style="background:${G[i%4]}"><s
 <div class="tags">${t.city==city?'<span class="tag" style="color:var(--ok);border-color:var(--ok)">في مدينتك</span>':""}<span class="tag">${ic("truck")}${window.jkShipLbl(i,t.d)}</span>${window.jkShipCities(i)?`<span class="tag">يوصل: ${window.jkShipCities(i)}</span>`:""}<span class="tag">حد أدنى ${t.min} د.ل</span><span class="tag">${ps.length} منتجات</span></div>
 <button class="visit" data-s="${i}">تصفح المتجر</button></article>`}
 function home(){const s=$("#q").value.trim();
-const L=T.map((t,i)=>({t,i})).filter(({t,i})=>!window.jkHid(i)&&t.city==city&&mt(t,s)&&(cat=="all"||P.some(p=>p.t==i&&p.c==cat))&&(kf=="all"||t.k==kf)&&(kf=="all"||sf=="all"||t.sec==sf)).sort((a,b)=>(b.t.city==city)-(a.t.city==city));
+const L=T.map((t,i)=>({t,i})).filter(({t,i})=>!window.jkHid(i)&&t.city==city&&mt(t,s)&&(cat=="all"||P.some(p=>p.t==i&&p.c==cat))).sort((a,b)=>(b.t.city==city)-(a.t.city==city));
 return `<div class="banner"><p>اطلب بسعر الجملة <em>واستلمه جاهز</em><small>جهّز قائمة طلباتك واستلمها من المتجر أو اطلب التوصيل</small></p><svg width="116" height="56" viewBox="0 0 70 34" aria-hidden="true" style="flex:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.22))"><path d="M3 4C20 34 50 34 67 4C52 22 18 22 3 4Z" fill="#F59E0B" stroke="#F59E0B" stroke-width="3" stroke-linejoin="round"/></svg></div>
 <div class="trust"><span>${ic("ok")}تجار موثّقون</span><span>${ic("store")}استلام من المتجر</span><span>${ic("bag")}أسعار الجملة</span></div><div class="chips fcw">${[["all","الكل","all"],["f","مواد غذائية","catf"],["c","مواد تنظيف","catc"]].map(c=>`<button class="chip fc" data-c="${c[0]}" aria-pressed="${cat==c[0]}"><span class="fi ${c[0]}">${ic(c[2])}</span><span class="fl">${c[1]}</span></button>`).join("")}</div>
-${kfH()}${sfH()}${L.length?L.map(({t,i})=>shop(t,i)).join(""):`<div class="empty">${ic("search")}<p>${s?"ما لقينا متجر بهالاسم في "+city+".":"لا توجد متاجر في "+city+" حالياً."}</p></div>`}`}
+${L.length?L.map(({t,i})=>shop(t,i)).join(""):`<div class="empty">${ic("search")}<p>${s?"ما لقينا متجر بهالاسم في "+city+".":"لا توجد متاجر في "+city+" حالياً."}</p></div>`}`}
 function catStores(){const s=$("#q").value.trim();
 const L=T.map((t,i)=>({t,i})).filter(({t,i})=>!window.jkHid(i)&&t.city==city&&mt(t,s)&&(cat=="all"||P.some(p=>p.t==i&&p.c==cat))&&(kf=="all"||t.k==kf)&&(kf=="all"||sf=="all"||t.sec==sf)).sort((a,b)=>(b.t.city==city)-(a.t.city==city));
 const cs=[["f","مواد غذائية","catf"],["c","مواد تنظيف","catc"]];
-return `<h2>${cat=="all"?"كل المتاجر":cat=="f"?"مواد غذائية":"مواد تنظيف"}</h2>
-${kfH()}${sfH()}${L.length?L.map(({t,i})=>shop(t,i)).join(""):`<div class="empty">${ic("search")}<p>${s?"ما لقينا متجر بهالاسم في "+city+".":"لا توجد متاجر في "+city+" حالياً."}</p></div>`}`}
+return `${kfH()}${sfH()}<h2>${cat=="all"?"كل المتاجر":cat=="f"?"مواد غذائية":"مواد تنظيف"}</h2>
+${L.length?L.map(({t,i})=>shop(t,i)).join(""):`<div class="empty">${ic("search")}<p>${s?"ما لقينا متجر بهالاسم في "+city+".":"لا توجد متاجر في "+city+" حالياً."}</p></div>`}`}
 function prods(){const s=$("#q").value.trim();
 const L=P.filter(p=>!(T[p.t]&&T[p.t].sus)&&(cat=="all"||p.c==cat)&&(tf===null||p.t==tf)&&(p.n.includes(s)||mt(T[p.t],s)));
 const cs=[["f","مواد غذائية","catf"],["c","مواد تنظيف","catc"]];
@@ -7624,7 +7624,15 @@ body.cpg #qb{width:40px!important;height:40px!important;min-height:0!important;p
 body.cpg #qb::after{content:none!important;display:none!important}
 </style>
 <style id="ad-placeholder">.ad.adm{background:linear-gradient(135deg,#FFF1C7,#FFDE8A)!important}</style>
-<style id="kf-css">.chips.kfw{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;overflow:visible;margin:0 0 12px;padding:2px}.chips.sfw{grid-template-columns:repeat(4,1fr)}.chips.kfw .chip{justify-content:center;text-align:center;padding:9px 4px;font-size:13px;white-space:nowrap}</style>
+<style id="kf-css">
+.chips.kfw{display:grid;grid-template-columns:repeat(3,1fr);gap:0;overflow:visible;margin:14px 0 10px;padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:16px}
+.chips.kfw .chip{display:flex;align-items:center;justify-content:center;min-height:42px;padding:0 6px;font-size:13.5px;font-weight:700;white-space:nowrap;background:transparent;border:0;border-radius:12px;color:var(--mut);box-shadow:none;transition:background .2s,color .2s,box-shadow .2s}
+.chips.kfw .chip[aria-pressed="true"]{background:linear-gradient(145deg,var(--red),var(--red2,var(--red)));color:#fff;box-shadow:0 4px 12px rgba(217,54,39,.28)}
+.chips.kfw.sfw{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 6px;padding:2px 0 6px;background:none;border:0;border-radius:0}
+.chips.kfw.sfw::-webkit-scrollbar{display:none}
+.chips.kfw.sfw .chip{flex:1 0 auto;min-height:36px;padding:0 12px;font-size:13px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink)}
+.chips.kfw.sfw .chip[aria-pressed="true"]{background:rgba(217,54,39,.1);border-color:var(--red);color:var(--red);box-shadow:none}
+</style>
 <style id="cpg-bar">
 body.cpg .top{box-shadow:none!important}
 body.cpg .top .row>*:not(.top-bk):not(#qb):not(.hello){display:none!important}
