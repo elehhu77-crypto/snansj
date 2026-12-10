@@ -1654,6 +1654,29 @@ html,body{overflow-x:hidden;width:100%}
 .lcr [data-lcy]{background:var(--red);color:#fff}
 .lcr [data-lcn]{background:var(--bg);color:var(--ink)}
 
+/* tighten gap under header on category page */
+#v>.chips.kfw:not(.sfw):first-child{margin-top:0!important}
+body:has(#v>.chips.kfw:not(.sfw):first-child) #v{padding-top:10px!important}
+/* store search page */
+#spg{position:fixed;inset:0;z-index:120;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+#spg .sph{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--card);box-shadow:0 1px 0 var(--line)}
+#spg .spb{flex:none;width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center}
+#spg .spb svg{width:22px;height:22px}
+#spg .spi{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;border-radius:14px;background:var(--bg);border:1px solid var(--line);color:var(--mut)}
+#spg .spi:focus-within{border-color:var(--red);box-shadow:0 0 0 3px rgba(214,51,35,.12)}
+#spg .spi svg{width:19px;height:19px;flex:none}
+#spg .spi input{flex:1;min-width:0;border:0;background:none;outline:0;font:inherit;font-size:16px;color:var(--ink);height:100%}
+#spg .spl{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px calc(16px + env(safe-area-inset-bottom,0px))}
+#spg .spr{display:flex;align-items:center;gap:12px;width:100%;text-align:right;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:10px}
+#spg .spr .spl-g{flex:none;width:46px;height:46px;border-radius:14px;background:var(--tc);color:var(--red);display:grid;place-items:center;font-weight:800;font-size:18px;overflow:hidden}
+#spg .spr .spl-g img{width:100%;height:100%;object-fit:cover}
+#spg .spr .spl-n{flex:1;min-width:0}
+#spg .spr .spl-n b{display:block;font-size:14.5px;font-weight:800;color:var(--ink)}
+#spg .spr .spl-n small{display:block;margin-top:2px;font-size:12.5px;color:var(--mut)}
+#spg .spr .spl-r{flex:none;font-size:12.5px;font-weight:700;color:#B7791F}
+#spg .spe{text-align:center;color:var(--mut);padding:48px 16px;font-size:14px}
+#spg .spe svg{width:34px;height:34px;margin:0 auto 8px;display:block;opacity:.6}
+
 /* delete account dialog */
 #dco{position:fixed;inset:0;z-index:131;background:rgba(20,8,6,.55);display:grid;place-items:center;padding:24px}
 #dco .lcb{width:100%;max-width:340px;background:var(--card);color:var(--ink);border-radius:24px;padding:22px 18px 16px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}
@@ -5035,6 +5058,24 @@ return `<article data-si="${i}" class="shop v6${(t.op===false||(t.op!==true&&!t.
 <div class="stats"><div class="rate"><b>★ ${t.r}</b><small>التقييم</small></div><div><b>${ps.length}</b><small>${pubL(ps.length)}</small></div><div class="sqr"><span class="sqi" data-q="jumlati-store-${t.no}">${window.qrSvg?qrSvg("jumlati-store-"+t.no):""}</span><small>رمز المتجر</small></div></div>
 <div class="ft"><button class="visit" data-s="${i}">تصفح المتجر</button></div></article>`}
 $("#q").addEventListener("input",render);
+
+/* صفحة البحث عن متجر */
+(function(){var q0=$("#q");if(q0)q0.setAttribute("readonly","readonly");
+const esc=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function rows(v){const L=T.map((t,i)=>({t,i})).filter(({t,i})=>!window.jkHid(i)&&t.city==city&&mt(t,v)).sort((a,b)=>b.t.r-a.t.r);
+if(!L.length)return '<div class="spe">'+ic("search")+(v?"ما لقينا متجر بهالاسم في "+esc(city)+".":"لا توجد متاجر في "+esc(city)+" حالياً.")+'</div>';
+return L.map(({t,i})=>'<button type="button" class="spr" data-s="'+i+'"><span class="spl-g">'+jkLG(t)+'</span><span class="spl-n"><b>'+esc(t.n)+'</b><small>'+esc(t.city)+' · '+cn(i)+'</small></span><span class="spl-r">★ '+esc(t.r)+'</span></button>').join("")}
+function shut(){const d=document.getElementById("spg");if(d)d.remove();document.documentElement.style.overflow=""}
+function open(){if(document.getElementById("spg"))return;const d=document.createElement("div");d.id="spg";
+d.innerHTML='<div class="sph"><button type="button" class="spb" aria-label="رجوع"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><label class="spi">'+ic("search")+'<input type="search" placeholder="ابحث عن متجر" aria-label="بحث عن متجر" autocomplete="off" enterkeyhint="search"></label></div><div class="spl"></div>';
+document.body.appendChild(d);document.documentElement.style.overflow="hidden";
+const inp=d.querySelector("input"),list=d.querySelector(".spl");list.innerHTML=rows("");
+inp.addEventListener("input",()=>{list.innerHTML=rows(inp.value.trim())});
+inp.addEventListener("keydown",e=>{if(e.key=="Enter")inp.blur()});
+d.querySelector(".spb").addEventListener("click",shut);
+list.addEventListener("click",e=>{if(e.target.closest(".spr"))setTimeout(shut,0)});
+setTimeout(()=>inp.focus(),30)}
+document.addEventListener("click",e=>{const sb=e.target.closest&&e.target.closest("#sb");if(!sb||e.target.closest("#loc"))return;e.preventDefault();e.stopImmediatePropagation();open()},true)})();
 $("#loc").innerHTML=ic("pin")+'اختر المدينة: <select id="city" aria-label="اختر المدينة">'+CITIES.map(c=>`<option ${c==city?"selected":""}>${c}</option>`).join("")+'</select>';$("#city").addEventListener("change",e=>{city=e.target.value;window.jkCitySet(city);render()});$("#si").innerHTML=ic("search");
 S.heart='<path d="M12 21s-8-5.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.5-8 11-8 11z"/>';
 const fav=new Set(),TM=[["h","خلال ساعة"],["t","اليوم"],["w","غداً"]];let tm="h",snap={};
