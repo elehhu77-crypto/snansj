@@ -8122,6 +8122,13 @@ f.srcdoc="<!doctype html>\n<html lang=\"ar\" dir=\"rtl\">\n<head>\n<meta charset
 document.body.appendChild(f);document.documentElement.style.overflow="hidden";
 }catch(e){console.error(e)}})();
 </script>
+<style id="fixed-bottom-bars">
+/* أزرار/بطاقات أسفل الصفحة: ثابتة في مكانها ولا تتحرك مع لوحة المفاتيح أو التمرير */
+#wsh#wsh.ctr .go2{position:fixed!important;left:50%!important;right:auto!important;top:auto!important;transform:translateX(-50%)!important;bottom:calc(16px + env(safe-area-inset-bottom,0px))!important;width:calc(100% - 36px)!important;max-width:484px!important;margin:0!important;z-index:70}
+#wsh#wsh.ctr .p{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))!important}
+#pd#pd .pdc{position:fixed!important;left:0!important;right:0!important;bottom:0!important;max-width:520px;margin:0 auto!important;z-index:110}
+#pd#pd .pds{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+</style>
 <style id="kb-pad">#nsw::after,#cuw::after,#dbw::after,#mnw::after{content:"";display:block;height:var(--kbpad,0px);flex:none;pointer-events:none}</style>
 <script id="kb-pad-js">(function(){
 var SEL="#nsw,#cuw,#dbw,#mnw",T=null;
