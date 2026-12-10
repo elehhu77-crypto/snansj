@@ -5191,7 +5191,7 @@ const _r4=render;render=()=>{_r4();try{localStorage.setItem("jk_cart",JSON.strin
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button[data-ut]");if(!b)return;e.stopImmediatePropagation();e.preventDefault();const id=b.dataset.ut,pc=b.dataset.um=="p",p=P.find(x=>x.id==id);if(!p||!jkU(p))return;window.jkPre=window.jkPre||{};if(!cart[id]){window.jkPre[id]=pc?1:0;if(window.jkPDraw)window.jkPDraw();return}if(!!jkCU[id]==pc)return;if(pc)jkCU[id]=1;else delete jkCU[id];window.jkPre[id]=pc?1:0;cart[id]=jkMin(p);const y=scrollY;render();scrollTo(0,y);if(window.jkPDraw)window.jkPDraw()},true);
 const _r6=render;render=()=>{_r6();const old=$("#cbar");
 const st=tab=="store",ids=Object.keys(cart).filter(i=>!st||P.find(x=>x.id==i).t==sv);
-const on=ids.length>0&&(st||tab=="prods");document.body.style.paddingBottom=on?"150px":"";if(!on){if(old)old.remove();return}
+const on=ids.length>0&&(st||(tab=="prods"&&tf!==null));document.body.style.paddingBottom=on?"150px":"";if(!on){if(old)old.remove();return}
 const n=ids.reduce((a,i)=>a+cart[i],0),sum=ids.reduce((a,i)=>a+jkPrice(P.find(x=>x.id==i))*cart[i],0);
 const cbh=`<button class="bar" id="cbar" ${st?"":'data-n="cart"'} style="border:0;font:inherit;font-weight:700;cursor:pointer">${ic("cart")}<b>عرض السلة · ${jkNI(ids.length)}</b><span>${f(sum)}</span></button>`;
 if(old&&old.dataset.h==cbh){return}
