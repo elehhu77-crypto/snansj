@@ -1657,6 +1657,54 @@ html,body{overflow-x:hidden;width:100%}
 /* checkout delivery option text size */
 html body #v .ck.k2 .k2o.k2o{font-size:12.5px!important}
 html body #v .ck.k2 .k2o.k2o svg{width:20px!important;height:20px!important}
+
+/* plans redesign */
+.pgx{overflow:hidden;border-radius:26px!important;padding:22px 20px 20px!important;margin:0 0 18px!important;border:1px solid var(--line);background:linear-gradient(180deg,var(--tc) -40%,var(--card) 38%)!important;box-shadow:0 10px 28px -14px rgba(120,40,30,.25)!important}
+.pgx>*{position:relative;z-index:1}
+.pgx-o1,.pgx-o2{position:absolute!important;z-index:0!important;border-radius:50%;pointer-events:none}
+.pgx-o1{width:170px;height:170px;left:-60px;top:-70px;background:radial-gradient(circle,rgba(214,51,35,.14),transparent 70%)}
+.pgx-o2{width:120px;height:120px;right:-40px;bottom:30px;background:radial-gradient(circle,rgba(247,220,111,.18),transparent 70%)}
+.pgx .pg-top{gap:12px!important;align-items:center!important;min-height:0!important}
+.pgx-ic{flex:none;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:var(--tc);color:var(--red)}
+.pgx-ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pgx-nm{flex:1;min-width:0}
+.pgx .pg-n{display:block;font-size:17px!important;font-weight:800!important;color:var(--ink)!important;letter-spacing:0!important}
+.pgx-nm small{display:block;font-size:12px;color:var(--mut);margin-top:2px}
+.pgx .pg-tg{font-size:11.5px;font-weight:800;border-radius:999px!important;padding:4px 11px!important;background:var(--red);color:#fff!important;border:0!important;white-space:nowrap}
+.pgx .pg-tg.on{background:var(--ok);color:#fff!important}
+.pgx .pg-pr{margin:18px 0 16px!important;padding-bottom:16px!important;border-bottom:1px dashed var(--line)!important}
+.pgx .pg-pr b{font-size:46px!important;font-weight:800!important;letter-spacing:-1px!important}
+.pgx ul{margin:0 0 20px!important;gap:12px!important}
+.pgx li{align-items:center;gap:11px!important;font-size:14px;font-weight:600}
+.pgx li .ck{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--tc)}
+.pgx li .ck svg{width:13px!important;height:13px!important;stroke:var(--red);fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.pgx li.inh{font-weight:700;padding-bottom:12px;margin-bottom:2px;border-bottom:1px solid var(--line)}
+.pgx li.inh .ck{background:var(--red)}.pgx li.inh .ck svg{stroke:#fff}
+.pgx .pg-b{height:52px!important;border-radius:16px!important;font-size:15.5px!important;font-weight:800!important}
+/* popular */
+.pgx.pop{background:linear-gradient(155deg,#E8412F 0%,#B3261A 70%)!important;border-color:transparent!important;color:#fff;box-shadow:0 18px 38px -14px rgba(214,51,35,.6)!important}
+.pgx.pop .pgx-o1{background:radial-gradient(circle,rgba(255,255,255,.22),transparent 70%)}
+.pgx.pop .pgx-ic{background:rgba(255,255,255,.18);color:#fff}
+.pgx.pop .pg-n,.pgx.pop .pg-pr b,.pgx.pop li{color:#fff!important}
+.pgx.pop .pgx-nm small,.pgx.pop .pg-pr span{color:rgba(255,255,255,.78)}
+.pgx.pop .pg-tg{background:var(--yel);color:#5A3B00!important}
+.pgx.pop .pg-pr{border-bottom-color:rgba(255,255,255,.3)!important}
+.pgx.pop li .ck{background:rgba(255,255,255,.2)}.pgx.pop li .ck svg{stroke:#fff}
+.pgx.pop li.inh{border-bottom-color:rgba(255,255,255,.25)}.pgx.pop li.inh .ck{background:#fff}.pgx.pop li.inh .ck svg{stroke:#B3261A}
+.pg-w .pgx.pop .pg-b:not(:disabled){background:#fff!important;color:#B3261A!important;border-color:#fff!important}
+/* premium (top tier) */
+.pgx.t2:not(.pop){background:linear-gradient(155deg,#2B1D1B 0%,#140C0B 75%)!important;border-color:rgba(247,220,111,.35)!important;color:#fff;box-shadow:0 18px 38px -16px rgba(0,0,0,.55)!important}
+.pgx.t2:not(.pop) .pgx-o1{background:radial-gradient(circle,rgba(247,220,111,.25),transparent 70%)}
+.pgx.t2:not(.pop) .pgx-ic{background:linear-gradient(145deg,#F7DC6F,#E0A92B);color:#4A3200}
+.pgx.t2:not(.pop) .pg-n,.pgx.t2:not(.pop) .pg-pr b,.pgx.t2:not(.pop) li{color:#FFF4D6!important}
+.pgx.t2:not(.pop) .pgx-nm small,.pgx.t2:not(.pop) .pg-pr span{color:rgba(255,244,214,.65)}
+.pgx.t2:not(.pop) .pg-tg{background:linear-gradient(145deg,#F7DC6F,#E0A92B);color:#4A3200!important}
+.pgx.t2:not(.pop) .pg-pr{border-bottom-color:rgba(247,220,111,.3)!important}
+.pgx.t2:not(.pop) li .ck{background:rgba(247,220,111,.18)}.pgx.t2:not(.pop) li .ck svg{stroke:#F7DC6F}
+.pgx.t2:not(.pop) li.inh{border-bottom-color:rgba(247,220,111,.22)}.pgx.t2:not(.pop) li.inh .ck{background:#F7DC6F}.pgx.t2:not(.pop) li.inh .ck svg{stroke:#4A3200}
+.pg-w .pgx.t2:not(.pop) .pg-b:not(:disabled){background:linear-gradient(145deg,#F7DC6F,#E0A92B)!important;color:#4A3200!important;border-color:transparent!important}
+.pg-w .pgx .pg-b:disabled{opacity:.75}
+.pgx-in{text-align:center;margin:-8px 0 20px}.pgx-in b{display:block;font-size:18px;font-weight:800;color:var(--ink)}.pgx-in small{display:block;margin-top:4px;font-size:12.5px;color:var(--mut)}
 /* compact store page header */
 body:has(.sv-wrap) .sv-cov,html.sv-on .sv-cov{min-height:calc(108px + env(safe-area-inset-top,0px))!important}
 .sv-cov .sv-back{width:34px!important;height:34px!important;top:calc(8px + env(safe-area-inset-top,0px))!important}
@@ -6176,13 +6224,22 @@ return '<div class="bz pg-w"><div class="mg-top">'+BK+'<b>اشتراكي</b><spa
 +'<section class="sb-ft"><div class="sb-fh">مزايا باقتك</div><ul>'+cp.ft.map(function(x){return '<li><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>'+x+'</li>'}).join("")+'</ul></section>'
 +'<button class="pd-sw" data-pkall="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v13M3 13l4 4 4-4M17 20V7M13 11l4-4 4 4"/></svg>تبديل الباقة</button></div>'}}
 if(cur){BK=BK.replace('data-n="mgm"','data-pkback="1"')}
-var cards=window.PKS.map(function(p){var on=cur==p.id;
-return '<section class="pg-c'+(p.hot?' pop':'')+'"><div class="pg-top"><span class="pg-n">'+p.n+'</span>'+(on?'<span class="pg-tg on">باقتك الحالية</span>':(p.hot?'<span class="pg-tg">الأكثر طلباً</span>':''))+'</div>'
+var PGI=['<svg viewBox="0 0 24 24"><path d="M4 9l1-5h14l1 5M4 9v11h16V9M4 9a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 6 0 2.5 2.5 0 0 0 5 0M10 20v-6h4v6"/></svg>','<svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>','<svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/></svg>'];
+var PGT=["ابدأ البيع بثقة","الأنسب لنمو متجرك","بلا حدود وبأولوية كاملة"];
+var PGX=[["رمز QR خاص بمتجرك","ظهور متجرك لجميع التجار"],["إدارة العملاء والديون"],[]];
+var srt=window.PKS.slice().sort(function(a,b){return a.pr-b.pr});
+var cards=srt.map(function(p,ix){var on=cur==p.id,t=Math.min(ix,2),prev=ix>0?srt[ix-1]:null;
+var fl=(prev?['__inh:'+prev.n]:[]).concat(p.ft,(srt.length<=3?PGX[t]:[]).filter(function(x){return p.ft.indexOf(x)<0}));
+var lis=fl.map(function(x){if(x.indexOf('__inh:')==0)return '<li class="inh"><span class="ck"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>كل مزايا باقة <b>'+x.slice(6)+'</b></li>';
+return '<li><span class="ck"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>'+x+'</li>'}).join("");
+var tg=on?'<span class="pg-tg on">باقتك الحالية</span>':(p.hot?'<span class="pg-tg">الأكثر طلباً</span>':(t==2&&srt.length>2?'<span class="pg-tg">بريميوم</span>':''));
+return '<section class="pg-c pgx t'+t+(p.hot?' pop':'')+'"><i class="pgx-o1"></i><i class="pgx-o2"></i>'
++'<div class="pg-top"><span class="pgx-ic">'+PGI[t]+'</span><div class="pgx-nm"><span class="pg-n">'+p.n+'</span><small>'+(srt.length<=3?PGT[t]:'')+'</small></div>'+tg+'</div>'
 +'<div class="pg-pr"><b>'+p.pr+'</b><span>د.ل / شهرياً</span></div>'
-+'<ul>'+p.ft.map(function(x){return '<li>'+'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'+x+'</li>'}).join("")+'</ul>'
++'<ul>'+lis+'</ul>'
 +'<button class="pg-b" data-pkb="'+p.id+'"'+(on?' disabled':'')+'>'+(on?'مشترك حالياً':(cur?'التحويل إلى هذه الباقة':'اشترك الآن'))+'</button></section>'}).join("");
 return '<div class="bz pg-w"><div class="mg-top">'+BK+'<b>'+(cur?'تبديل الباقة':'الباقات')+'</b><span style="width:38px;flex:none"></span></div>'
-+cards+'</div>'};
++(cur?'':'<div class="pgx-in"><b>اختر الباقة المناسبة لمتجرك</b><small>ترقّى بين الباقات متى احتجت، وفعّل مزايا أكثر لمتجرك</small></div>')+cards+'</div>'};
 var _rp=render;
 render=function(){if(tab!="pkg")return _rp();
 var t=tab,d=window.walletV;tab="wallet";window.walletV=window.pkgV;
