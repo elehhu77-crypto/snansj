@@ -323,6 +323,7 @@ function load(){
   SNAP.wal=ME?(g("/rest/v1/wallets?select=balance")[0]||{balance:0}):{balance:0};
   SNAP.wtx=gg("/rest/v1/wallet_transactions?select=*&order=created_at.desc&limit=100");
   SNAP.prof=ME?(g("/rest/v1/profiles?select=*")[0]||null):null;
+  if(SNAP.prof&&SNAP.prof.deletion_requested_at&&!window.__delPending&&!window.__delCancelled){window.__delCancelled=true;api("POST","/rest/v1/rpc/cancel_account_deletion",{}).then(function(){SNAP.prof.deletion_requested_at=null;note("تم إلغاء طلب حذف حسابك")}).catch(function(e){console.error("[jkdb] cancel deletion",e)})}
   if(SNAP.prof&&SNAP.prof.is_disabled&&window.jkShowDisabled){var _ph=SNAP.prof.phone||myPh();saveAuth(null);jkShowDisabled(_ph,SNAP.prof.disabled_reason||"")}
   SNAP.plans=g("/rest/v1/plans?select=*&order=sort_order");
   SNAP.cities=g("/rest/v1/cities?select=*&order=sort_order");
@@ -621,7 +622,7 @@ function saveProduct(q){
 
 /* ---- المدن والباقات من القاعدة ---- */
 function citiesList(){load();return SNAP.cities.map(function(c){return c.name})}
-function plansList(){load();return SNAP.plans.map(function(p){var o={id:p.id,n:p.name,pr:+p.price,ft:p.features||[]};if(p.is_hot)o.hot=1;return o})}
+function plansList(){load();return SNAP.plans.map(function(p){var o={id:p.id,n:p.name,pr:+p.price,ft:p.features||[]};if(p.is_hot)o.hot=1;if(p.store_kind)o.sk=String(p.store_kind);return o})}
 
 /* ---------- اعتراض localStorage ---------- */
 SP.getItem=function(k){
@@ -5608,9 +5609,7 @@ function ask(){if(document.getElementById("dco"))return;var d=document.createEle
 d.innerHTML='<div class="lcb"><div class="lci">'+ic("trash")+'</div><b>حذف الحساب</b><p>سيتم حذف حسابك نهائيًا مع جميع بياناتك بعد 30 يومًا من تاريخ الطلب. خلال هذه المدة يمكنك التراجع بتسجيل الدخول مجددًا، وبعدها لا يمكن استرجاع الحساب. هل أنت متأكد من رغبتك في المتابعة؟</p><div class="lcr"><button type="button" data-dcy="1">تأكيد حذف الحساب</button><button type="button" data-dcn="1">إلغاء</button></div></div>';
 document.body.appendChild(d);document.documentElement.style.overflow="hidden"}
 function shut(){var d=document.getElementById("dco");if(d)d.remove();document.documentElement.style.overflow=""}
-function wipeLocal(ph){try{var u=JSON.parse(localStorage.getItem("jk_users"))||{};delete u[ph];localStorage.setItem("jk_users",JSON.stringify(u))}catch(e){}
-["jk_cust","jk_atype"].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});
-try{localStorage.removeItem("jk_session")}catch(e){}}
+function wipeLocal(ph){window.__delPending=true;try{localStorage.removeItem("jk_session")}catch(e){}}
 function doDelete(btn){var ph=sess().ph;btn.disabled=true;btn.textContent="جارٍ حذف الحساب...";
 var call=(typeof ME!="undefined"&&ME&&typeof api=="function")?api("POST","/rest/v1/rpc/delete_my_account",{}):Promise.resolve();
 call.then(function(){return 1},function(e){var m=e&&(e.code||e.message)||"";if(/PGRST202|42883|Could not find the function/i.test(String(m)))return 1;throw e})
@@ -6207,7 +6206,7 @@ if(cur){BK=BK.replace('data-n="mgm"','data-pkback="1"')}
 var PGI=['<svg viewBox="0 0 24 24"><path d="M4 9l1-5h14l1 5M4 9v11h16V9M4 9a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 6 0 2.5 2.5 0 0 0 5 0M10 20v-6h4v6"/></svg>','<svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>','<svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/></svg>'];
 var PGT=["ابدأ البيع بثقة","الأنسب لنمو متجرك","بلا حدود وبأولوية كاملة"];
 var PGX=[["رمز QR خاص بمتجرك","ظهور متجرك لجميع التجار"],["إدارة العملاء والديون"],[]];
-var srt=window.PKS.slice().sort(function(a,b){return a.pr-b.pr});
+var sk0=(T[window.mgiGet()]||{}).k;var srt=window.PKS.filter(function(p){return !p.sk||String(p.sk).split(",").map(function(x){return x.trim()}).indexOf(sk0)>=0}).sort(function(a,b){return a.pr-b.pr});
 var cards=srt.map(function(p,ix){var on=cur==p.id,t=Math.min(ix,2),prev=ix>0?srt[ix-1]:null;
 var fl=(prev?['__inh:'+prev.n]:[]).concat(p.ft,(srt.length<=3?PGX[t]:[]).filter(function(x){return p.ft.indexOf(x)<0}));
 var lis=fl.map(function(x){if(x.indexOf('__inh:')==0)return '<li class="inh"><span class="ck"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>كل مزايا باقة <b>'+x.slice(6)+'</b></li>';
@@ -6219,7 +6218,7 @@ return '<section class="pg-c pgx t'+t+(p.hot?' pop':'')+'"><i class="pgx-o1"></i
 +'<ul>'+lis+'</ul>'
 +'<button class="pg-b" data-pkb="'+p.id+'"'+(on?' disabled':'')+'>'+(on?'مشترك حالياً':(cur?'التحويل إلى هذه الباقة':'اشترك الآن'))+'</button></section>'}).join("");
 return '<div class="bz pg-w"><div class="mg-top">'+BK+'<b>'+(cur?'تبديل الباقة':'الباقات')+'</b><span style="width:38px;flex:none"></span></div>'
-+(cur?'':'<div class="pgx-in"><b>اختر الباقة المناسبة لمتجرك</b><small>ترقّى بين الباقات متى احتجت، وفعّل مزايا أكثر لمتجرك</small></div>')+cards+'</div>'};
++(!srt.length?'<div class="pgx-in"><b>لا توجد باقات متاحة لنوع حسابك حالياً</b><small>تواصل مع الإدارة لمعرفة الباقات المناسبة</small></div>':'')+(cur?'':'<div class="pgx-in"><b>اختر الباقة المناسبة لمتجرك</b><small>ترقّى بين الباقات متى احتجت، وفعّل مزايا أكثر لمتجرك</small></div>')+cards+'</div>'};
 var _rp=render;
 render=function(){if(tab!="pkg")return _rp();
 var t=tab,d=window.walletV;tab="wallet";window.walletV=window.pkgV;
