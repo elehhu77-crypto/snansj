@@ -6526,6 +6526,7 @@ function has(n,p){return a.some(function(r){return same(r.name,r.ph,n,p)})}
 var s=ses();if(s.name&&orders.some(function(o){return o.st==i})&&!has(s.name,s.ph)){a.push(mk(s.name,s.ph));ch=true}
 if(ch)put(i,a);return a}
 function myRec(i){return list(i).find(isMe)||null}
+window.jkCuTab=function(){myMt="c"};
 window.jkPerm=function(i){var r=myRec(i);return {r:r,br:!r||!!r.ver||r.br!==false,by:!r||!!r.ver||r.by!==false}};
 window.jkCredit=function(i,t){var r=myRec(i);
 if(!r||!r.ver)return {ok:false,why:"يتطلب توثيق حسابك من المتجر"};
@@ -6535,9 +6536,9 @@ if(t>left)return {ok:false,why:"يتجاوز سقف دينك (المتاح "+f(M
 return {ok:true,why:"المتاح من سقف دينك: "+f(left)}};
 function sw(k,id,t,s,on){return '<button class="dk-sw" data-cut="'+k+'" data-ci="'+id+'" style="width:100%;text-align:start"><span>'+t+'<small>'+s+'</small></span><span class="dk-tg'+(on?' on':'')+'"></span></button>'}
 function cuHTML(i){var a=sync(i);
-var h='<div class="cu-top"><div><b>العملاء</b><small>وثّق العميل وحدّد صلاحياته وسقف دينه</small></div><button class="cu-add" data-cua="1">+ عميل</button></div>';
+var h='<div class="cu-top"><div><b>العملاء</b><small>وثّق العميل وحدّد صلاحياته وسقف دينه</small></div><button class="cu-add" data-cua="1" style="display:inline-flex;align-items:center;gap:6px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;flex:none"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>إضافة عميل</button></div>';
 var vs=window.jkVisStrip?window.jkVisStrip(i):"";
-if(!a.length)return h+vs+'<div class="mg-em">لا يوجد عملاء بعد.</div>';
+if(!a.length)return h+vs+'<div class="mg-em" style="border:0;background:none"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:44px;height:44px;flex:none"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg><b style="display:block;margin-top:10px;font-size:15px">لا يوجد عملاء</b></div>';
 return h+vs+a.map(function(r){var d=debt(r,i),pc=r.lim>0?Math.min(100,Math.round(d/r.lim*100)):(d>0?100:0);
 return '<div class="cu-c"><div class="cu-h"><span class="bz-av">'+(r.name||"؟")[0]+'</span><span class="bz-i"><b>'+r.name+'</b><small dir="ltr" style="text-align:start">'+(r.ph||"بدون رقم")+'</small></span><em class="cu-v'+(r.ver?' on':'')+'">'+(r.ver?"موثّق":"غير موثّق")+'</em></div>'
 +'<div class="cu-d"><span><small>الدين الحالي</small><b>'+f(d)+'</b></span><span><small>سقف الدين</small><b>'+(r.lim>0?f(r.lim):"غير محدد")+'</b></span></div>'
@@ -6557,9 +6558,9 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
 if(d.blk){toast(d.blk);return}
 if(d.cut){a=list(i);r=a.find(function(x){return x.id==d.ci});if(r){r[d.cut]=r[d.cut]===false;put(i,a);render()}return}
 if(d.cuv){a=list(i);r=a.find(function(x){return x.id==d.cuv});if(r){r.ver=!r.ver;put(i,a);render()}return}
-if(d.cua){mod('<h3>إضافة عميل</h3><div class="es-hd"><b>إضافة عميل</b><small>أضف عميلاً وحدّد توثيقه وسقف دينه</small></div><section class="ap-card cu-qrc"><h4 class="ap-t">البحث عن حساب</h4><label for="cun" style="display:none"></label><input id="cun" type="hidden"><input id="cup" type="hidden"><div class="ap-f"><label for="cusq">رقم هاتف المستخدم</label><div class="zin"><input id="cusq" type="tel" inputmode="tel" dir="ltr" placeholder="09XXXXXXXX" autocomplete="off"><button type="button" id="cusb">بحث</button></div></div><div id="cuqrslot"></div><div id="cusm" style="min-height:22px;margin:8px 2px 10px;font-size:13.5px;font-weight:700"></div></section><div id="cufc" class="dfc" hidden></div><section class="ap-card" id="cudt" hidden><h4 class="ap-t">الدين والتوثيق</h4><div class="ap-f"><label for="cuq">سقف الدين (د.ل)</label><input id="cuq" type="number" inputmode="decimal" placeholder="0"></div><div class="ap-f"><label for="cuv">الحالة</label><select id="cuv"><option value="1">موثّق</option><option value="0">غير موثّق</option></select></div></section><div class="bz-r"><button class="bz-p" id="cus">إضافة</button><button class="bz-sw" id="cux">إلغاء</button></div>');return}
+if(d.cua){mod('<h3>إضافة عميل</h3><div class="es-hd"><b>إضافة عميل</b><small>أضف عميلاً وحدّد توثيقه وسقف دينه</small></div><section class="ap-card cu-qrc"><h4 class="ap-t">البحث عن حساب</h4><label for="cun" style="display:none"></label><input id="cun" type="hidden"><input id="cup" type="hidden"><div class="ap-f"><label for="cusq">رقم هاتف المستخدم</label><div class="zin"><input id="cusq" type="tel" inputmode="tel" dir="ltr" placeholder="09XXXXXXXX" autocomplete="off"><button type="button" id="cusb">بحث</button></div></div><div id="cuqrslot"></div><div id="cusm" style="min-height:22px;margin:8px 2px 10px;font-size:13.5px;font-weight:700"></div></section><div class="ap-f" id="cunw" style="display:none"><label for="cunm">اسم العميل</label><input id="cunm" type="text" autocomplete="off" placeholder="الاسم الكامل"></div><div id="cufc" class="dfc" hidden></div><section class="ap-card" id="cudt" hidden><h4 class="ap-t">الدين والتوثيق</h4><div class="ap-f"><label for="cuq">سقف الدين (د.ل)</label><input id="cuq" type="number" inputmode="decimal" placeholder="0"></div><div class="ap-f"><label for="cuv">الحالة</label><select id="cuv"><option value="1">موثّق</option><option value="0">غير موثّق</option></select></div></section><div class="bz-r"><button class="bz-p" id="cus">إضافة</button><button class="bz-sw" id="cux">إلغاء</button></div>');return}
 if(b.id=="cus"){var n=cl(document.getElementById("cun").value),p=cl(document.getElementById("cup").value);
-if(!n){toast("ابحث عن حساب العميل أولاً");return}
+if(!n){toast("أدخل رقم الهاتف واسم العميل");return}
 a=list(i);if(a.some(function(x){return same(x.name,x.ph,n,p)})){toast("العميل موجود مسبقاً");return}
 r=mk(n,p);r.lim=Math.round((parseFloat(document.getElementById("cuq").value)||0)*1000);r.ver=document.getElementById("cuv").value=="1";
 a.push(r);put(i,a);xm();render();return}
@@ -6726,9 +6727,10 @@ function norm(v){return String(v||"").replace(/[٠-٩]/g,function(c){return c.ch
 function filter(){var n=norm(q),shown=0,all=document.querySelectorAll("#v .cu-c:not(.cu-req)");
  all.forEach(function(c){var h=c.querySelector(".cu-h .bz-i");if(!h)return;var ok=!n||norm(h.textContent).indexOf(n)>-1;c.style.display=ok?"":"none";if(ok)shown++});
  var m=document.getElementById("cunone");if(m)m.style.display=n&&!shown?"block":"none"}
-document.addEventListener("input",function(e){if(e.target.id=="cusq"){q=e.target.value;filter()}});
+document.addEventListener("input",function(e){if(e.target.id=="cusq"&&!e.target.closest("#cuw")){q=e.target.value;filter()}});
 function page(){
- var d=document.createElement("div");d.innerHTML=window.mgrV();
+ if(window.jkCuTab)window.jkCuTab();
+  var d=document.createElement("div");d.innerHTML=window.mgrV();
  var root=d.firstElementChild,g=d.querySelector(".cu-g");
  var top=g&&g.querySelector(".cu-top");
  if(top&&g.querySelector(".cu-h"))top.insertAdjacentHTML("afterend",'<input id="cusq" type="search" aria-label="بحث عن عميل" placeholder="🔍 ابحث بالاسم أو رقم الهاتف" autocomplete="off" value="'+q.replace(/[<>&"]/g,"")+'" style="width:100%;box-sizing:border-box;min-height:48px;margin-bottom:12px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:16px"><p id="cunone" style="display:none;text-align:center;color:var(--mut);padding:16px">لا يوجد عميل مطابق</p>');
@@ -7512,16 +7514,18 @@ function dg(v){return String(v||"").replace(/[٠-٩]/g,function(d){return "٠١�
 function esc(t){return String(t==null?"":t).replace(/[<>&"]/g,"")}
 function $(id){return document.querySelector("#cuw #"+id)}
 function msg(t,ok){var m=$("cusm");if(!m)return;m.textContent=t;m.style.color=ok?"var(--ok)":"var(--mut)"}
-function clear(){var n=$("cun"),p=$("cup"),c=$("cufc"),dt=$("cudt");if(n)n.value="";if(p)p.value="";if(c){c.hidden=true;c.innerHTML=""}if(dt)dt.hidden=true}
+function clear(){var n=$("cun"),p=$("cup"),c=$("cufc"),dt=$("cudt");if(n)n.value="";if(p)p.value="";if(c){c.hidden=true;c.innerHTML=""}if(dt)dt.hidden=true;var w=$("cunw"),m=$("cunm");if(w)w.style.display="none";if(m)m.value=""}
 function card(n,p){n=esc(n||p);return '<span class="dfc-av">'+(n.charAt(0)||"؟")+'</span><div class="dfc-n"><b>'+n+'</b><bdi>'+esc(p)+'</bdi></div><span class="dfc-ok">\u2713 حساب موجود</span>'}
-window.cuShow=function(){var p=$("cup"),n=$("cun"),c=$("cufc"),q=$("cusq");if(!p||!p.value)return;
+window.cuShow=function(){var p=$("cup"),n=$("cun"),c=$("cufc"),q=$("cusq");if(!p||!p.value)return;var w=$("cunw");if(w)w.style.display="none";
  if(q)q.value=p.value;if(c){c.innerHTML=card(n&&n.value,p.value);c.hidden=false}var dt=$("cudt");if(dt)dt.hidden=false;msg("\u2713 تم جلب بيانات العميل",true)};
 function look(raw){var d=dg(raw);if(d.length<9){clear();msg("أدخل رقم هاتف صحيح (9 أرقام على الأقل)",false);return}
  var sid=window.mgiGet(),name="",ph="",found=false;
  var L=(rd("jk_cust")[sid]||[]).find(function(x){return dg(x.ph)==d});
  if(L){name=L.name;ph=L.ph;found=true}else{var U0=JKDB.user(d);if(U0){name=U0.name||"";ph=U0.ph;found=true}}
- if(!found){clear();msg("لا يوجد حساب بهذا الرقم",false);return}
+ if(!found){var np=d.slice(-9);if(!/^9[1-6]\d{7}$/.test(np)){clear();msg("أدخل رقم هاتف ليبي صحيح",false);return}
+   if($("cup").value=="0"+np)return;clear();$("cup").value="0"+np;$("cunw").style.display="";var t=$("cudt");if(t)t.hidden=false;msg("لا يوجد حساب بهذا الرقم، أدخل اسم العميل لإضافته",false);return}
  $("cun").value=esc(name||ph);$("cup").value=esc(ph);window.cuShow()}
+document.addEventListener("input",function(e){if(e.target&&e.target.id=="cunm"){var n=$("cun");if(n)n.value=e.target.value}});
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b||b.id!="cusb")return;var q=$("cusq");if(q)look(q.value)});
 document.addEventListener("keydown",function(e){if(e.key=="Enter"&&e.target&&e.target.id=="cusq"){e.preventDefault();look(e.target.value)}});
 var tm=0;
