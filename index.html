@@ -7914,31 +7914,13 @@ function after(){document.readyState=="loading"?document.addEventListener("DOMCo
 var P=window.__jkPre||Promise.resolve();P.then(after,after);setTimeout(after,9000);
 })();</script>
 
-<style id="bz-bar-kb-css">body.kb-open #nspbar,body.kb-open #nsw .bz-r,body.kb-open #cuw .bz-r,body.kb-open #dbw .bz-r,body.kb-open #mnw .bz-r{visibility:hidden!important;pointer-events:none!important}</style>
-<script id="bz-bar-kb-fix">(function(){
-/* الأشرطة السفلية (#nspbar وأشرطة #nsw/#cuw/#dbw/#mnw): تُخفى مع الكيبورد ولا تظهر إلا بعد استقرار الـ viewport وإزالة حشوة الكيبورد، فلا تحدث أي قفزة */
-var body=document.body,timer=null,last="",same=0,t0=0;
-function inputFocused(){var a=document.activeElement;return !!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)}
-function snap(){var v=window.visualViewport;return v?[Math.round(v.height),Math.round(v.offsetTop),Math.round(v.pageTop),window.innerHeight].join("|"):"x"}
-function settled(){var v=window.visualViewport;if(!v)return !inputFocused();
- return !inputFocused()&&v.offsetTop<=1&&v.height>=window.innerHeight-2}
-function clearPad(){[].forEach.call(document.querySelectorAll("#nsw,#cuw,#dbw,#mnw"),function(x){x.style.setProperty("--kbpad","0px")})}
-function show(){clearInterval(timer);timer=null;clearPad();
- requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(function(){if(!inputFocused())body.classList.remove("kb-open")},120)})})}
-function check(){
- var s=snap();same=(s===last)?same+1:0;last=s;
- if(!inputFocused()&&((settled()&&same>=4)||Date.now()-t0>2500))show()
-}
-function watch(){if(!timer){last="";same=0;t0=Date.now();timer=setInterval(check,60)}}
-function on(){body.classList.add("kb-open");watch()}
-document.addEventListener("focusin",function(e){if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))on()},true);
-document.addEventListener("focusout",function(){t0=Date.now();watch()},true);
-if(window.visualViewport){
- visualViewport.addEventListener("resize",function(){if(!settled())on()});
- visualViewport.addEventListener("scroll",function(){if(!settled())on()});
-}
-window.addEventListener("orientationchange",watch);
-})();</script>
+
+<style id="bz-bar-kb-css">
+/* كل الأشرطة السفلية في كل الصفحات: ثابتة في أسفل الشاشة والكيبورد يغطيها فقط؛ لا إخفاء ولا transform ولا حركة */
+html body #nspbar{position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;transform:none!important;display:flex!important;visibility:visible!important;opacity:1!important;transition:none!important;animation:none!important;z-index:9999!important}
+html body #nsw#nsw#nsw#nsw#nsw#nsw#nsw#nsw .bz-m:has(.ap-card,.wz-p,#apn,#esn,#stbox,#dstep2,#dfv,#dasq,#cun,#mnn) .bz-r,html body #cuw#cuw#cuw#cuw#cuw#cuw#cuw#cuw .bz-m:has(.ap-card,.wz-p,#apn,#esn,#stbox,#dstep2,#dfv,#dasq,#cun,#mnn) .bz-r,html body #dbw#dbw#dbw#dbw#dbw#dbw#dbw#dbw .bz-m:has(.ap-card,.wz-p,#apn,#esn,#stbox,#dstep2,#dfv,#dasq,#cun,#mnn) .bz-r,html body #mnw#mnw#mnw#mnw#mnw#mnw#mnw#mnw .bz-m:has(.ap-card,.wz-p,#apn,#esn,#stbox,#dstep2,#dfv,#dasq,#cun,#mnn) .bz-r{position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;margin:0 auto!important;width:100%!important;max-width:520px!important;box-sizing:border-box!important;z-index:9999!important;transform:none!important;visibility:visible!important;opacity:1!important;animation:none!important;transition:none!important}
+html body #nsw#nsw#nsw#nsw#nsw#nsw#nsw#nsw>.bz-m:has(.ap-card,.wz-p,#apn,#esn,#stbox,#dstep2,#dfv,#dasq,#cun,#mnn),html body #cuw#cuw#cuw#cuw#cuw#cuw#cuw#cuw>.bz-m:has(.ap-card,.wz-p,#apn,#esn,#stbox,#dstep2,#dfv,#dasq,#cun,#mnn),html body #dbw#dbw#dbw#dbw#dbw#dbw#dbw#dbw>.bz-m:has(.ap-card,.wz-p,#apn,#esn,#stbox,#dstep2,#dfv,#dasq,#cun,#mnn),html body #mnw#mnw#mnw#mnw#mnw#mnw#mnw#mnw>.bz-m:has(.ap-card,.wz-p,#apn,#esn,#stbox,#dstep2,#dfv,#dasq,#cun,#mnn){padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))!important}
+</style>
 
 <style id="cpg-city">
 body.cpg #sb{display:none!important}
