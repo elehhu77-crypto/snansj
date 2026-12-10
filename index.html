@@ -1660,9 +1660,9 @@ html body #v .ck.k2 .k2o.k2o{font-size:12.5px!important}
 html body #v .ck.k2 .k2o.k2o svg{width:20px!important;height:20px!important}
 
 /* plans redesign */
-.pgx{overflow:hidden;border-radius:26px!important;padding:22px 20px 20px!important;margin:0 0 18px!important;border:1px solid var(--line);background:linear-gradient(180deg,var(--tc) -40%,var(--card) 38%)!important;box-shadow:0 10px 28px -14px rgba(120,40,30,.25)!important}
+.pgx{overflow:hidden;border-radius:26px!important;padding:22px 20px 20px!important;margin:0 0 18px!important;border:1px solid var(--line);background:var(--card)!important;box-shadow:none!important}
 .pgx>*{position:relative;z-index:1}
-.pgx-o1,.pgx-o2{position:absolute!important;z-index:0!important;border-radius:50%;pointer-events:none}
+.pgx-o1,.pgx-o2{display:none!important}
 .pgx-o1{width:170px;height:170px;left:-60px;top:-70px;background:radial-gradient(circle,rgba(214,51,35,.14),transparent 70%)}
 .pgx-o2{width:120px;height:120px;right:-40px;bottom:30px;background:radial-gradient(circle,rgba(247,220,111,.18),transparent 70%)}
 .pgx .pg-top{gap:12px!important;align-items:center!important;min-height:0!important}
@@ -1683,7 +1683,7 @@ html body #v .ck.k2 .k2o.k2o svg{width:20px!important;height:20px!important}
 .pgx li.inh .ck{background:var(--red)}.pgx li.inh .ck svg{stroke:#fff}
 .pgx .pg-b{height:52px!important;border-radius:16px!important;font-size:15.5px!important;font-weight:800!important}
 /* popular: same colors, just a red outline */
-.pgx.pop{border:1.5px solid var(--red)!important;box-shadow:0 14px 30px -14px rgba(214,51,35,.45)!important}
+.pgx.pop{border:1.5px solid var(--red)!important;box-shadow:none!important}
 .pg-w .pgx .pg-b:disabled{opacity:.75}
 .pgx-in{text-align:center;margin:-8px 0 20px}.pgx-in b{display:block;font-size:18px;font-weight:800;color:var(--ink)}.pgx-in small{display:block;margin-top:4px;font-size:12.5px;color:var(--mut)}
 /* compact store page header */
@@ -6209,7 +6209,7 @@ var PGX=[["رمز QR خاص بمتجرك","ظهور متجرك لجميع الت
 var sk0=(T[window.mgiGet()]||{}).k;var srt=window.PKS.filter(function(p){return !p.sk||String(p.sk).split(",").map(function(x){return x.trim()}).indexOf(sk0)>=0}).sort(function(a,b){return a.pr-b.pr});
 var cards=srt.map(function(p,ix){var on=cur==p.id,t=Math.min(ix,2),prev=ix>0?srt[ix-1]:null;
 var fl=(prev?['__inh:'+prev.n]:[]).concat(p.ft,(srt.length<=3?PGX[t]:[]).filter(function(x){return p.ft.indexOf(x)<0}));
-var lis=fl.map(function(x){if(x.indexOf('__inh:')==0)return '<li class="inh"><span class="ck"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>كل مزايا باقة <b>'+x.slice(6)+'</b></li>';
+var lis=fl.map(function(x){if(x.indexOf('__inh:')==0)return '<li class="inh">كل مزايا باقة <b>'+x.slice(6)+'</b></li>';
 return '<li><span class="ck"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>'+x+'</li>'}).join("");
 var tg=on?'<span class="pg-tg on">باقتك الحالية</span>':(p.hot?'<span class="pg-tg">الأكثر طلباً</span>':(t==2&&srt.length>2?'<span class="pg-tg">بريميوم</span>':''));
 return '<section class="pg-c pgx t'+t+(p.hot?' pop':'')+'"><i class="pgx-o1"></i><i class="pgx-o2"></i>'
@@ -6218,7 +6218,7 @@ return '<section class="pg-c pgx t'+t+(p.hot?' pop':'')+'"><i class="pgx-o1"></i
 +'<ul>'+lis+'</ul>'
 +'<button class="pg-b" data-pkb="'+p.id+'"'+(on?' disabled':'')+'>'+(on?'مشترك حالياً':(cur?'التحويل إلى هذه الباقة':'اشترك الآن'))+'</button></section>'}).join("");
 return '<div class="bz pg-w"><div class="mg-top">'+BK+'<b>'+(cur?'تبديل الباقة':'الباقات')+'</b><span style="width:38px;flex:none"></span></div>'
-+(!srt.length?'<div class="pgx-in"><b>لا توجد باقات متاحة لنوع حسابك حالياً</b><small>تواصل مع الإدارة لمعرفة الباقات المناسبة</small></div>':'')+(cur?'':'<div class="pgx-in"><b>اختر الباقة المناسبة لمتجرك</b><small>ترقّى بين الباقات متى احتجت، وفعّل مزايا أكثر لمتجرك</small></div>')+cards+'</div>'};
++(!srt.length?'<div class="pgx-in"><b>لا توجد باقات متاحة لنوع حسابك حالياً</b><small>تواصل مع الإدارة لمعرفة الباقات المناسبة</small></div>':'')+cards+'</div>'};
 var _rp=render;
 render=function(){if(tab!="pkg")return _rp();
 var t=tab,d=window.walletV;tab="wallet";window.walletV=window.pkgV;
