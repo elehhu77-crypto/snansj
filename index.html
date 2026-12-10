@@ -6353,7 +6353,7 @@ function has(n,p){return a.some(function(r){return same(r.name,r.ph,n,p)})}
 var s=ses();if(s.name&&orders.some(function(o){return o.st==i})&&!has(s.name,s.ph)){a.push(mk(s.name,s.ph));ch=true}
 if(ch)put(i,a);return a}
 function myRec(i){return list(i).find(isMe)||null}
-window.jkPerm=function(i){var r=myRec(i);return {r:r,br:!r||r.br!==false,by:!r||r.by!==false}};
+window.jkPerm=function(i){var r=myRec(i);return {r:r,br:!r||!!r.ver||r.br!==false,by:!r||!!r.ver||r.by!==false}};
 window.jkCredit=function(i,t){var r=myRec(i);
 if(!r||!r.ver)return {ok:false,why:"يتطلب توثيق حسابك من المتجر"};
 if(!(r.lim>0))return {ok:false,why:"لم يحدد المتجر سقف دين لحسابك"};
@@ -6369,8 +6369,6 @@ return h+vs+a.map(function(r){var d=debt(r,i),pc=r.lim>0?Math.min(100,Math.round
 return '<div class="cu-c"><div class="cu-h"><span class="bz-av">'+(r.name||"؟")[0]+'</span><span class="bz-i"><b>'+r.name+'</b><small dir="ltr" style="text-align:start">'+(r.ph||"بدون رقم")+'</small></span><em class="cu-v'+(r.ver?' on':'')+'">'+(r.ver?"موثّق":"غير موثّق")+'</em></div>'
 +'<div class="cu-d"><span><small>الدين الحالي</small><b>'+f(d)+'</b></span><span><small>سقف الدين</small><b>'+(r.lim>0?f(r.lim):"غير محدد")+'</b></span></div>'
 +'<div class="cu-bar"><i class="'+(pc>=90?'hi':'')+'" style="width:'+pc+'%"></i></div>'
-+sw("br",r.id,"السماح بالتصفح","يرى منتجات المتجر وأسعارها",r.br!==false)
-+sw("by",r.id,"السماح بالشراء","يستطيع إرسال طلبات إلى المتجر",r.by!==false)
 +'<div class="cu-a"><button data-cuv="'+r.id+'">'+(r.ver?"إلغاء التوثيق":"توثيق العميل")+'</button><button data-cul="'+r.id+'">سقف الدين</button><button class="x" data-cud="'+r.id+'">حذف</button></div></div>'}).join("")}
 var _m=window.mgrV;
 window.mgrV=function(){var h=_m();if(!h)return h;var i=window.mgiGet(),n=sync(i).length;
