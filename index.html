@@ -1697,6 +1697,12 @@ body:has(.sv-wrap) .sv-cov,html.sv-on .sv-cov{min-height:calc(108px + env(safe-a
 .sv-t p{font-size:11.5px!important;margin-top:3px!important;gap:3px!important}
 .sv-t p svg{width:12px!important;height:12px!important}
 .flw.sv-fl{display:none!important}
+.sv-info{flex-direction:column!important;align-items:flex-start!important;gap:10px!important;margin-top:-36px!important;padding:0 16px!important}
+.sv-lg{width:68px!important;height:68px!important;border-radius:20px!important;font-size:30px!important;border:3px solid var(--bg)!important;box-shadow:0 4px 14px rgba(0,0,0,.14)!important}
+.sv-t{padding-top:0!important;width:100%!important}
+.sv-t h1{font-size:17px!important;line-height:1.35!important}
+.sv-t p{font-size:12px!important;margin-top:4px!important}
+.sv-body{padding-top:4px!important}
 /* tighten gap under header on category page */
 #v>.chips.kfw:not(.sfw):first-child{margin-top:0!important}
 body:has(#v>.chips.kfw:not(.sfw):first-child) #v{padding-top:10px!important}
@@ -2078,6 +2084,7 @@ h2.hs{margin:6px 0 8px}
 #pd .pdb svg{width:20px;height:20px}
 #pd .pdx{right:14px}
 .pdk{left:14px}
+.pdk .pdn{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--red);color:#fff;font-size:11.5px;font-weight:800;line-height:1;display:grid;place-items:center;border:2px solid #fff;box-sizing:border-box}
 #pd .pdh .ph i{top:auto;bottom:16px;right:16px;font-size:13px;padding:3px 12px}
 #pd .pdf.on svg{fill:var(--red)}
 #pd .pdd{padding:0 16px}
@@ -5710,7 +5717,7 @@ function draw(top){
  var t=T[p.t],q=cart[p.id]||0,cu=jkU(p)&&!jkSP(p),pc=cu&&(q?!!jkCU[p.id]:!!(window.jkPre&&window.jkPre[p.id])),rel=P.filter(function(x){return x.t==p.t&&x.id!=p.id});
  box.innerHTML='<div class="pds"><div class="pdh"><div class="ph '+p.c+'">'+window.phi(p)+'<i>حد أدنى '+p.m+'</i></div>'
  +'<button class="pdb pdx" data-pdx="1" aria-label="رجوع">'+ic("back")+'</button>'
-+'<button class="pdb pdk" data-pdk="1" aria-label="السلة">'+ic("cart")+'</button>'
++'<button class="pdb pdk" data-pdk="1" aria-label="السلة">'+ic("cart")+(Object.keys(cart).filter(function(i){return cart[i]>0}).length?'<b class="pdn">'+Object.keys(cart).filter(function(i){return cart[i]>0}).length+'</b>':'')+'</button>'
 +'</div>'
  +'<div class="pdd"><h2 class="pdt">'+p.n+'</h2><div class="pdp">'+f(pc?jkPU(p):p.p)+' <small>/ '+(pc?'قطعة':jkUL(p))+'</small></div>'+(cu?'<div class="pdu"><span>اختر وحدة الشراء</span><div class="ut" role="group" aria-label="وحدة الشراء"><button data-ut="'+p.id+'" data-um="c" aria-pressed="'+!pc+'">كرتونة</button><button data-ut="'+p.id+'" data-um="p" aria-pressed="'+pc+'">قطعة</button></div><small>'+(pc?'القطعة الواحدة · الكرتونة = '+p.u+' قطعة':'الكرتونة = '+p.u+' قطعة · '+f(jkPU(p))+' للقطعة')+'</small></div>':'')
  +'<div class="pdl"><div><span>الفئة</span><b>'+(p.c=="f"?"مواد غذائية":"مواد تنظيف")+'</b></div>'
