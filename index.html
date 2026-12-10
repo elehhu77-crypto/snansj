@@ -1658,7 +1658,7 @@ html,body{overflow-x:hidden;width:100%}
 #v>.chips.kfw:not(.sfw):first-child{margin-top:0!important}
 body:has(#v>.chips.kfw:not(.sfw):first-child) #v{padding-top:10px!important}
 /* store search page */
-#spg{position:fixed;inset:0;z-index:120;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+#spg{position:fixed;inset:0;z-index:120;background:var(--card);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
 #spg .sph{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--card);box-shadow:0 1px 0 var(--line)}
 #spg .spb{flex:none;width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center}
 #spg .spb svg{width:22px;height:22px}
@@ -1674,6 +1674,12 @@ body:has(#v>.chips.kfw:not(.sfw):first-child) #v{padding-top:10px!important}
 #spg .spr .spl-n b{display:block;font-size:14.5px;font-weight:800;color:var(--ink)}
 #spg .spr .spl-n small{display:block;margin-top:2px;font-size:12.5px;color:var(--mut)}
 #spg .spr .spl-r{flex:none;font-size:12.5px;font-weight:700;color:#B7791F}
+#spg .sph2{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 10px;font-weight:800;font-size:14px;color:var(--ink)}
+#spg .sph2 button{font-size:12.5px;font-weight:700;color:var(--red)}
+#spg .shr{display:flex;align-items:center;gap:10px;width:100%;padding:12px 4px;border-bottom:1px solid var(--line);color:var(--ink)}
+#spg .shr .sht{flex:1;min-width:0;text-align:right;font-size:14px;font-weight:600;background:none;border:0;color:inherit;padding:0}
+#spg .shr svg{width:18px;height:18px;flex:none;color:var(--mut)}
+#spg .shr .shx{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;color:var(--mut)}
 #spg .spe{text-align:center;color:var(--mut);padding:48px 16px;font-size:14px}
 #spg .spe svg{width:34px;height:34px;margin:0 auto 8px;display:block;opacity:.6}
 
@@ -5065,16 +5071,29 @@ const esc=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",
 function rows(v){const L=T.map((t,i)=>({t,i})).filter(({t,i})=>!window.jkHid(i)&&t.city==city&&mt(t,v)).sort((a,b)=>b.t.r-a.t.r);
 if(!L.length)return '<div class="spe">'+ic("search")+(v?"ما لقينا متجر بهالاسم في "+esc(city)+".":"لا توجد متاجر في "+esc(city)+" حالياً.")+'</div>';
 return L.map(({t,i})=>'<button type="button" class="spr" data-s="'+i+'"><span class="spl-g">'+jkLG(t)+'</span><span class="spl-n"><b>'+esc(t.n)+'</b><small>'+esc(t.city)+' · '+cn(i)+'</small></span><span class="spl-r">★ '+esc(t.r)+'</span></button>').join("")}
+const HK="jk_search_hist";
+function hist(){try{const a=JSON.parse(localStorage.getItem(HK));return Array.isArray(a)?a:[]}catch(e){return []}}
+function hsave(a){try{localStorage.setItem(HK,JSON.stringify(a.slice(0,8)))}catch(e){}}
+function hadd(v){v=(v||"").trim();if(!v)return;hsave([v].concat(hist().filter(x=>x!==v)))}
+function hview(){const a=hist();if(!a.length)return '<div class="spe"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>لا توجد عمليات بحث سابقة</div>';
+return '<div class="sph2"><span>عمليات البحث السابقة</span><button type="button" data-hclr="1">مسح الكل</button></div>'+a.map((x,i)=>'<div class="shr"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><button type="button" class="sht" data-hq="'+i+'">'+esc(x)+'</button><button type="button" class="shx" data-hd="'+i+'" aria-label="حذف">×</button></div>').join("")}
 function shut(){const d=document.getElementById("spg");if(d)d.remove();document.documentElement.style.overflow=""}
 function open(){if(document.getElementById("spg"))return;const d=document.createElement("div");d.id="spg";
 d.innerHTML='<div class="sph"><button type="button" class="spb" aria-label="رجوع"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><label class="spi">'+ic("search")+'<input type="search" placeholder="ابحث عن متجر" aria-label="بحث عن متجر" autocomplete="off" enterkeyhint="search"></label></div><div class="spl"></div>';
+const nv=document.getElementById("nv");if(nv)d.style.bottom=Math.round(nv.getBoundingClientRect().height)+"px";
 document.body.appendChild(d);document.documentElement.style.overflow="hidden";
-const inp=d.querySelector("input"),list=d.querySelector(".spl");list.innerHTML=rows("");
-inp.addEventListener("input",()=>{list.innerHTML=rows(inp.value.trim())});
-inp.addEventListener("keydown",e=>{if(e.key=="Enter")inp.blur()});
+const inp=d.querySelector("input"),list=d.querySelector(".spl");list.innerHTML=hview();
+const upd=()=>{const v=inp.value.trim();list.innerHTML=v?rows(v):hview()};
+inp.addEventListener("input",upd);
+inp.addEventListener("keydown",e=>{if(e.key=="Enter"){hadd(inp.value);inp.blur()}});
 d.querySelector(".spb").addEventListener("click",shut);
-list.addEventListener("click",e=>{if(e.target.closest(".spr"))setTimeout(shut,0)});
+list.addEventListener("click",e=>{const t=e.target;
+if(t.closest(".spr")){hadd(inp.value);setTimeout(shut,0);return}
+if(t.closest("[data-hclr]")){hsave([]);upd();return}
+const q=t.closest("[data-hq]");if(q){inp.value=hist()[+q.dataset.hq]||"";upd();return}
+const x=t.closest("[data-hd]");if(x){const a=hist();a.splice(+x.dataset.hd,1);hsave(a);upd()}});
 setTimeout(()=>inp.focus(),30)}
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#nv"))shut()});
 document.addEventListener("click",e=>{const sb=e.target.closest&&e.target.closest("#sb");if(!sb||e.target.closest("#loc"))return;e.preventDefault();e.stopImmediatePropagation();open()},true)})();
 $("#loc").innerHTML=ic("pin")+'اختر المدينة: <select id="city" aria-label="اختر المدينة">'+CITIES.map(c=>`<option ${c==city?"selected":""}>${c}</option>`).join("")+'</select>';$("#city").addEventListener("change",e=>{city=e.target.value;window.jkCitySet(city);render()});$("#si").innerHTML=ic("search");
 S.heart='<path d="M12 21s-8-5.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.5-8 11-8 11z"/>';
