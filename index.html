@@ -313,6 +313,7 @@ function load(){
   };
   var gg=function(p){return ME?g(p):[]};
   SNAP.cust=gg("/rest/v1/store_customers?select=*&order=id");
+  SNAP.pp=gg("/rest/v1/product_private?select=*");
   SNAP.reqs=gg("/rest/v1/customer_requests?select=*&order=id");
   SNAP.debts=gg("/rest/v1/debts?select=*&order=id");
   SNAP.pays=gg("/rest/v1/debt_payments?select=*&order=id");
@@ -350,7 +351,11 @@ B.jk_newprods=function(){return SNAP.prods.filter(function(p){return IDX[p.store
   if(r.sale_mode=="p")p.sm="p";
   else if(r.sale_mode=="b"){p.sm="b";p.u=r.pcs_per_carton;if(r.piece_price)p.up=Math.round(r.piece_price*1000);if(r.min_pieces)p.mp=r.min_pieces}
   else if(r.pcs_per_carton)p.pcs=r.pcs_per_carton;
-  if(r.image_url)p.img=r.image_url;return p})};
+  if(r.image_url)p.img=r.image_url;
+  if(r.barcode)p.bc=r.barcode;
+  var q=(SNAP.pp||[]).filter(function(x){return x.product_id==r.id})[0];
+  if(q){if(q.buy_price!=null)p.bp=Math.round(q.buy_price*1000);if(q.stock!=null)p.st=q.stock}
+  return p})};
 B.jk_fol=function(){return SNAP.fol.map(function(f){return IDX[f.store_id]}).filter(function(i){return i!=null})};
 
 function view(k){if(VIEW[k]==null){VIEW[k]=JSON.stringify(B[k]())}return VIEW[k]}
@@ -360,7 +365,17 @@ var W={},pendPcat={},pendLogo={};
 function prodRow(p){
   var sm=p.sm=="p"?"p":p.sm=="b"?"b":"c";
   return{store_id:sidOf(p.t),name:p.n,category:p.c||"f",icon:p.k||"box",price:p.p/1000,min_qty:p.m>0?p.m:1,sale_mode:sm,
-    pcs_per_carton:sm=="b"?(p.u||null):(p.pcs||null),piece_price:p.up>0?p.up/1000:null,min_pieces:p.mp>0?p.mp:null,image_url:p.img||null}}
+    pcs_per_carton:sm=="b"?(p.u||null):(p.pcs||null),piece_price:p.up>0?p.up/1000:null,min_pieces:p.mp>0?p.mp:null,image_url:p.img||null,barcode:p.bc||null}}
+/* سعر الشراء والمخزون: جدول خاص product_private (لأعضاء المتجر فقط) */
+function ppSave(pid,sid,p){
+  try{
+    if(!ME||pid==null||sid==null)return Promise.resolve();
+    var bp=p.bp>0?p.bp/1000:null,st=p.st>=0?p.st:null;SNAP.pp=SNAP.pp||[];
+    var ex=SNAP.pp.filter(function(x){return x.product_id==pid})[0];
+    if(!ex&&bp==null&&st==null)return Promise.resolve();
+    if(ex){ex.buy_price=bp;ex.stock=st}else SNAP.pp.push({product_id:pid,store_id:sid,buy_price:bp,stock:st});
+    return api("POST","/rest/v1/product_private?on_conflict=product_id",{product_id:pid,store_id:sid,buy_price:bp,stock:st,updated_at:new Date().toISOString()},"resolution=merge-duplicates,return=minimal").catch(function(e){console.error("[jkdb] product_private",e);note("تعذّر حفظ سعر الشراء/المخزون على الخادم")})
+  }catch(e){return Promise.resolve()}}
 
 W.jk_newstores=function(o,n){
   if(!ME)return;
@@ -436,10 +451,10 @@ W.jk_newprods=function(o,n){
         return api("POST","/rest/v1/products",row,"return=representation").then(function(r){
           local.id=r[0].id;
           if(+local.id!=+p.id){var lp=(typeof P!="undefined")&&P.filter(function(x){return x===p||x.id==p.id})[0];if(lp)lp.id=+local.id}
-          dirty()})},"product insert")}
+          return ppSave(local.id,local.store_id,p).then(function(){dirty()})})},"product insert")}
     else if(JSON.stringify(oldBy[p.id])!==JSON.stringify(p)){
       var r2=prodRow(p),cur=SNAP.prods.filter(function(x){return x.id==p.id})[0];if(cur)Object.assign(cur,r2);
-      enq(function(){return api("PATCH","/rest/v1/products?id=eq."+p.id,r2)},"product update")}});
+      enq(function(){return api("PATCH","/rest/v1/products?id=eq."+p.id,r2).then(function(){return ppSave(p.id,cur?cur.store_id:sidOf(p.t),p)})},"product update")}});
   o.forEach(function(p){if(newBy[p.id])return;SNAP.prods=SNAP.prods.filter(function(x){return x.id!=p.id});
     enq(function(){return api("DELETE","/rest/v1/products?id=eq."+p.id)},"product delete")})};
 W.jk_fol=function(o,n){
@@ -459,8 +474,8 @@ function ms(t){var v=Date.parse(t);return isNaN(v)?0:v}
 function isOwner(s){return !!(ME&&s&&s.owner_id==ME.uid)}
 
 /* ---- العملاء المعتمدون: store_customers ---- */
-B.jk_cust=function(){var o={};SNAP.cust.forEach(function(c){var i=IDX[c.store_id];if(i==null)return;(o[i]=o[i]||[]).push({id:c.ref,name:c.name,ph:c.phone,lim:Math.round((+c.credit_limit||0)*1000),ver:!!c.is_verified,br:c.can_browse!==false,by:c.can_buy!==false})});return o};
-function custRow(sid,x){return{store_id:sid,ref:String(x.id),name:x.name||x.ph||"-",phone:x.ph||"",credit_limit:(+x.lim||0)/1000,is_verified:!!x.ver,can_browse:x.br!==false,can_buy:x.by!==false}}
+B.jk_cust=function(){var o={};SNAP.cust.forEach(function(c){var i=IDX[c.store_id];if(i==null)return;(o[i]=o[i]||[]).push(Object.assign({id:c.ref,name:c.name,ph:c.phone,lim:Math.round((+c.credit_limit||0)*1000),ver:!!c.is_verified,br:c.can_browse!==false,by:c.can_buy!==false},c.points_days!=null?{pdays:c.points_days}:{},c.points_per_op!=null?{ppts:c.points_per_op}:{}))});return o};
+function custRow(sid,x){return{store_id:sid,ref:String(x.id),name:x.name||x.ph||"-",phone:x.ph||"",credit_limit:(+x.lim||0)/1000,is_verified:!!x.ver,can_browse:x.br!==false,can_buy:x.by!==false,points_days:x.pdays>0?+x.pdays:null,points_per_op:x.ppts>=0?+x.ppts:null}}
 W.jk_cust=function(o,n){
   if(!ME)return;
   keysOf(o,n).forEach(function(i){var s=storeByIdx(+i);if(!s)return;var a=n[i]||[],b=o[i]||[],bm={},am={};
@@ -638,7 +653,7 @@ function user(ph){var k=dg9(ph),sid=sidOf(window.mgiGet());if(!k||!ME||!sid)retu
 function saveProduct(q){
   if(!ME||!q)return;load();var r2=prodRow(q),cur=SNAP.prods.filter(function(x){return x.id==q.id})[0];
   if(cur)Object.assign(cur,r2);
-  enq(function(){return api("PATCH","/rest/v1/products?id=eq."+q.id,r2,"return=minimal")},"product update");dirty()}
+  enq(function(){return api("PATCH","/rest/v1/products?id=eq."+q.id,r2,"return=minimal").then(function(){return ppSave(q.id,cur?cur.store_id:sidOf(q.t),q)})},"product update");dirty()}
 
 /* ---- المدن والباقات من القاعدة ---- */
 function citiesList(){load();return SNAP.cities.map(function(c){return c.name})}
@@ -6023,7 +6038,7 @@ if(d.ep){var pp=P.find(function(p){return p.id==+d.ep});if(!pp)return;jkMod('<h3
 if(b.id=="eps"){var v=parseFloat(document.getElementById("epv").value);if(!(v>0))return;if(document.getElementById("epm").value=="b"&&!(parseInt(document.getElementById("epu").value)>1)){document.getElementById("epu").focus();return}var q=P.find(function(p){return p.id==+d.id});q.p=Math.round(v*1000);var emn=parseInt(document.getElementById("epmn").value),emp=parseInt(document.getElementById("epmp").value);q.m=emn>0?emn:1;var em=document.getElementById("epm").value,eu=parseInt(document.getElementById("epu").value),eup=0;if(em=="b"){q.sm="b";q.u=eu;if(eup>0)q.up=Math.round(eup*1000);else delete q.up;if(emp>0)q.mp=emp;else delete q.mp}else{delete q.u;delete q.up;delete q.mp;if(em=="p")q.sm="p";else delete q.sm}try{JKDB.saveProduct(q)}catch(x){}
 
 document.getElementById("nsw").remove();render();return}
-if(d.ap){jkMod('<div class="wz-p"><div class="wz-bar"></div><div class="wz-l"><b class="wz-n"></b><small class="wz-t"></small></div></div><div class="ap-card ap-imgc" data-st="1"><div class="pimgup"><button type="button" class="pimgup-b" data-pib="1" aria-label="إضافة صورة المنتج"><span class="pimgup-pv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg></span><b>إضافة صورة المنتج</b><small>صورة مربعة بصيغة JPG أو PNG</small></button><input type="file" accept="image/*" data-pif="1"><button type="button" class="pimgup-rm" data-pir="1" hidden>إزالة الصورة</button></div></div><section class="ap-card" data-st="1"><h4 class="ap-t">المعلومات الأساسية</h4><div class="ap-f"><label for="apn">اسم المنتج <em>*</em></label><input id="apn" placeholder="أدخل اسم المنتج" autocomplete="off"></div><div class="ap-2"><div class="ap-f"><label for="apc">التصنيف</label><select id="apc"><option value="f">مواد غذائية</option><option value="c">مواد تنظيف</option></select></div><div class="ap-f"><label for="apk">القسم</label><select id="apk"><option value="">بدون قسم</option>'+window.jkCats(mgi).map(function(c){return '<option>'+c+'</option>'}).join("")+'</select></div></div><div class="ap-f"><label for="apb">الباركود <small style="color:var(--mut);font-weight:500">(اختياري)</small></label><div class="ap-ig ap-bc"><input id="apb" type="text" inputmode="numeric" placeholder="أدخل الباركود أو امسحه" autocomplete="off"><button type="button" class="ap-scan" data-apscan="1" aria-label="مسح باركود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M10 8v8M13 8v8M17 8v8M15 8v3"/></svg></button></div></div><div class="ap-2"><div class="ap-f"><label for="apbp">سعر الشراء (د.ل)</label><div class="ap-ig"><input id="apbp" type="number" inputmode="decimal" placeholder="أدخل سعر الشراء"><span>د.ل</span></div></div><div class="ap-f"><label for="apst">كمية المخزون</label><input id="apst" type="number" inputmode="numeric" placeholder="أدخل الكمية"></div></div></section><section class="ap-card" data-st="2" data-wt=""><div class="ap-f"><label>طريقة البيع</label><div class="ap-seg" role="group" aria-label="طريقة البيع"><button type="button" data-apm="c" aria-pressed="true">بالكرتونة</button><button type="button" data-apm="p" aria-pressed="false">بالقطعة</button><button type="button" data-apm="b" aria-pressed="false">الاثنان معًا</button></div><select id="apm" class="ap-hid" tabindex="-1" aria-hidden="true"><option value="c">بالكرتونة فقط</option><option value="p">بالقطعة فقط</option><option value="b">بالقطعة والكرتونة</option></select></div><div class="ap-f"><label id="apl" for="app">سعر الكارتون (د.ل)</label><div class="ap-ig"><input id="app" type="number" inputmode="decimal" placeholder="أدخل السعر"><span>د.ل</span></div></div><button type="button" id="apqt" class="ap-add">+ بيع بكمية مخصصة (تحديد حد أدنى للطلب)</button><div id="apqw" class="ap-f" hidden><label id="apql" for="apmn">أقل كمية للطلب (كرتون)</label><input id="apmn" type="number" inputmode="numeric" placeholder="أدخل الكمية"></div></section><section id="apg" class="ap-card" data-st="2"><h4 class="ap-t">تعبئة الكرتونة</h4><div class="ap-f"><label id="apul" for="apu">عدد القطع في الكرتونة</label><input id="apu" type="number" inputmode="numeric" placeholder="أدخل الكمية"></div><div id="apmw" class="ap-f" hidden><label for="apmp">أقل كمية بالقطعة</label><input id="apmp" type="number" inputmode="numeric" placeholder="أدخل الكمية"></div></section><div class="bz-r"><button type="button" class="bz-p wz-next">التالي</button><button class="bz-p" id="aps">إضافة</button><button class="bz-sw" id="apx">إلغاء</button><button type="button" class="bz-sw wz-prev">السابق</button></div>');return}
+if(d.ap){jkMod('<div class="wz-p"><div class="wz-bar"></div><div class="wz-l"><b class="wz-n"></b><small class="wz-t"></small></div></div><div class="ap-card ap-imgc" data-st="1"><div class="pimgup"><button type="button" class="pimgup-b" data-pib="1" aria-label="إضافة صورة المنتج"><span class="pimgup-pv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg></span><b>إضافة صورة المنتج</b><small>صورة مربعة بصيغة JPG أو PNG</small></button><input type="file" accept="image/*" data-pif="1"><button type="button" class="pimgup-rm" data-pir="1" hidden>إزالة الصورة</button></div></div><section class="ap-card" data-st="1"><h4 class="ap-t">المعلومات الأساسية</h4><div class="ap-f"><label for="apn">اسم المنتج <em>*</em></label><input id="apn" placeholder="أدخل اسم المنتج" autocomplete="off"></div><div class="ap-2"><div class="ap-f"><label for="apc">التصنيف</label><select id="apc"><option value="f">مواد غذائية</option><option value="c">مواد تنظيف</option></select></div><div class="ap-f"><label for="apk">القسم</label><select id="apk"><option value="">بدون قسم</option>'+window.jkCats(mgi).map(function(c){return '<option>'+c+'</option>'}).join("")+'</select></div></div><div class="ap-f"><label for="apb">الباركود <small style="color:var(--mut);font-weight:500">(اختياري)</small></label><div class="ap-ig ap-bc"><input id="apb" type="text" inputmode="numeric" placeholder="أدخل الباركود أو امسحه" autocomplete="off"><button type="button" class="ap-scan" data-apscan="1" aria-label="مسح باركود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M10 8v8M13 8v8M17 8v8M15 8v3"/></svg></button></div></div></section><section class="ap-card" data-st="2"><h4 class="ap-t">سعر الشراء والمخزون</h4><div class="ap-2"><div class="ap-f"><label for="apbp">سعر الشراء (د.ل)</label><div class="ap-ig"><input id="apbp" type="number" inputmode="decimal" placeholder="أدخل سعر الشراء"><span>د.ل</span></div></div><div class="ap-f"><label for="apst">كمية المخزون</label><input id="apst" type="number" inputmode="numeric" placeholder="أدخل الكمية"></div></div></section><section class="ap-card" data-st="2" data-wt=""><div class="ap-f"><label>طريقة البيع</label><div class="ap-seg" role="group" aria-label="طريقة البيع"><button type="button" data-apm="c" aria-pressed="true">بالكرتونة</button><button type="button" data-apm="p" aria-pressed="false">بالقطعة</button><button type="button" data-apm="b" aria-pressed="false">الاثنان معًا</button></div><select id="apm" class="ap-hid" tabindex="-1" aria-hidden="true"><option value="c">بالكرتونة فقط</option><option value="p">بالقطعة فقط</option><option value="b">بالقطعة والكرتونة</option></select></div><div class="ap-f"><label id="apl" for="app">سعر الكارتون (د.ل)</label><div class="ap-ig"><input id="app" type="number" inputmode="decimal" placeholder="أدخل السعر"><span>د.ل</span></div></div><button type="button" id="apqt" class="ap-add">+ بيع بكمية مخصصة (تحديد حد أدنى للطلب)</button><div id="apqw" class="ap-f" hidden><label id="apql" for="apmn">أقل كمية للطلب (كرتون)</label><input id="apmn" type="number" inputmode="numeric" placeholder="أدخل الكمية"></div></section><section id="apg" class="ap-card" data-st="2"><h4 class="ap-t">تعبئة الكرتونة</h4><div class="ap-f"><label id="apul" for="apu">عدد القطع في الكرتونة</label><input id="apu" type="number" inputmode="numeric" placeholder="أدخل الكمية"></div><div id="apmw" class="ap-f" hidden><label for="apmp">أقل كمية بالقطعة</label><input id="apmp" type="number" inputmode="numeric" placeholder="أدخل الكمية"></div></section><div class="bz-r"><button type="button" class="bz-p wz-next">التالي</button><button class="bz-p" id="aps">إضافة</button><button class="bz-sw" id="apx">إلغاء</button><button type="button" class="bz-sw wz-prev">السابق</button></div>');return}
 if(b.id=="apx"||b.id=="esx"||b.id=="esx2"){document.getElementById("nsw").remove();return}
 if(b.id=="aps"){var n=cl(document.getElementById("apn").value),pv=parseFloat(document.getElementById("app").value);
 if(!n||!(pv>0)){document.getElementById(n?"app":"apn").focus();return}
