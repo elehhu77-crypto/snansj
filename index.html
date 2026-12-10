@@ -7939,6 +7939,30 @@ html body[data-tab="home"]:not(.cs1) .top #qb::after{content:none!important;disp
 <style id="qr-line-only">
 #qrs .fr::after{content:none!important;display:none!important;background:none!important;animation:none!important}
 </style>
+<script type="jk/def" id="users-merge">(function(){
+/* دمج العملاء والموظفين في أيقونة واحدة «المستخدمون» مع شريط تبديل بين الصفحتين */
+function rd(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+function norm(p){p=String(p||"").replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}).replace(/[\s\-]/g,"");return p.replace(/^\+?218/,"0")}
+function isStaff(){try{var i=window.mgiGet(),p=norm((rd("jk_session",{})).ph);if(!p)return false;return (rd("jk_staff",{})[i]||[]).some(function(x){return x.ph==p})}catch(e){return false}}
+var st=document.createElement("style");st.textContent=".ut-sw{display:flex;gap:6px;padding:4px;margin:0 0 14px;border-radius:16px;background:var(--tc,#f3ece8);border:1px solid var(--line,#eadfd8)}.ut-sw button{flex:1;min-height:44px;border:0;border-radius:12px;background:transparent;color:var(--mut,#8a7a72);font:inherit;font-size:15px;font-weight:800;cursor:pointer}.ut-sw button[aria-pressed=true]{background:var(--card,#fff);color:var(--red,#D63323);box-shadow:0 1px 4px rgba(0,0,0,.12)}.ut-sw em{font-style:normal;font-size:11px;font-weight:800;background:var(--red,#D63323);color:#fff;border-radius:99px;padding:1px 7px;margin-inline-start:6px}";document.head.appendChild(st);
+function strip(cur,badge){return '<div class="ut-sw" role="tablist"><button type="button" role="tab" data-utab="mcu" aria-pressed="'+(cur=="mcu")+'">العملاء'+(badge?'<em>'+badge+'</em>':'')+'</button><button type="button" role="tab" data-utab="mgu" aria-pressed="'+(cur=="mgu")+'">الموظفون</button></div>'}
+function pendReq(){try{var i=window.mgiGet();return ((rd("jk_req",{}))[i]||[]).filter(function(x){return x.st=="p"}).length}catch(e){return 0}}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-utab]");if(!b)return;e.stopPropagation();if(b.getAttribute("aria-pressed")=="true")return;go(b.dataset.utab);window.scrollTo(0,0)},true);
+var _r=render;
+render=function(){
+var cur=tab;_r();
+if(cur=="mgm"){var g=document.querySelector(".mz-g");if(!g)return;
+ var u=g.querySelector("[data-mgu]"),c=g.querySelector('[data-mgo="c"]');
+ if(u&&c){var em=c.querySelector("em");if(em&&!u.querySelector("em"))u.appendChild(em);c.parentNode.replaceChild(u,c)}
+ return}
+if((cur=="mcu"||cur=="mgu")&&!isStaff()){
+ var top=document.querySelector("#v .mg-top");if(!top||document.querySelector("#v .ut-sw"))return;
+ var t=top.querySelector("b");if(t)t.textContent="المستخدمون";
+ top.insertAdjacentHTML("afterend",strip(cur,pendReq()));
+ if(cur=="mgu"){var ad=document.querySelector("#v .pp-add");if(ad)ad.lastChild.textContent="إضافة موظف";var em2=document.querySelector("#v .pp-em b");if(em2)em2.textContent="لا يوجد موظفون بعد"}}
+};
+})();</script>
+
 <script type="jk/def" id="mcp-link-js">
 /* ===== ربط الذكاء الاصطناعي (MCP): صفحة داخل حسابي ===== */
 (function(){
