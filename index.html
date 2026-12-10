@@ -1693,6 +1693,10 @@ body:has(.sv-wrap) .sv-cov,html.sv-on .sv-cov{min-height:calc(108px + env(safe-a
 .sv-info{margin-top:-28px!important}
 .sv-lg{width:62px!important;height:62px!important;border-radius:18px!important;font-size:30px!important;border-width:3px!important}
 .sv-t{padding-top:34px!important}
+.sv-t h1{font-size:16px!important;line-height:1.3!important;gap:5px!important}
+.sv-t p{font-size:11.5px!important;margin-top:3px!important;gap:3px!important}
+.sv-t p svg{width:12px!important;height:12px!important}
+.flw.sv-fl{display:none!important}
 /* tighten gap under header on category page */
 #v>.chips.kfw:not(.sfw):first-child{margin-top:0!important}
 body:has(#v>.chips.kfw:not(.sfw):first-child) #v{padding-top:10px!important}
@@ -2073,6 +2077,7 @@ h2.hs{margin:6px 0 8px}
 #pd .pdb{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));width:42px;height:42px;border-radius:50%;background:#fff;color:var(--red);display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.18);z-index:2}
 #pd .pdb svg{width:20px;height:20px}
 #pd .pdx{right:14px}
+.pdk{left:14px}
 #pd .pdh .ph i{top:auto;bottom:16px;right:16px;font-size:13px;padding:3px 12px}
 #pd .pdf.on svg{fill:var(--red)}
 #pd .pdd{padding:0 16px}
@@ -4603,6 +4608,7 @@ body.nst-nt .nsp>.ms-bar{margin:0 -12px 14px!important}
 .bz.mgq .qz-sb{font-weight:600}
 .bz.mgq .qz-ht{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600}
 .bz.mgq .qz-ht svg{width:18px;height:18px;flex:none}
+.bz.mgq .qz-lk{margin:14px 12px 0;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:12.5px;font-weight:600;direction:ltr;text-align:center;word-break:break-all;-webkit-user-select:text;user-select:text;cursor:pointer}
 </style><style id="mgq-name-space">.bz.mgq .qz-nm{margin-top:18px!important}</style><style id="dbp-align">
 .dbp-hero{border-radius:24px;margin:0 0 14px;min-height:96px;box-sizing:border-box}
 .dbp-add{height:56px;border-radius:24px;margin:0 0 20px;background:linear-gradient(135deg,#D93627 0%,#B42618 100%);box-shadow:0 10px 24px rgba(200,50,31,.28);font-size:16px;box-sizing:border-box}
@@ -5282,6 +5288,7 @@ if(d){d.detect(c).then(function(r){if(r.length)done(r[0].rawValue);else fin(null
 im.src=URL.createObjectURL(f)};
 var v=o.querySelector("video"),nat=false,d=null,cv=document.createElement("canvas"),cx=cv.getContext("2d",{willReadFrequently:true});
 function done(t){if(!document.getElementById("qrs"))return;beep();close();if(window.qrHook){var h=window.qrHook;window.qrHook=null;h(t);return}
+var um=/[?&]store=([^&#\s]+)/i.exec(String(t||""));if(um){var uq="",ui=-1;try{uq=decodeURIComponent(um[1]).toLowerCase()}catch(_){uq=String(um[1]).toLowerCase()}try{ui=T.findIndex(function(x){return (x.sl&&x.sl===uq)||String(x.no)===uq||+x.no===+uq})}catch(_){}if(ui>=0){var gb2=document.createElement("button");gb2.dataset.s=ui;gb2.style.display="none";document.body.appendChild(gb2);gb2.click();gb2.remove();return}toast("هذا المتجر غير موجود");return}
 var sm=/jumlati-store-(\d+)/i.exec(String(t||""));
 if(sm){var si=-1;try{si=T.findIndex(function(x){return String(x.no)===String(sm[1]).padStart(3,"0")||+x.no===+sm[1]})}catch(_){si=+sm[1]-1}
 if(si>=0){var gb=document.createElement("button");gb.dataset.s=si;gb.style.display="none";document.body.appendChild(gb);gb.click();gb.remove();return}
@@ -5396,7 +5403,7 @@ function fb(i,cls){var on=fol.has(i);return '<button class="flw'+(cls?" "+cls:""
 var _shop=shop;
 shop=function(t,i){return _shop(t,i).replace('<button class="visit" data-s="'+i+'">','<div class="fb">'+fb(i)+'<button class="visit" data-s="'+i+'">').replace('تصفح المتجر</button>','تصفح المتجر</button></div>')};
 var _sv=storeV;
-storeV=function(){return _sv().replace('<label class="search sv-s">',fb(sv,"wide")+'<label class="search sv-s">').replace('<button class="sv-back sv-share"',fb(sv,"sv-fl")+'<button class="sv-back sv-share"')};
+storeV=function(){return _sv().replace('<label class="search sv-s">',fb(sv,"wide")+'<label class="search sv-s">')};
 window.folV=function(){var L=[...fol].filter(function(i){return T[i]&&!window.jkHid(i)});
 return '<div style="height:14px"></div>'+(L.length?L.map(function(i){return shop(T[i],i)}).join(""):'<div class="empty big"><div class="art"><i class="d d1"></i><i class="d d2"></i><i class="d d3"></i><div class="m">'+ic("star")+'</div></div><h3>لم تتابع أي متجر بعد</h3><p>اضغط على النجمة في أي متجر لتجده هنا</p><button class="cta2" data-n="home">'+ic("store")+'تصفح المتاجر</button></div>')};
 document.addEventListener("click",function(e){var b=e.target.closest("[data-fl]");if(!b)return;var i=+b.dataset.fl,y=scrollY;
@@ -5703,6 +5710,7 @@ function draw(top){
  var t=T[p.t],q=cart[p.id]||0,cu=jkU(p)&&!jkSP(p),pc=cu&&(q?!!jkCU[p.id]:!!(window.jkPre&&window.jkPre[p.id])),rel=P.filter(function(x){return x.t==p.t&&x.id!=p.id});
  box.innerHTML='<div class="pds"><div class="pdh"><div class="ph '+p.c+'">'+window.phi(p)+'<i>حد أدنى '+p.m+'</i></div>'
  +'<button class="pdb pdx" data-pdx="1" aria-label="رجوع">'+ic("back")+'</button>'
++'<button class="pdb pdk" data-pdk="1" aria-label="السلة">'+ic("cart")+'</button>'
 +'</div>'
  +'<div class="pdd"><h2 class="pdt">'+p.n+'</h2><div class="pdp">'+f(pc?jkPU(p):p.p)+' <small>/ '+(pc?'قطعة':jkUL(p))+'</small></div>'+(cu?'<div class="pdu"><span>اختر وحدة الشراء</span><div class="ut" role="group" aria-label="وحدة الشراء"><button data-ut="'+p.id+'" data-um="c" aria-pressed="'+!pc+'">كرتونة</button><button data-ut="'+p.id+'" data-um="p" aria-pressed="'+pc+'">قطعة</button></div><small>'+(pc?'القطعة الواحدة · الكرتونة = '+p.u+' قطعة':'الكرتونة = '+p.u+' قطعة · '+f(jkPU(p))+' للقطعة')+'</small></div>':'')
  +'<div class="pdl"><div><span>الفئة</span><b>'+(p.c=="f"?"مواد غذائية":"مواد تنظيف")+'</b></div>'
@@ -5722,6 +5730,7 @@ function close(){cur=null;box.classList.remove("on");box.innerHTML="";document.d
 document.addEventListener("click",function(e){
  var inBox=box.contains(e.target),btn=e.target.closest("button,a,input,select,label");
  if(inBox&&btn){
+  if(btn.closest("[data-pdk]")){close();go("cart");return}
   if(btn.closest("[data-pdx]")||btn.dataset.s)close();
   else setTimeout(function(){if(cur!=null)draw(false)},0);
   return}
@@ -6958,10 +6967,10 @@ window.mgqV=function(){
 var i=window.mgiGet(),t=T[i];if(!t)return '';
 var bk='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 var top='<div class="mg-top"><button class="mg-bk" data-n="mgm" aria-label="رجوع">'+bk+'</button><b>مشاركة المتجر</b><span style="width:38px;flex:none"></span></div>';
-var qr=window.qrSvg?qrSvg("jumlati-store-"+t.no):"";
+var lk=window.jkShareUrl?jkShareUrl(t.n):("jumlati-store-"+t.no);var qr=window.qrSvg?qrSvg(lk):"";
 var lgEl=document.querySelector("img.logo"),plg=lgEl?lgEl.src:"";
 var ic={sh:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>',cp:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>',pin:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',sc:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>'};
-var spLogo=window.jkLogos&&window.jkLogos[t.no];var spAv=spLogo?'<img src="'+spLogo+'" alt="">':String(t.n||'').trim().charAt(0);var spDl='<svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19h14"/></svg>';var spPr='<svg class="i" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H4v-6h16v6h-3M7 14h10v7H7z"/></svg>';return '<div class="bz mgq">'+top+'<section class="qz" id="spcard"><div class="qz-av">'+spAv+'</div><div class="qz-nm">'+t.n+'</div><div class="qz-sb"><bdi>'+t.no+'</bdi><span>·</span><span>'+t.city+'</span></div><div class="qz-qr">'+qr+'</div><div class="qz-ht">'+ic.sc+'<span>يمسح التجار هذا الرمز لفتح متجرك مباشرة</span></div></section><div class="qz-ac"><button type="button" data-shr="'+t.n+'"><span class="b pr">'+ic.sh+'</span><em>مشاركة</em></button><button type="button" data-spsave="1"><span class="b">'+spDl+'</span><em>حفظ</em></button><button type="button" data-spprint="1"><span class="b">'+spPr+'</span><em>طباعة</em></button></div></div>'};
+var spLogo=window.jkLogos&&window.jkLogos[t.no];var spAv=spLogo?'<img src="'+spLogo+'" alt="">':String(t.n||'').trim().charAt(0);var spDl='<svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19h14"/></svg>';var spPr='<svg class="i" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H4v-6h16v6h-3M7 14h10v7H7z"/></svg>';return '<div class="bz mgq">'+top+'<section class="qz" id="spcard"><div class="qz-av">'+spAv+'</div><div class="qz-nm">'+t.n+'</div><div class="qz-sb"><bdi>'+t.no+'</bdi><span>·</span><span>'+t.city+'</span></div><div class="qz-qr">'+qr+'</div><div class="qz-lk" data-cpy="'+t.n+'" role="button" aria-label="نسخ رابط المتجر">'+lk+'</div><div class="qz-ht">'+ic.sc+'<span>يمسح التجار هذا الرمز لفتح متجرك مباشرة</span></div></section><div class="qz-ac"><button type="button" data-shr="'+t.n+'"><span class="b pr">'+ic.sh+'</span><em>مشاركة</em></button><button type="button" data-spsave="1"><span class="b">'+spDl+'</span><em>حفظ</em></button><button type="button" data-spprint="1"><span class="b">'+spPr+'</span><em>طباعة</em></button></div></div>'};
 document.addEventListener("click",function(e){var b=e.target.closest("[data-cpy]");if(!b)return;var n=b.dataset.cpy,u=window.jkShareUrl(n);function ok(){if(window.toast)toast("تم نسخ رابط المتجر")}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(ok).catch(function(){})}});
 var _r2=render;
 render=function(){
