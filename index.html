@@ -6199,7 +6199,7 @@ var sub2=!!(window.pkCurG&&window.pkCurG(window.mgiGet()));var g='<div class="mx
 +mz('data-mgo="p"','r',sv('prd'),'المنتجات')
 +mz('data-mgo="o"','r',sv('ord'),'الطلبات')
 +mz('data-mgo="c"','b',sv('usr'),'العملاء',rq)
-+mz('data-mdb="1"','g',ic('<path d="M3 7h18v10H3zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM6 12h.01M18 12h.01"/>'),'الديون')
++mz('data-mfin="1"','g',ic('<path d="M3 7h15a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7zM3 7l11-3v3M16.5 13.5h.01"/>'),'المالية')
 +mz('data-mgq="1"','b',ic('<rect x="4" y="4" width="6.5" height="6.5" rx="1.4"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.4"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.4"/><path d="M14 14h2.5v2.5H14zM18 18h2M18 14v.01M14 19v1"/>'),'مشاركة')
 +mz('data-ms="1"','o',ic('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'),'إعدادات المتجر')
 +mz('data-pk="1"','y',ic('<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5L3 8z"/>'),'الباقات')
@@ -6784,12 +6784,18 @@ window.debtsV=function(){var L=mine(),h=dv();if(!L.length&&!rd("jk_pay",[]).leng
 function ic2(d){return '<svg class="dbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'}
 var IC={wal:"M3 7h15a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7zM3 7l11-3v3M16.5 13.5h.01",usr:"M15.5 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0zM4.5 20c0-3.2 3.4-5 7.5-5s7.5 1.8 7.5 5",plus:"M12 5v14M5 12h14",tel:"M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z",chv:"M15 6l-6 6 6 6",bell:"M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8M10 20a2 2 0 0 0 4 0",sea:"M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3",fil:"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4"};
 function page(){var i=window.mgiGet(),L=debtors(i),asks=rd("jk_ask",{}),tot=L.reduce(function(a,r){return a+r.d},0);
- return '<div class="bz dbp"><div class="mg-top"><button class="mg-bk" data-n="mgm" aria-label="رجوع"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><b>الديون</b><span style="width:38px;flex:none"></span></div>'
+ return '<div class="bz dbp"><div class="mg-top"><button class="mg-bk" data-n="mfin" aria-label="رجوع"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><b>الديون</b><span style="width:38px;flex:none"></span></div>'
  +'<div class="dbp-hero"><div class="dbp-hl"><small>إجمالي الديون</small><b>'+f(tot)+'</b></div><span class="dbp-chip">'+ic2(IC.usr)+L.length+' مدينين</span></div>'
  +'<button class="dbp-add" data-dadd="1">'+ic2(IC.plus)+'<span>إضافة دين جديد</span></button>'
  +(L.length?'<label class="dbp-sb">'+ic2(IC.sea)+'<input id="dbq" type="search" placeholder="بحث سريع بالاسم أو رقم الهاتف" autocomplete="off" enterkeyhint="search"></label>':'')
  +'<div class="dbp-hd"><b>العملاء المدينون</b><small id="dbn">'+L.length+' عميل</small></div>'
  +(L.length?'<div class="dbp-lst">'+L.map(function(r){var nm=cl(r.name||r.ph),ask=asks[i+"|"+r.k],ci=((nm.charCodeAt(0)||0)%5);return '<button class="dbp-c dbp-r" data-av="'+ci+'" data-dfile="'+cl(r.k)+'" data-q="'+(nm+" "+cl(r.ph||"")).toLowerCase()+'"><span class="dbp-av">'+(nm.charAt(0)||"؟")+'</span><span class="dbp-n"><b>'+nm+'</b><span>'+cl(r.ph||"بدون رقم")+'</span>'+(ask?'<em class="dbp-ak">'+ic2(IC.bell)+'تم طلب السداد</em>':'')+'</span><span class="dbp-m"><b>'+f(r.d)+'</b></span>'+ic2(IC.chv)+'</button>'}).join("")+'</div>':'<div class="dbp-e"><span>'+ic2(IC.wal)+'</span><b>لا توجد ديون مستحقة</b><small>اضغط «إضافة دين جديد» لتسجيل دين على عميل</small></div>')+'<div class="dbp-e" id="dbz" hidden><span>'+ic2(IC.sea)+'</span><b>لا توجد نتائج</b><small>جرّب اسماً أو رقماً آخر</small></div></div>'}
+function finPage(){var L=debtors(window.mgiGet()),tot=L.reduce(function(a,r){return a+r.d},0);
+ return '<div class="bz dbp"><div class="mg-top"><button class="mg-bk" data-n="mgm" aria-label="رجوع"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><b>المالية</b><span style="width:38px;flex:none"></span></div>'
+ +'<button class="card" data-mdb="1" style="display:flex;align-items:center;gap:12px;width:100%;text-align:start;font:inherit;color:inherit;cursor:pointer">'
+ +'<span style="width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:12px;background:#E1F3E8;color:#1E8E4E">'+ic2(IC.wal).replace('class="dbi"','width="22" height="22"')+'</span>'
+ +'<span style="flex:1;display:grid;gap:2px"><b>الديون</b><small style="color:var(--mut)">'+L.length+' مدينين</small></span>'
+ +'<b style="color:var(--red)">'+f(tot)+'</b>'+ic2(IC.chv).replace('class="dbi"','width="18" height="18"')+'</button></div>'}
 function sheet(h){shut();var d=document.createElement("div");d.id="dbw";d.style.cssText="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center";d.innerHTML='<div class="bz-m">'+h+'</div>';d.onclick=function(e){if(e.target==d)shut()};document.body.appendChild(d)}
 function shut(){var d=document.getElementById("dbw");if(d)d.remove()}
 function fileV(r){var i=window.mgiGet(),k=r.k,rows=[];
@@ -6832,6 +6838,7 @@ function addS2(c){var nm=cl(c.name),ph=cl(c.ph),today=new Date().toISOString().s
  sheet('<h3>تفاصيل الدين</h3><i id="dstep2" hidden></i><div id="dfc" class="dfc">'+dcard(nm,ph)+'</div><input type="hidden" id="dan" value="'+nm+'"><input type="hidden" id="dap" value="'+ph+'"><section class="ap-card"><h4 class="ap-t">بيانات الدين</h4><div class="ap-f"><label for="dav">مبلغ الدين (د.ل)</label><input id="dav" type="number" inputmode="decimal" placeholder="أدخل المبلغ"></div><div class="ap-f"><label for="dar">سبب الدين</label><input id="dar" placeholder="مثال: بضاعة بالآجل" autocomplete="off"></div><div class="ap-f"><label for="dad">تاريخ السداد المقبل</label><input id="dad" type="date" min="'+today+'"></div></section><div class="bz-r"><button class="bz-p" id="dads">حفظ الدين</button><button class="bz-sw" id="dprev">السابق</button></div>')}
 var cur=null;
 document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var d=b.dataset;
+ if(d.mfin){go("mfin");return}
  if(d.mdb){go("mdb");return}
  if(b.id=="dbx"){shut();return}
  if(d.dfile){cur=debtors(window.mgiGet()).find(function(r){return cl(r.k)==d.dfile});if(cur)fileV(cur);return}
@@ -6857,8 +6864,8 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
 var _r=render;
 render=function(){
  var me=rd("jk_session",{});orders.forEach(function(o){if(o.y=="credit"&&!o.led&&me.ph){o.led=1;/* الدين يُسجَّل على الخادم داخل place_order */}});
- if(tab!="mdb")return _r();
- var t=tab,w=window.walletV;tab="wallet";window.walletV=page;
+ if(tab!="mdb"&&tab!="mfin")return _r();
+ var t=tab,w=window.walletV;tab="wallet";window.walletV=t=="mfin"?finPage:page;
  try{_r()}finally{tab=t;window.walletV=w}
 };
 })();
@@ -7112,7 +7119,7 @@ render=function(){if(tab!="mgo")return _r();var t=tab,w=window.walletV;window.wa
 function rd(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
 function wr(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 var PL=[["o","الطلبات"],["p","المنتجات وإضافة منتج"],["i","إنشاء الفواتير"],["c","العملاء"],["d","الديون"],["e","بيانات المتجر"],["q","مشاركة المتجر"],["k","الباقات"]];
-var MAP={"data-newinv":"i","data-ap":"p","data-mdb":"d","data-es":"e","data-mgq":"q","data-pk":"k"};
+var MAP={"data-newinv":"i","data-ap":"p","data-mdb":"d","data-mfin":"d","data-es":"e","data-mgq":"q","data-pk":"k"};
 function norm(p){p=String(p||"").replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}).replace(/[\s\-]/g,"");return p.replace(/^\+?218/,"0")}
 function staff(i){var a=(rd("jk_staff",{}))[i];return Array.isArray(a)?a:[]}
 function saveStaff(i,a){var m=rd("jk_staff",{});var was=(m[i]||[]).map(function(x){return x.ph});m[i]=a;wr("jk_staff",m);var sn=(typeof T!=="undefined"&&T[i]&&T[i].n)||"المتجر";}function jkNoteAdd(ph,msg,x){var n=rd("jk_notes",{});n[ph]=(n[ph]||[]).concat([Object.assign({t:Date.now(),m:msg,r:false,kind:"staff"},x||{})]);wr("jk_notes",n)}
