@@ -1654,9 +1654,15 @@ html,body{overflow-x:hidden;width:100%}
 .lcr [data-lcy]{background:var(--red);color:#fff}
 .lcr [data-lcn]{background:var(--bg);color:var(--ink)}
 
+/* compact store page header */
+body:has(.sv-wrap) .sv-cov,html.sv-on .sv-cov{min-height:calc(92px + env(safe-area-inset-top,0px))!important}
+.sv-info{margin-top:-28px!important}
+.sv-lg{width:62px!important;height:62px!important;border-radius:18px!important;font-size:30px!important;border-width:3px!important}
+.sv-t{padding-top:34px!important}
 /* tighten gap under header on category page */
 #v>.chips.kfw:not(.sfw):first-child{margin-top:0!important}
 body:has(#v>.chips.kfw:not(.sfw):first-child) #v{padding-top:10px!important}
+#v>.chips.kfw:not(.sfw):first-child{margin-bottom:18px!important}
 /* store search page */
 #spg{position:fixed;inset:0;z-index:120;background:var(--card);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
 #spg .sph{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--card);box-shadow:0 1px 0 var(--line)}
