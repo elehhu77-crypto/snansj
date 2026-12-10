@@ -7916,17 +7916,28 @@ var P=window.__jkPre||Promise.resolve();P.then(after,after);setTimeout(after,900
 
 <style id="bz-bar-kb-css">body.kb-open #nspbar{visibility:hidden!important;pointer-events:none!important}</style>
 <script id="bz-bar-kb-fix">(function(){
-/* الشريط السفلي: يُخفى أثناء ظهور الكيبورد ويعود عند إغلاقه، بدون تعديل style أو scrollTo (لا تنازع مع السكربتات الأخرى) */
-var t;
-function isOpen(){var v=window.visualViewport,a=document.activeElement;
- if(!v||!a||!/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return false;
- return (window.innerHeight-v.height-v.offsetTop>80)||v.offsetTop>0||v.height<window.innerHeight-80}
-function upd(){document.body.classList.toggle("kb-open",isOpen())}
-function later(){clearTimeout(t);t=setTimeout(upd,60);setTimeout(upd,300)}
-document.addEventListener("focusin",function(){upd();later()},true);
-document.addEventListener("focusout",later,true);
-if(window.visualViewport){visualViewport.addEventListener("resize",later);visualViewport.addEventListener("scroll",later)}
-window.addEventListener("orientationchange",later);
+/* الشريط السفلي #nspbar: يبقى مخفيًا طوال فتح الكيبورد وأثناء انزلاقه للإغلاق، ولا يظهر إلا بعد استقرار الـ viewport تمامًا (لا تعديل style ولا scrollTo) */
+var body=document.body,timer=null,last="",same=0;
+function inputFocused(){var a=document.activeElement;return !!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)}
+function snap(){var v=window.visualViewport;return v?[Math.round(v.height),Math.round(v.offsetTop),Math.round(v.pageTop),window.innerHeight].join("|"):"x"}
+function settled(){var v=window.visualViewport;if(!v)return !inputFocused();
+ return !inputFocused()&&v.offsetTop<=1&&v.height>=window.innerHeight-2}
+function hide(){body.classList.add("kb-open")}
+function check(){
+ var s=snap();same=(s===last)?same+1:0;last=s;
+ if(settled()&&same>=4){body.classList.remove("kb-open");clearInterval(timer);timer=null}
+}
+function watch(){
+ if(!timer){last="";same=0;timer=setInterval(check,60)}
+}
+function on(){hide();watch()}
+document.addEventListener("focusin",function(e){if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))on()},true);
+document.addEventListener("focusout",watch,true);
+if(window.visualViewport){
+ visualViewport.addEventListener("resize",function(){if(!settled())on()});
+ visualViewport.addEventListener("scroll",function(){if(!settled())on()});
+}
+window.addEventListener("orientationchange",watch);
 })();</script>
 
 <style id="cpg-city">
