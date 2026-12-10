@@ -7914,20 +7914,18 @@ function after(){document.readyState=="loading"?document.addEventListener("DOMCo
 var P=window.__jkPre||Promise.resolve();P.then(after,after);setTimeout(after,9000);
 })();</script>
 
+<style id="bz-bar-kb-css">body.kb-open #nspbar{visibility:hidden!important;pointer-events:none!important}</style>
 <script id="bz-bar-kb-fix">(function(){
-/* بعد إغلاق لوحة المفاتيح (iOS) تبقى الصفحة مزاحة فيرتفع الشريط السفلي؛ نعيد الضبط فورًا */
-var t;function fix(){
-  var vv=window.visualViewport;
-  if(vv&&vv.height<window.innerHeight-80)return; /* لوحة المفاتيح مفتوحة */
-  var bars=document.querySelectorAll(".bz-r,#nspbar");
-  window.scrollTo(0,0);
-  document.documentElement.scrollTop=0;document.body.scrollTop=0;
-  [].forEach.call(bars,function(b){b.style.setProperty("bottom","0","important");b.style.setProperty("top","auto","important")});
-}
-function later(){clearTimeout(t);[0,80,250,500].forEach(function(d){setTimeout(fix,d)})}
+/* الشريط السفلي: يُخفى أثناء ظهور الكيبورد ويعود عند إغلاقه، بدون تعديل style أو scrollTo (لا تنازع مع السكربتات الأخرى) */
+var t;
+function isOpen(){var v=window.visualViewport,a=document.activeElement;
+ if(!v||!a||!/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return false;
+ return (window.innerHeight-v.height-v.offsetTop>80)||v.offsetTop>0||v.height<window.innerHeight-80}
+function upd(){document.body.classList.toggle("kb-open",isOpen())}
+function later(){clearTimeout(t);t=setTimeout(upd,60);setTimeout(upd,300)}
+document.addEventListener("focusin",function(){upd();later()},true);
 document.addEventListener("focusout",later,true);
-document.addEventListener("change",later,true);
-if(window.visualViewport){visualViewport.addEventListener("resize",later);visualViewport.addEventListener("scroll",function(){if(visualViewport.offsetTop>0)later()})}
+if(window.visualViewport){visualViewport.addEventListener("resize",later);visualViewport.addEventListener("scroll",later)}
 window.addEventListener("orientationchange",later);
 })();</script>
 
