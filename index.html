@@ -5101,12 +5101,6 @@ new MutationObserver(function(){if(html.classList.contains("jk-dis")&&!document.
 #jk-slow{margin:14px 16px 0;padding:14px 16px;border-radius:16px;background:var(--card,#fff);border:1px solid var(--line,#eee);text-align:center;font-size:14px;color:var(--mut,#76635E);display:flex;flex-direction:column;gap:10px;align-items:center;animation:jkIn .3s ease both}
 #jk-slow button{min-height:42px;padding:0 20px;border-radius:12px;border:0;background:var(--red,#D63323);color:#fff;font:inherit;font-weight:800;font-size:14px}
 </style>
-<style id="jk-awning">
-/* شريط المتجر المخطط بالأحمر والأصفر (نفس تصميم شاشة المتجر الخاص) */
-.shop.v6{position:relative;overflow:hidden;padding-top:0!important}
-.shop.v6 .awn{height:25px;margin:0 -1px 14px;background:repeating-linear-gradient(90deg,#D63323 0 50px,#F0C25C 50px 100px);-webkit-mask:radial-gradient(circle 25px at 50% 0,#000 98%,transparent 100%) 0 0/50px 25px repeat-x;mask:radial-gradient(circle 25px at 50% 0,#000 98%,transparent 100%) 0 0/50px 25px repeat-x}
-.shop.v6.closed .awn{filter:grayscale(1);opacity:.6}
-</style>
 </head>
 <body data-tab="home">
 
@@ -5286,7 +5280,7 @@ const mt=(t,s)=>t.n.includes(s)||(/^\d+$/.test(qn(s))&&t.no.includes(qn(s)));
 const pubL=n=>n==0?"لا منتجات منشورة":n==1?"منتج منشور":n==2?"منتجان منشوران":n<=10?"منتجات منشورة":"منتجاً منشوراً";
 const cntL=k=>{const n=P.filter(p=>k=="all"||p.c==k).length;return n};
 function shop(t,i){const ps=P.filter(p=>p.t==i),near=t.city==city;
-return `<article data-si="${i}" class="shop v6${(t.op===false||(t.op!==true&&!t.o))?" closed":""}"><div class="awn" aria-hidden="true"></div><div class="sh"><span class="lg">${jkLG(t)}</span><div class="nm"><b>${t.n}${ic("ok")}</b><small>${ic("pin")}${t.city} · ${cn(i)}</small></div><span class="tag st ${(t.op===false||(t.op!==true&&!t.o))?"off":"on"}"><i></i>${(t.op===false||(t.op!==true&&!t.o))?"مغلق":"متاح"}</span></div>
+return `<article data-si="${i}" class="shop v6${(t.op===false||(t.op!==true&&!t.o))?" closed":""}"><div class="sh"><span class="lg">${jkLG(t)}</span><div class="nm"><b>${t.n}${ic("ok")}</b><small>${ic("pin")}${t.city} · ${cn(i)}</small></div><span class="tag st ${(t.op===false||(t.op!==true&&!t.o))?"off":"on"}"><i></i>${(t.op===false||(t.op!==true&&!t.o))?"مغلق":"متاح"}</span></div>
 <div class="stats"><div class="rate"><b>★ ${t.r}</b><small>التقييم</small></div><div><b>${ps.length}</b><small>${pubL(ps.length)}</small></div><div class="sqr"><span class="sqi" data-q="jumlati-store-${t.no}">${window.qrSvg?qrSvg("jumlati-store-"+t.no):""}</span><small>رمز المتجر</small></div></div>
 <div class="ft"><button class="visit" data-s="${i}">تصفح المتجر</button></div></article>`}
 $("#q").addEventListener("input",render);
