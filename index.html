@@ -6857,7 +6857,7 @@ function card(){
  var lock='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5M12 14.5v2"/></svg>';
  d.innerHTML='<style>'
  +'#viscard{position:fixed;inset:0;z-index:98;background:rgba(24,8,6,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:24px}'
- +'#viscard .pv{width:100%;max-width:340px;max-height:100%;overflow:auto;background:var(--card);border-radius:28px;text-align:center;box-shadow:0 24px 60px rgba(40,8,4,.35);animation:pvin .28s ease-out}'
+ +'#viscard .vc-box{width:100%;max-width:340px;max-height:100%;overflow:auto;background:var(--card);border-radius:28px;text-align:center;box-shadow:0 24px 60px rgba(40,8,4,.35);animation:pvin .28s ease-out}'
  +'#viscard .pv-aw{display:flex;height:46px}'
  +'#viscard .pv-aw i{flex:1;background:var(--red);border-radius:0 0 99px 99px}'
  +'#viscard .pv-aw i:nth-child(even){background:#F0C25A}'
@@ -6874,8 +6874,8 @@ function card(){
  +'#viscard .pv-wait i{width:9px;height:9px;border-radius:50%;background:#E69614}'
  +'#viscard .pv-no{margin:0 0 10px;color:var(--red);font-size:13px;font-weight:700}'
  +'@keyframes pvin{from{opacity:0;transform:translateY(14px) scale(.97)}}'
- +'@media(prefers-reduced-motion:reduce){#viscard .pv{animation:none}}'
- +'</style><div class="pv"><div class="pv-aw" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pv-b"><div class="pv-ic" aria-hidden="true">'+lock+'</div><h2 id="pv-t">'+(own?"متجرك خاص":"متجر خاص")+'</h2>'+(nm?'<span class="pv-n" dir="auto"></span>':'')+'<p class="pv-p">'+(own?"للمعتمدين فقط. تراه لأنك صاحبه.":"منتجاته تظهر للعملاء المعتمدين فقط.")+'</p>'+act+'<button class="pv-back" data-vx="'+(own?1:2)+'">'+(own?"إغلاق":"رجوع")+'</button></div></div>';
+ +'@media(prefers-reduced-motion:reduce){#viscard .vc-box{animation:none}}'
+ +'</style><div class="vc-box"><div class="pv-aw" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pv-b"><div class="pv-ic" aria-hidden="true">'+lock+'</div><h2 id="pv-t">'+(own?"متجرك خاص":"متجر خاص")+'</h2>'+(nm?'<span class="pv-n" dir="auto"></span>':'')+'<p class="pv-p">'+(own?"للمعتمدين فقط. تراه لأنك صاحبه.":"منتجاته تظهر للعملاء المعتمدين فقط.")+'</p>'+act+'<button class="pv-back" data-vx="'+(own?1:2)+'">'+(own?"إغلاق":"رجوع")+'</button></div></div>';
  if(nm)d.querySelector(".pv-n").textContent=nm;
  document.body.appendChild(d)}
 document.addEventListener("click",function(e){var b=e.target.closest("button[data-vx]");if(!b)return;
