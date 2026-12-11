@@ -82,9 +82,9 @@ const map=new maplibregl.Map({
     sat:src(['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],'Esri'),
     acc:{type:'geojson',data:{type:'FeatureCollection',features:[]}}},
   layers:[
-    {id:'osm',type:'raster',source:'osm'},
+    {id:'osm',type:'raster',source:'osm',layout:{visibility:'none'}},
     {id:'dark',type:'raster',source:'dark',layout:{visibility:'none'}},
-    {id:'sat',type:'raster',source:'sat',layout:{visibility:'none'}},
+    {id:'sat',type:'raster',source:'sat',layout:{visibility:'visible'}},
     {id:'acc',type:'fill',source:'acc',paint:{'fill-color':'#3b82f6','fill-opacity':.12}},
     {id:'accl',type:'line',source:'acc',paint:{'line-color':'#3b82f6','line-width':1,'line-opacity':.5}}]}
 });
@@ -164,7 +164,7 @@ $('ovSkip').onclick=()=>{$('ov').hidden=true};
 $('bLoc').onclick=askAndLocate;
 
 
-let mode='osm';
+let mode='sat';
 function setMode(m){mode=(mode===m)?'osm':m;
   ['osm','dark','sat'].forEach(l=>map.setLayoutProperty(l,'visibility',l===mode?'visible':'none'))}
 $('bDark').onclick=()=>setMode('dark');
