@@ -8683,13 +8683,63 @@ img{backface-visibility:hidden}
 })();
 </script>
 <style id="jk-still">
-/* لا حركة: إلغاء الحركات والانتقالات في كل العناصر (ما عدا مؤشرات التحميل) */
-*:not([class*="spin"]):not([class*="load"]):not([class*="skel"]):not([class*="shim"]):not(#jkptr):not(#jkptr *),*:not([class*="spin"]):not([class*="load"]):not([class*="skel"]):not([class*="shim"])::before,*:not([class*="spin"]):not([class*="load"]):not([class*="skel"]):not([class*="shim"])::after{animation:none!important}
+/* لا حركة للعناصر: الحركات تبقى ظهوراً بالشفافية فقط (بدون انزلاق أو تكبير)، والمحتوى الذي يُخفى ثم يظهر بالحركة يظهر كما هو */
 *,*::before,*::after{transition:none!important}
-/* حقول الإدخال: التسمية ثابتة في مكانها ولا تتحرك عند الكتابة */
-.fl label,.fl input:focus+label,.fl input:not(:placeholder-shown)+label{top:8px!important;font-size:12px!important;transform:none!important;transition:none!important}
-.fl input{transition:none!important}
-/* الضغط على الأزرار والبطاقات لا يغيّر مكانها */
+@keyframes u{from{opacity:0}to{opacity:1}}
+@keyframes fade{from{opacity:0}}
+@keyframes pop{from{opacity:0}to{opacity:1}}
+@keyframes invup{from{opacity:0}to{opacity:1}}
+@keyframes stx{0%{opacity:0}6%,30%{opacity:1}36%,100%{opacity:0}}
+@keyframes bsl{0%{opacity:0}6%,30%{opacity:1}36%,100%{opacity:0}}
+@keyframes emIn{from{opacity:0}to{opacity:1}}
+@keyframes emFloat{}
+@keyframes lgp{from{opacity:0}to{opacity:1}}
+@keyframes lgu{from{opacity:0}to{opacity:1}}
+@keyframes odp{50%{opacity:.5}}
+@keyframes pdu{from{opacity:0}to{opacity:1}}
+@keyframes axin{from{opacity:0}to{opacity:1}}
+@keyframes dwin{to{opacity:1}}
+@keyframes dwup{to{opacity:1}}
+@keyframes wshpg{from{opacity:.5}to{opacity:1}}
+@keyframes pkup{from{opacity:.6}to{opacity:1}}
+@keyframes pkpop{from{opacity:0}to{opacity:1}}
+@keyframes rcr{from{opacity:0}}
+@keyframes rcu{from{opacity:0}}
+@keyframes dsIn{from{opacity:0}to{opacity:1}}
+@keyframes oku{from{opacity:0}to{opacity:1}}
+@keyframes okb{0%{opacity:0}70%{opacity:1}100%{opacity:1}}
+@keyframes pvin{from{opacity:0}}
+@keyframes mobell{}
+@keyframes jkIn{from{opacity:0}to{opacity:1}}
+@keyframes jkFast{from{opacity:0}to{opacity:1}}
+/* الضغط لا يحرّك البطاقات */
 .sub:active,.sub.g:active,.opt:active,main article.shop,main article.shop:active{transform:none!important}
+/* حقول الإدخال: التسمية ثابتة */
+.fl label,.fl input:focus+label,.fl input:not(:placeholder-shown)+label{top:8px!important;font-size:12px!important;transform:none!important}
 </style>
+<script id="jk-ad-rotate">
+/* تدوير إعلانات الصور تلقائياً كل 4 ثوانٍ، ويتوقف مؤقتاً عند اللمس أو عند مغادرة الرئيسية */
+(function(){
+  var last=0;
+  function dirOf(c){return getComputedStyle(c).direction==="rtl"?-1:1}
+  function dots(i){document.querySelectorAll("#adc ~ .dots i").forEach(function(d,j){d.classList.toggle("on",j===i)})}
+  function step(){
+    if(document.hidden)return;
+    if(typeof tab!=="undefined"&&tab!=="home")return;
+    if(Date.now()-last<6000)return;
+    var c=document.getElementById("adc");
+    if(!c)return;
+    var n=c.children.length,w=c.clientWidth;
+    if(n<2||!w)return;
+    var cur=Math.round(Math.abs(c.scrollLeft)/w),next=(cur+1)%n;
+    c.scrollTo({left:dirOf(c)*next*w,behavior:"smooth"});
+    dots(next);
+  }
+  function pause(e){var t=e.target;if(t&&t.closest&&t.closest("#adc"))last=Date.now()}
+  document.addEventListener("touchstart",pause,{passive:true});
+  document.addEventListener("touchmove",pause,{passive:true});
+  document.addEventListener("scroll",function(e){if(e.target&&e.target.id==="adc")dots(Math.round(Math.abs(e.target.scrollLeft)/Math.max(1,e.target.clientWidth)))},true);
+  setInterval(step,4000);
+})();
+</script>
 </html>
