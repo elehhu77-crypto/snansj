@@ -660,7 +660,7 @@ window.WALLET_API={
 /* ---- نوع الحساب: profiles.account_type (قيمة نصية خام وليست JSON) ---- */
 function atypeGet(){load();return(SNAP.prof&&SNAP.prof.account_type=="business")?"biz":"p"}
 function atypeSet(v){if(!ME)return;load();var t=(v=="biz")?"business":"personal";if(SNAP.prof)SNAP.prof.account_type=t;
-  enq(function(){return api("PATCH","/rest/v1/profiles?id=eq."+ME.uid,{account_type:t},"return=minimal")},"account type")}
+  enq(function(){return api("PATCH","/rest/v1/profiles?id=eq."+ME.uid,{account_type:t},"return=minimal").then(function(){try{if(window.jkReloadCatalog)window.jkReloadCatalog()}catch(e){}})},"account type")}
 
 /* ---- بحث عن مستخدم برقمه (لإضافة موظف/عميل) ---- */
 function rpcSync(name,body){try{var x=new XMLHttpRequest();x.open("POST",GWU,false);var h=hdr();for(var k in h)x.setRequestHeader(k,h[k]);x.send(gwBody("POST","/rest/v1/rpc/"+name,body));if(x.status>=200&&x.status<300)return JSON.parse(x.responseText||"null");console.warn("[jkdb] rpc",name,x.status)}catch(e){console.warn("[jkdb] rpc failed",name,e)}return null}
@@ -5053,12 +5053,13 @@ const ST=["تم الاستلام","قيد التجهيز","بالطريق","تم
 window.jkCityKey=function(){var u="guest";try{var a=JSON.parse(localStorage.getItem("jk_sb"));if(a&&a.uid)u=a.uid}catch(e){}return "jk_city_"+u};
 window.jkCityGet=function(){try{var c=localStorage.getItem(window.jkCityKey());if(c&&CITIES.indexOf(c)>=0)return c}catch(e){}return "طرابلس"};
 window.jkCitySet=function(c){try{localStorage.setItem(window.jkCityKey(),c)}catch(e){}};
-let kf="w",sf="all";const SECS=[["water","مصانع مياه"],["snacks","شركات سناكات"],["clean","تنظيفات"]],sfH=()=>kf=="all"?"":`<div class="chips kfw sfw" role="group" aria-label="القسم">${[["all","الكل"]].concat(SECS).map(c=>`<button class="chip" data-sf="${c[0]}" aria-pressed="${sf==c[0]}">${c[1]}</button>`).join("")}</div>`;const KF=[["w","شركات جملة"],["m","مسوّقين"],["f","مصانع"]],kfH=()=>`<div class="chips kfw" role="group" aria-label="نوع المتجر">${KF.map(c=>`<button class="chip" data-kf="${c[0]}" aria-pressed="${kf==c[0]}">${c[1]}</button>`).join("")}</div>`;
+let kf="w",sf="all";const SECS=[["water","مصانع مياه"],["snacks","شركات سناكات"],["clean","تنظيفات"]],sfH=()=>(kf=="all"||window.jkPers())?"":`<div class="chips kfw sfw" role="group" aria-label="القسم">${[["all","الكل"]].concat(SECS).map(c=>`<button class="chip" data-sf="${c[0]}" aria-pressed="${sf==c[0]}">${c[1]}</button>`).join("")}</div>`;const KF=[["w","شركات جملة"],["m","مسوّقين"],["f","مصانع"]],kfH=()=>window.jkPers()?"":`<div class="chips kfw" role="group" aria-label="نوع المتجر">${KF.map(c=>`<button class="chip" data-kf="${c[0]}" aria-pressed="${kf==c[0]}">${c[1]}</button>`).join("")}</div>`;
 let city=window.jkCityGet(),tab="home",cat="all",tf=null,cart={},pay="cash",dm="pickup",orders=(window.JKDB?JKDB.loadOrders():[]);
 window.jkShip=function(i){var d={pk:true,dl:true,cities:[],zones:{}};try{var o=(JSON.parse(localStorage.getItem("jk_ship"))||{})[i];if(o)d={pk:o.pk!==false,dl:o.dl!==false,cities:Array.isArray(o.cities)?o.cities:[],zones:o.zones&&typeof o.zones=="object"?o.zones:{}}}catch(e){}return d};
 window.jkShipLbl=function(i,def){var h=window.jkShip(i);if(!h.dl)return"استلام فقط";var pr=[];try{var cs=(typeof city!="undefined"&&h.cities.indexOf(city)>-1)?[city]:h.cities;cs.forEach(function(c){window.shRows(h.zones[c],c).forEach(function(r){if(r.a&&r.p!==""&&r.p!=null)pr.push(+r.p||0)})})}catch(e){}return pr.length?"توصيل من "+Math.min.apply(null,pr)+" د.ل":def};
 window.jkShipCities=function(i){var h=window.jkShip(i);if(!h.dl||!h.cities.length)return"";return h.cities.slice(0,3).join("، ")+(h.cities.length>3?" +"+(h.cities.length-3):"")};
-window.jkHid=function(i){try{var t=T[i];if(t&&t.sus)return true;if(t&&t.v===0)return true;if(t&&t.v===1)return false;var m=JSON.parse(localStorage.getItem("jk_managed"))||[];if(m.indexOf(i)<0)return false;var o=(JSON.parse(localStorage.getItem("jk_plans"))||{})[i];return !(o&&o.id)}catch(e){return false}};
+window.jkPers=function(){try{return localStorage.getItem("jk_atype")!="biz"}catch(e){return true}};
+window.jkHid=function(i){try{var t=T[i];if(t&&t.sus)return true;if(t&&window.jkPers()&&t.k!="r")return true;if(t&&t.v===0)return true;if(t&&t.v===1)return false;var m=JSON.parse(localStorage.getItem("jk_managed"))||[];if(m.indexOf(i)<0)return false;var o=(JSON.parse(localStorage.getItem("jk_plans"))||{})[i];return !(o&&o.id)}catch(e){return false}};
 const $=s=>document.querySelector(s),f=n=>(n/1000).toLocaleString("en-US")+" د.ل";
 let jkCU={};try{jkCU=JSON.parse(localStorage.getItem("jk_cartu")||"{}")||{}}catch(e){jkCU={}}
 const jkU=p=>p&&p.u>1?p.u:0;
@@ -5097,7 +5098,7 @@ return `<div class="banner"><p>اطلب بسعر الجملة <em>واستلمه
 <div class="trust"><span>${ic("ok")}تجار موثّقون</span><span>${ic("store")}استلام من المتجر</span><span>${ic("bag")}أسعار الجملة</span></div><div class="chips fcw">${[["all","الكل","all"],["f","مواد غذائية","catf"],["c","مواد تنظيف","catc"]].map(c=>`<button class="chip fc" data-c="${c[0]}" aria-pressed="${cat==c[0]}"><span class="fi ${c[0]}">${ic(c[2])}</span><span class="fl">${c[1]}</span></button>`).join("")}</div>
 ${L.length?L.map(({t,i})=>shop(t,i)).join(""):`<div class="empty">${ic("search")}<p>${s?"ما لقينا متجر بهالاسم في "+city+".":"لا توجد متاجر في "+city+" حالياً."}</p></div>`}`}
 function catStores(){const s=$("#q").value.trim();
-const L=T.map((t,i)=>({t,i})).filter(({t,i})=>!window.jkHid(i)&&t.city==city&&mt(t,s)&&(cat=="all"||P.some(p=>p.t==i&&p.c==cat))&&(kf=="all"||t.k==kf)&&(kf=="all"||sf=="all"||t.sec==sf)).sort((a,b)=>(b.t.city==city)-(a.t.city==city));
+const L=T.map((t,i)=>({t,i})).filter(({t,i})=>!window.jkHid(i)&&t.city==city&&mt(t,s)&&(cat=="all"||P.some(p=>p.t==i&&p.c==cat))&&(kf=="all"||window.jkPers()||t.k==kf)&&(kf=="all"||window.jkPers()||sf=="all"||t.sec==sf)).sort((a,b)=>(b.t.city==city)-(a.t.city==city));
 const cs=[["f","مواد غذائية","catf"],["c","مواد تنظيف","catc"]];
 return `${kfH()}${sfH()}${cat=="all"?"":`<h2>${cat=="f"?"مواد غذائية":"مواد تنظيف"}</h2>`}
 ${L.length?L.map(({t,i})=>shop(t,i)).join(""):`<div class="empty">${ic("search")}<p>${s?"ما لقينا متجر بهالاسم في "+city+".":"لا توجد متاجر في "+city+" حالياً."}</p></div>`}`}
@@ -7310,7 +7311,7 @@ var _r=render;
 render=function(){
 if(tab=="mgd"){var t=tab,w=window.walletV;window.walletV=page;tab="wallet";try{_r()}finally{tab=t;window.walletV=w}var a=document.querySelector('#nv button[data-n="acct"]');if(a)a.setAttribute("aria-current","page");return}
 _r();
-if(tab=="mgm"){var i=window.mgiGet(),g=document.querySelector(".mz-g");if(!g||g.querySelector("[data-mgd]")||isStaff(i))return;
+if(tab=="mgm"){var i=window.mgiGet(),g=document.querySelector(".mz-g");if(!g||g.querySelector("[data-mgd]")||isStaff(i)||(T[i]&&T[i].k=="r"))return;
 g.insertAdjacentHTML("beforeend",'<button data-mgd="1" class="mz-t"><span class="mz-i o">'+TR+'</span><b>الموزعون</b></button>')}
 };
 })();</script>
@@ -7910,6 +7911,8 @@ function apply(sc){
     try{window.jkLogos=JSON.parse(localStorage.getItem("jk_logo"))||{}}catch(e){}}
   if(sc=="orders"){try{orders=JKDB.loadOrders()}catch(e){}}
   render()}
+/* بعد تغيير نوع الحساب: إعادة جلب المتاجر والمنتجات حسب صلاحيات السيرفر */
+window.jkReloadCatalog=function(){if(!(window.JKDB&&JKDB.refresh))return;try{JKDB.refresh("catalog").then(function(){try{apply("catalog")}catch(x){console.error(x)}},function(){})}catch(x){}};
 function refresh(){
   /* تحديث بيانات السيرفر فقط، دون إعادة تحميل الصفحة (الإعلانات والبانر لا تتأثر) */
   if(!(window.JKDB&&JKDB.refresh)){location.reload();return}
@@ -8189,6 +8192,35 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
   if(!window.jkProdVis||!jkProdVis(id2,show)){if(typeof toast=="function")toast("تعذّر تغيير حالة المنتج، أعد المحاولة");return}
   if(typeof toast=="function")toast(show?"المنتج ظاهر الآن في المتجر":"تم إخفاء المنتج من المتجر");render()},true);
 })();</script>
+<style id="jk-pers-css">body.jk-pers:not(.cs1) .hello:after{content:"محلات مدينتك بين يديك"}</style>
+<script id="jk-pers-txt">
+/* الحساب الشخصي: نصوص بطابع قطاعي بدل الجملة، وترجع كما كانت عند التحويل لحساب تجاري */
+(function(){
+var MAP=[
+["ابدأ الطلب من تجار موثّقين بأسعار الجملة","ابدأ الطلب من محلات موثّقة بأفضل الأسعار"],
+["سجّل دخولك لمتابعة طلبات الجملة","سجّل دخولك لمتابعة طلباتك"],
+["أسعار الجملة مباشرة من التجار","أفضل الأسعار من محلات مدينتك"],
+["سوق الجملة بين يديك","محلات مدينتك بين يديك"],
+["اطلب بسعر الجملة","اطلب من محلك"],
+["أسعار الجملة","أفضل الأسعار"],
+["طلب جملة","طلب"]];
+var ORIG=new WeakMap(),busy=false,last=null;
+function logged(){try{var a=JSON.parse(localStorage.getItem("jk_sb"));return !!(a&&a.uid)}catch(e){return false}}
+function pers(){try{return logged()&&localStorage.getItem("jk_atype")!="biz"}catch(e){return false}}
+function swap(t){for(var i=0;i<MAP.length;i++)if(t.indexOf(MAP[i][0])>=0)t=t.split(MAP[i][0]).join(MAP[i][1]);return t}
+function run(){busy=true;try{
+var p=pers();if(document.body)document.body.classList.toggle("jk-pers",p);
+var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),n;
+while(n=w.nextNode()){var v=n.nodeValue;
+ if(p){if(v.indexOf("جمل")<0)continue;var nv=swap(v);if(nv!==v){ORIG.set(n,[v,nv]);n.nodeValue=nv}}
+ else{var o=ORIG.get(n);if(o){if(v===o[1])n.nodeValue=o[0];ORIG.delete(n)}}}
+last=p}catch(e){}busy=false}
+var q=0;function sched(){if(busy||q)return;q=requestAnimationFrame(function(){q=0;run()})}
+function start(){run();new MutationObserver(sched).observe(document.body,{childList:true,subtree:true,characterData:true});
+document.addEventListener("click",function(){setTimeout(sched,0)},true);window.addEventListener("storage",sched)}
+if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
+})();
+</script>
 </body>
 <script type="jk/def">(function(){var d=document.documentElement,n=0;function go(){if(n)return;n=1;requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.remove("jkb")})})}setTimeout(go,2500);go();window.addEventListener("load",go);window.__jkReady=1;try{var pt=window.__jkTab;if(pt&&pt!="home"&&typeof window.go=="function")window.go(pt)}catch(e){}})();</script>
 <style id="white-pages">/* خلفية الصفحات بيضاء في الوضع الفاتح */@media (prefers-color-scheme:light){html:not([data-theme="dark"]):has(.dbp),html:not([data-theme="dark"]):has(.dbp) body,html:not([data-theme="dark"]) body:has(.dbp),html:not([data-theme="dark"]) body:has(.dbp) #v{background:#fff!important}html:not([data-theme="dark"]) #nsw#nsw#nsw#nsw#nsw#nsw#nsw .bz-m:has(.ap-card,#mst,#apn,#esn,#stbox,#cun,#mnn,#dasq,#dstep2,#dfv){background:#fff!important}html:not([data-theme="dark"]) #nsw#nsw#nsw#nsw#nsw#nsw#nsw .bz-m:has(.ap-card,#apn,#esn,#stbox,#cun,#mnn,#dasq,#dstep2) .bz-r{background:#fff!important;background-image:none!important}html:not([data-theme="dark"]) #cuw#cuw#cuw#cuw#cuw#cuw#cuw .bz-m:has(.ap-card,#mst,#apn,#esn,#stbox,#cun,#mnn,#dasq,#dstep2,#dfv){background:#fff!important}html:not([data-theme="dark"]) #cuw#cuw#cuw#cuw#cuw#cuw#cuw .bz-m:has(.ap-card,#apn,#esn,#stbox,#cun,#mnn,#dasq,#dstep2) .bz-r{background:#fff!important;background-image:none!important}html:not([data-theme="dark"]) #dbw#dbw#dbw#dbw#dbw#dbw#dbw .bz-m:has(.ap-card,#mst,#apn,#esn,#stbox,#cun,#mnn,#dasq,#dstep2,#dfv){background:#fff!important}html:not([data-theme="dark"]) #dbw#dbw#dbw#dbw#dbw#dbw#dbw .bz-m:has(.ap-card,#apn,#esn,#stbox,#cun,#mnn,#dasq,#dstep2) .bz-r{background:#fff!important;background-image:none!important}html:not([data-theme="dark"]) #mnw#mnw#mnw#mnw#mnw#mnw#mnw .bz-m:has(.ap-card,#mst,#apn,#esn,#stbox,#cun,#mnn,#dasq,#dstep2,#dfv){background:#fff!important}html:not([data-theme="dark"]) #mnw#mnw#mnw#mnw#mnw#mnw#mnw .bz-m:has(.ap-card,#apn,#esn,#stbox,#cun,#mnn,#dasq,#dstep2) .bz-r{background:#fff!important;background-image:none!important}}html[data-theme="light"]:has(.dbp),html[data-theme="light"]:has(.dbp) body,html[data-theme="light"] body:has(.dbp),html[data-theme="light"] body:has(.dbp) #v{background:#fff!important}html[data-theme="light"] #nsw#nsw#nsw#nsw#nsw#nsw#nsw .bz-m:has(.ap-card,#mst,#apn,#esn,#stbox,#cun,#mnn,#dasq,#dstep2,#dfv){background:#fff!important}html[data-theme="light"] #nsw#nsw#nsw#nsw#nsw#nsw#nsw .bz-m:has(.ap-card,#apn,#esn,#stbox,#cun,#mnn,#dasq,#dstep2) .bz-r{background:#fff!important;background-image:none!important}html[data-theme="light"] #cuw#cuw#cuw#cuw#cuw#cuw#cuw .bz-m:has(.ap-card,#mst,#apn,#esn,#stbox,#cun,#mnn,#dasq,#dstep2,#dfv){background:#fff!important}html[data-theme="light"] #cuw#cuw#cuw#cuw#cuw#cuw#cuw .bz-m:has(.ap-card,#apn,#esn,#stbox,#cun,#mnn,#dasq,#dstep2) .bz-r{background:#fff!important;background-image:none!important}html[data-theme="light"] #dbw#dbw#dbw#dbw#dbw#dbw#dbw .bz-m:has(.ap-card,#mst,#apn,#esn,#stbox,#cun,#mnn,#dasq,#dstep2,#dfv){background:#fff!important}html[data-theme="light"] #dbw#dbw#dbw#dbw#dbw#dbw#dbw .bz-m:has(.ap-card,#apn,#esn,#stbox,#cun,#mnn,#dasq,#dstep2) .bz-r{background:#fff!important;background-image:none!important}html[data-theme="light"] #mnw#mnw#mnw#mnw#mnw#mnw#mnw .bz-m:has(.ap-card,#mst,#apn,#esn,#stbox,#cun,#mnn,#dasq,#dstep2,#dfv){background:#fff!important}html[data-theme="light"] #mnw#mnw#mnw#mnw#mnw#mnw#mnw .bz-m:has(.ap-card,#apn,#esn,#stbox,#cun,#mnn,#dasq,#dstep2) .bz-r{background:#fff!important;background-image:none!important}@media (prefers-color-scheme:light){html:not([data-theme="dark"]) #dw#dw#dw#dw#dw#dw .dw-p,html:not([data-theme="dark"]) #dw#dw#dw#dw#dw#dw .dw-bd,html:not([data-theme="dark"]) #dw#dw#dw#dw#dw#dw .dw-ft{background:#fff!important}}html[data-theme="light"] #dw#dw#dw#dw#dw#dw .dw-p,html[data-theme="light"] #dw#dw#dw#dw#dw#dw .dw-bd,html[data-theme="light"] #dw#dw#dw#dw#dw#dw .dw-ft{background:#fff!important}@media (prefers-color-scheme:light){html:not([data-theme="dark"]) body .dk-tb{background:#fff!important;border:1px solid var(--line)}html:not([data-theme="dark"]) body .dk-tb button[aria-selected=true]{background:var(--tc)!important;color:var(--red)!important;box-shadow:none!important}}html[data-theme="light"] body .dk-tb{background:#fff!important;border:1px solid var(--line)}html[data-theme="light"] body .dk-tb button[aria-selected=true]{background:var(--tc)!important;color:var(--red)!important;box-shadow:none!important}</style>
