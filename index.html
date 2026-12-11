@@ -317,6 +317,7 @@ function load(){
   SNAP.reqs=gg("/rest/v1/customer_requests?select=*&order=id");
   SNAP.debts=gg("/rest/v1/debts?select=*&order=id");
   SNAP.pays=gg("/rest/v1/debt_payments?select=*&order=id");
+  SNAP.exps=gg("/rest/v1/store_expenses?select=*&order=id");
   SNAP.rems=gg("/rest/v1/debt_reminders?select=*&order=id");
   SNAP.stf=gg("/rest/v1/store_staff?select=*&order=id");
   SNAP.inv=ME?g("/rest/v1/store_staff?select=id,store_id,name&user_id=eq."+ME.uid+"&status=eq.pending"):[];
@@ -557,6 +558,21 @@ function appendMoney(list,table,snapKey,label){return function(o,n){
     enq(function(){return api("POST","/rest/v1/"+table,row,"return=representation").then(function(r){loc.id=r[0].id;dirty()})},label)})}}
 W.jk_ledger=appendMoney(null,"debts","debts","debt add");
 W.jk_pay=appendMoney(null,"debt_payments","pays","payment add");
+
+/* ---- المصاريف: store_expenses ---- */
+B.jk_exp=function(){var L=[];(SNAP.exps||[]).forEach(function(d){var i=IDX[d.store_id];if(i==null)return;
+  L.push({id:d.ref,st:i,t:Math.round(+d.amount*1000),r:d.reason||"",dt:ms(d.spent_at)})});return L};
+W.jk_exp=function(o,n){
+  if(!ME)return;SNAP.exps=SNAP.exps||[];
+  var om={},nm={};o.forEach(function(x){om[String(x.id)]=x});n.forEach(function(x){nm[String(x.id)]=x});
+  n.forEach(function(x){var k=String(x.id);if(om[k])return;var sid=sidOf(x.st);if(sid==null)return;
+    var amt=(+x.t||0)/1000;if(!(amt>0))return;
+    var row={store_id:sid,ref:k,amount:amt,reason:x.r||"",spent_at:new Date(x.dt||Date.now()).toISOString()};
+    SNAP.exps.push(row);
+    enq(function(){return api("POST","/rest/v1/store_expenses?on_conflict=store_id,ref",row,"resolution=merge-duplicates,return=minimal")},"expense add")});
+  o.forEach(function(x){var k=String(x.id);if(nm[k])return;var sid=sidOf(x.st);if(sid==null)return;
+    SNAP.exps=SNAP.exps.filter(function(r){return !(r.store_id==sid&&r.ref==k)});
+    enq(function(){return api("DELETE","/rest/v1/store_expenses?store_id=eq."+sid+"&ref=eq."+enc(k))},"expense del")})};
 
 /* ---- طلب تذكير بالسداد: debt_reminders ---- */
 B.jk_ask=function(){var o={};SNAP.rems.forEach(function(r){var i=IDX[r.store_id];if(i==null)return;o[i+"|"+r.ckey]=ms(r.created_at)});return o};
