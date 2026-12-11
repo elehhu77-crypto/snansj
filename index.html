@@ -5094,8 +5094,8 @@ new MutationObserver(function(){if(html.classList.contains("jk-dis")&&!document.
 </style>
 <style id="jk-native-ld">
 /* تحميل بأسلوب التطبيقات: ظهور تدريجي للمحتوى، وخلفيات ثابتة للصور حتى لا تقفز الصفحة */
-@keyframes jkIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-#v.jk-in>*{animation:jkIn .28s cubic-bezier(.2,.7,.3,1) both}
+@keyframes jkIn{from{opacity:0}to{opacity:1}}
+#v.jk-in>*{animation:jkIn .25s ease backwards}
 #v .ad img,#v .fp img,#v img[data-ad]{background-color:var(--sk-base,#DDD6D2);min-height:40px}
 #v .jk-b{opacity:.95}
 #jk-slow{margin:14px 16px 0;padding:14px 16px;border-radius:16px;background:var(--card,#fff);border:1px solid var(--line,#eee);text-align:center;font-size:14px;color:var(--mut,#76635E);display:flex;flex-direction:column;gap:10px;align-items:center;animation:jkIn .3s ease both}
@@ -8234,9 +8234,9 @@ window.addEventListener("load",function(){setTimeout(function(){
 function run(){var L=[].slice.call(document.querySelectorAll('script[type="jk/def"]'));G.rel=1;
  L.forEach(function(o){var n=document.createElement("script");[].forEach.call(o.attributes,function(a){if(a.name!="type")n.setAttribute(a.name,a.value)});n.text=o.text;o.parentNode.replaceChild(n,o)});
  G.rel=0;G.q.forEach(function(x){try{x[2].call(x[0],new Event(x[1]))}catch(e){console.error(e)}});G.q=[]}
-function go(){if(done)return;done=1;try{run()}catch(e){console.error(e)}}
+function go(){if(done)return;done=1;document.documentElement.classList.add("jk-go");try{run()}catch(e){console.error(e)}}
 function after(){document.readyState=="loading"?document.addEventListener("DOMContentLoaded",go,{once:true}):go()}
-var P=window.__jkPre||Promise.resolve();P.then(after,after);setTimeout(after,9000);
+var P=window.__jkPre||Promise.resolve();if(document.documentElement.classList.contains("nolg")){after()}else{P.then(after,after);setTimeout(after,9000)}
 })();</script>
 
 
