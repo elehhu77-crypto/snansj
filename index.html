@@ -6235,7 +6235,7 @@ var row=function(att,c,icon,label,sub,badge){return '<button '+att+' class="mx-r
 var mz=function(att,c,icon,label,badge){return '<button '+att+' class="mz-t"><span class="mz-i '+c+'">'+icon+'</span><b>'+label+'</b>'+(badge?'<em>'+badge+'</em>':'')+'</button>'};
 var tile=function(att,c,icon,label,sub){return '<button '+att+' class="mx-q '+c+'"><span>'+icon+'</span><b>'+label+'</b><small>'+sub+'</small></button>'};
 var sub2=!!(window.pkCurG&&window.pkCurG(window.mgiGet()));var g='<div class="mx">'
-+'<div class="mx-hero"><div class="mx-row"><span class="mx-av">'+window.jkLG(t)+'</span><div class="mx-nm"><b>'+t.n+'</b><small>'+ic('<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/>')+t.city+(window.jkKindL?window.jkKindL(t.k):"")+'</small></div><span class="mx-st '+(sub2&&op?'on':'off')+'"><i></i>'+(!sub2?'غير مفعّل':(op?'مفتوح':'مغلق'))+'</span></div>'
++'<div class="mx-hero"><div class="mx-row"><span class="mx-av">'+window.jkLG(t)+'</span><div class="mx-nm"><b>'+t.n+'</b><small>'+window.jkKindT(t)+'</small></div><span class="mx-st '+(sub2&&op?'on':'off')+'"><i></i>'+(!sub2?'غير مفعّل':(op?'مفتوح':'مغلق'))+'</span></div>'
 +'<button data-ot="1" class="mx-sw"'+(sub2?'':' disabled style="opacity:.55"')+'><span class="mx-swt"><b>'+(!sub2?'المتجر غير مفعّل':(op?'يستقبل الطلبات':'الطلبات متوقفة'))+'</b><small>'+(!sub2?'اشترك في باقة لتفعيل متجرك':(op?'اضغط لإيقاف استقبال الطلبات':'اضغط لتفعيل استقبال الطلبات'))+'</small></span><span class="mx-tg '+(sub2&&op?'on':'')+'"><i></i></span></button></div>'
 +'<div class="mz-g">'
 +mz('data-newinv="1"','r',ic('<path d="M7 3h10a1 1 0 0 1 1 1v17l-3-2-3 2-3-2-3 2V4a1 1 0 0 1 1-1zM12 8v6M9 11h6"/>'),'فاتورة جديدة')
@@ -8232,7 +8232,7 @@ if(document.body)start();else document.addEventListener("DOMContentLoaded",start
 })();
 </script>
 <style id="crbox-css">#mst #crbox .crh{margin:-2px 6px 8px;font-size:12px;color:var(--mut)}.cu-a button[data-cucr].on{background:#E7F6EC;color:#15803D;border-color:#BBE5C8}</style>
-<style id="nm-size">html body .mx-nm b,html body .mg-hd .bz-i b,html body .ms-c.ms-c .ms-h b,html body .ms-h b{font-size:13.5px!important}</style>
+<style id="nm-size">html body .mx-nm b,html body .mg-hd .bz-i b,html body .ms-c.ms-c .ms-h b,html body .ms-h b{font-size:13.5px!important}html body .mg-hd .bz-i small,html body .ms-c.ms-c .ms-h small,html body .ms-h small,html body .mx-nm small{font-size:10.5px!important}</style>
 <script id="set-rows-js">
 /* إعدادات المتجر: بطاقات تفتح صفحات اختيار مستقلة (الظهور، الدفع بالدين) */
 (function(){
