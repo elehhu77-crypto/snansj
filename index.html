@@ -7250,7 +7250,12 @@ if(m){[].forEach.call(g.querySelectorAll("button"),function(x){var d=x.dataset,k
 .pp-b.ds-call{display:grid;place-items:center;text-decoration:none;color:inherit}
 .ds-hint{font-size:12px;color:var(--mut);margin:-8px 2px 14px}
 </style>
-<script type="jk/def" id="mgd-js">(function(){
+<style id="dsk-css">#nsw .nst-ic svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}</style><style id="ds-find-css">#nsw#nsw#nsw#nsw .ap-card.ds-find{background:#fff!important;border:0!important;border-radius:22px!important;box-shadow:0 4px 22px rgba(60,30,20,.07)!important;padding:20px 14px 12px!important}
+#nsw#nsw#nsw#nsw .ds-find .zin{display:flex;gap:10px;margin-bottom:14px}
+#nsw#nsw#nsw#nsw .ds-find .zin input{flex:1;min-width:0;margin:0;height:48px!important;padding:0 14px!important;border:1.5px solid var(--line)!important;border-radius:14px!important;background:#FAF7F2!important;text-align:left}
+#nsw#nsw#nsw#nsw .ds-find .zin button{flex:none;height:48px;min-width:84px;margin:0;border:0;border-radius:14px;background:var(--red);color:#fff;font-weight:800;font-family:inherit}
+#nsw#nsw#nsw#nsw .ds-find .ds-scan{width:100%;min-height:56px;display:flex;align-items:center;justify-content:center;gap:10px;border:1.5px dashed color-mix(in srgb,var(--red),transparent 55%);border-radius:16px;background:#FFF4F1;color:var(--red);font-weight:800;font-family:inherit}
+#nsw .ds-find #dsqs{margin:10px 2px 2px;font-size:13.5px;font-weight:700}#nsw .ds-find #dsqs:empty{display:none}</style><script type="jk/def" id="mgd-js">(function(){
 function rd(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
 function wr(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function esc(v){return String(v||"").replace(/[<>&"]/g,"")}
@@ -7279,16 +7284,18 @@ return '<div class="bz pp"><div class="mg-top"><button class="mg-bk" data-n="mgm
 +'<div class="pp-bar us-bar"><button class="pp-add" data-dsedit="-1"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>إضافة موزع / مندوب / وكيل</button></div>'
 +(L.length?'<div class="pp-l">'+rows+'</div>':'<div class="pp-em" style="border:1px solid var(--line)!important;border-radius:20px!important"><span>'+TR+'</span><b>لا يوجد موزعون بعد</b><p>أضف موزعاً أو مندوباً أو وكيلاً معتمداً لمتجرك مع بياناته ومنطقة عمله.</p></div>')+'</div>'}
 function field(id,label,val,ph,extra){return '<label for="'+id+'">'+label+'</label><input id="'+id+'" value="'+esc(val)+'" placeholder="'+ph+'" autocomplete="off" '+(extra||'')+'>'}
-function pick(){var D={d:"يوزّع بضاعة متجرك من مقر أو محل",r:"يغطي مناطق محددة ويتابع الزبائن",a:"يمثّل متجرك رسمياً في مدينته"};
-window.jkMod('<b style="display:block;font-size:18px;text-align:center;margin:4px 0">ماذا تريد أن تضيف؟</b><p style="text-align:center;color:var(--mut);font-size:13px;margin:0 0 14px">اختر نوع الاعتماد</p>'
-+TY.map(function(x){return '<button type="button" data-dspick="'+x[0]+'" style="display:flex;align-items:center;gap:12px;width:100%;padding:14px;margin-bottom:10px;border:1px solid var(--line);border-radius:16px;background:#fff;text-align:right;font-family:inherit;color:inherit"><span style="flex:1"><b style="display:block;font-size:16px">'+x[1]+'</b><small style="color:var(--mut)">'+D[x[0]]+'</small></span><span style="color:var(--red);font-size:20px">←</span></button>'}).join("")
-+'<button type="button" class="bz-sw" data-dsclose="1" style="width:100%;height:48px">إلغاء</button>');
-var n=document.getElementById("nsw");if(n)n.onclick=function(e){if(e.target===n)n.remove()}}
+function pick(){var D={d:"يوزّع بضاعة متجرك من مقر أو محل",r:"يغطي مناطق محددة ويتابع الزبائن",a:"يمثّل متجرك رسمياً في مدينته"},
+IC={d:TR,r:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>',a:'<svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2 2 4-4"/></svg>'};
+window.jkMod('<div class="fp-h" style="position:relative"><button type="button" id="esx" aria-label="رجوع">→</button><b style="position:absolute;left:60px;right:60px;text-align:center;font-size:18px;pointer-events:none">إضافة معتمد</b></div>'
++'<div class="nsp"><section class="ap-card"><h4 class="ap-t">نوع الاعتماد <em>*</em></h4><p class="nsp-sub">اختر دور الشخص في متجرك</p><div class="nst-ty" role="radiogroup">'
++TY.map(function(x,k){return '<button type="button" role="radio" data-dssel="'+x[0]+'" class="'+(k==0?'on':'')+'" aria-checked="'+(k==0)+'"><span class="nst-ic">'+IC[x[0]]+'</span><span class="nst-tx"><b>'+x[1]+'</b><small>'+D[x[0]]+'</small></span><i class="nst-ck"></i></button>'}).join("")
++'</div></section></div><div class="bz-r"><button type="button" class="bz-p" data-dsgo="1">التالي</button><button type="button" class="bz-sw" id="esx2">إلغاء</button></div>');
+var n=document.getElementById("nsw");if(n)n.classList.add("full")}
 var found=null,ftype="d";
 function find(t){found=null;ftype=t;
-window.jkMod('<div class="fp-h"><button type="button" id="esx" aria-label="رجوع">→</button></div><div class="es-hd"><b>إضافة '+tn(t)+'</b></div>'
-+'<section class="ap-card cu-qrc"><h4 class="ap-t">البحث عن حساب</h4><div class="ap-f"><label for="dsacc">معرف حساب المستخدم</label><div class="zin"><input id="dsacc" type="tel" inputmode="numeric" dir="ltr" placeholder="معرف الحساب" autocomplete="off"><button type="button" data-dsfetch="1">بحث</button></div></div>'
-+'<button type="button" class="cu-add" data-dsqr="1" style="width:100%;min-height:50px">مسح QR حساب المستخدم</button><div id="dsqs" style="min-height:22px;margin:8px 2px;font-size:13.5px;font-weight:700"></div></section>'
+window.jkMod('<div class="fp-h"><button type="button" id="esx" aria-label="رجوع">→</button></div>'
++'<section class="ap-card ds-find"><h4 class="ap-t">البحث عن '+tn(t)+'</h4><div class="ap-f"><label for="dsacc">بحث عن '+tn(t)+' بمعرف الحساب</label><div class="zin"><input id="dsacc" type="tel" inputmode="numeric" dir="ltr" placeholder="معرف الحساب" autocomplete="off"><button type="button" data-dsfetch="1">بحث</button></div></div>'
++'<button type="button" class="ds-scan" data-dsqr="1"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 12h10"/></svg><span>مسح QR حساب '+({d:"الموزع",r:"المندوب",a:"الوكيل"}[t])+'</span></button><div id="dsqs"></div></section>'
 +'<div class="bz-r"><button type="button" class="bz-p" data-dsnext="1">إضافة</button><button type="button" class="bz-sw" id="esx2">إلغاء</button></div>');
 var n=document.getElementById("nsw");if(n)n.classList.add("full")}
 function prodSec(i,u){var ps=typeof P!="undefined"?P.filter(function(p){return p.t==i}):[],old=(u&&u.pr)||[];
@@ -7342,7 +7349,8 @@ function v(id){var e=document.getElementById(id);return e?String(e.value||"").tr
 window.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b)return;var d=b.dataset,i=window.mgiGet?window.mgiGet():0;
 if(d.mgd){e.stopImmediatePropagation();go("mgd");return}
 if(d.dsedit!=null){e.stopImmediatePropagation();if(+d.dsedit<0)pick();else modal(+d.dsedit);return}
-if(d.dspick){e.stopImmediatePropagation();find(d.dspick);return}
+if(d.dssel){e.stopImmediatePropagation();[].forEach.call(document.querySelectorAll("[data-dssel]"),function(c){c.setAttribute("aria-checked",c===b?"true":"false");c.classList.toggle("on",c===b)});return}
+if(d.dsgo){e.stopImmediatePropagation();var sl=document.querySelector("[data-dssel][aria-checked=true]");find(sl?sl.dataset.dssel:"d");return}
 if(d.dsnext){e.stopImmediatePropagation();if(!found){qst("ابحث عن الحساب أولاً أو امسح رمز QR",false);return}
 var f=found;modal(-1,ftype);setv("dsn",f.name);setv("dsp",f.ph);selCity(f.city);
 var ac=document.getElementById("dsacc");if(ac){var el=ac.parentNode;while(el&&el.tagName!="LABEL"){var nx=el.nextElementSibling;if(el.querySelector("#dsn")||el.id=="dsn")break;el.hidden=true;el.style.display="none";el=nx}if(ac.parentNode.previousElementSibling){ac.parentNode.previousElementSibling.style.display="none"}}return}
@@ -8232,7 +8240,7 @@ document.addEventListener("focusin",function(e){var h=host(e.target);if(!h||!/^(
 document.addEventListener("focusout",function(e){var h=host(e.target);if(!h)return;clearTimeout(T);T=setTimeout(function(){var a=document.activeElement;if(!host(a)||!/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){[].forEach.call(document.querySelectorAll(SEL),function(x){pad(x,0)})}},300)},true);
 if(window.visualViewport)visualViewport.addEventListener("resize",function(){var r=upd();if(r)reveal(r.a,r.h)});
 })();</script>
-<style id="nst-ws-css">#nsty:not(.ws) button[data-ty="m"],#nsty:not(.ws) button[data-ty="f"]{display:none!important}</style><script id="nst-ws-js">document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#nsty [data-ty]");if(!b)return;var g=document.getElementById("nsty");if(g)g.classList.toggle("ws",/^[wmf]$/.test(b.dataset.ty))},true);</script><style id="pv-css">
+<script id="nst-ws-js">document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#nsty [data-ty]");if(!b)return;var g=document.getElementById("nsty");if(g)g.classList.toggle("ws",/^[wmf]$/.test(b.dataset.ty))},true);</script><style id="pv-css">
 .pp-h .pv-w{display:flex;align-items:center;gap:10px;flex:none}
 .pv-t{position:relative;width:46px;height:28px;flex:none;border:0;border-radius:999px;background:#D9D2CB;padding:0;cursor:pointer;transition:background .2s}
 .pv-t i{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:right .2s}
