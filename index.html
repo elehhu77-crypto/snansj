@@ -663,7 +663,7 @@ function atypeSet(v){if(!ME)return;load();var t=(v=="biz")?"business":"personal"
   enq(function(){return api("PATCH","/rest/v1/profiles?id=eq."+ME.uid,{account_type:t},"return=minimal").then(function(){try{if(window.jkReloadCatalog)window.jkReloadCatalog()}catch(e){}})},"account type")}
 
 /* ---- بحث عن مستخدم برقمه (لإضافة موظف/عميل) ---- */
-function rpcSync(name,body){try{var x=new XMLHttpRequest();x.open("POST",GWU,false);var h=hdr();for(var k in h)x.setRequestHeader(k,h[k]);x.send(gwBody("POST","/rest/v1/rpc/"+name,body));if(x.status>=200&&x.status<300)return JSON.parse(x.responseText||"null");console.warn("[jkdb] rpc",name,x.status)}catch(e){console.warn("[jkdb] rpc failed",name,e)}return null}
+function rpcSync(name,body){try{var x=new XMLHttpRequest(),pt="/rest/v1/rpc/"+name,g=gwOK(pt);x.open("POST",g?GWU:URL_+pt,false);var h=hdr();for(var k in h)x.setRequestHeader(k,h[k]);x.send(g?gwBody("POST",pt,body):JSON.stringify(body||{}));if(x.status>=200&&x.status<300)return JSON.parse(x.responseText||"null");console.warn("[jkdb] rpc",name,x.status)}catch(e){console.warn("[jkdb] rpc failed",name,e)}return null}
 var UC={};
 function user(ph){var k=dg9(ph),sid=sidOf(window.mgiGet());if(!k||!ME||!sid)return null;k=String(sid)+":"+k;if(UC[k]!==undefined)return UC[k];
   var r=rpcSync("lookup_user",{p_phone:String(ph),p_store_id:sid});UC[k]=(r&&r.phone)?{ph:r.phone,name:r.name||"",city:r.city||""}:null;return UC[k]}
