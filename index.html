@@ -5535,6 +5535,31 @@ if(window.visualViewport){visualViewport.addEventListener('resize',fix);visualVi
 
 
 
+<style id="lg-consent">
+#lg .agr{order:4;display:flex;align-items:flex-start;gap:11px;margin:2px 2px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#lg .agr[hidden]{display:none!important}
+#lg .agr input{position:absolute;opacity:0;width:0;height:0}
+#lg .agr .bx{flex:none;width:22px;height:22px;margin-top:1px;border-radius:7px;border:1.8px solid #D9CDC8;background:var(--card);display:grid;place-items:center;transition:background .15s,border-color .15s}
+#lg .agr .bx::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.4px 2.4px 0;transform:rotate(45deg) translate(-1px,-1px) scale(0);transition:transform .15s}
+#lg .agr input:checked+.bx{background:var(--red);border-color:var(--red)}
+#lg .agr input:checked+.bx::after{transform:rotate(45deg) translate(-1px,-1px) scale(1)}
+#lg .agr .at{font-size:13.5px;line-height:1.7;color:var(--mut);font-weight:600}
+#lg .agr .at a{color:var(--red);font-weight:800;text-decoration:underline;text-underline-offset:3px}
+#lg .agr.er .bx{border-color:#D63323;box-shadow:0 0 0 3px rgba(214,51,35,.14)}
+#lgpp{position:fixed;inset:0;z-index:100;background:var(--card);color:var(--ink);display:flex;flex-direction:column}
+#lgpp[hidden]{display:none!important}
+#lgpp .pp-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 12px;border-bottom:1px solid var(--line);background:var(--card)}
+#lgpp .pp-top b{font-size:16.5px;font-weight:800}
+#lgpp .pp-bk{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line);color:var(--ink)}
+#lgpp .pp-bk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#lgpp .pp-sp{width:40px;flex:none}
+#lgpp .pp-b{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 22px 24px;max-width:560px;width:100%;margin:0 auto;box-sizing:border-box;text-align:start}
+#lgpp .pp-i{font-size:14.5px;line-height:1.9;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 6px}
+#lgpp h3{font-size:15.5px;font-weight:800;margin:20px 0 6px}
+#lgpp p{font-size:14px;line-height:1.95;color:var(--mut);margin:0}
+#lgpp .pp-f{padding:12px 20px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--card)}
+#lgpp .pp-f .sub{width:100%;max-width:560px;margin:0 auto;display:block;height:52px;background:var(--red);color:#fff;border-radius:14px;font-weight:800;font-size:16px}
+</style>
 <div id="lg" role="dialog" aria-modal="true" aria-label="تسجيل الدخول"><div class="w">
 <div class="hero"><div class="dc" id="lgdc"></div><img id="lgi" alt=""><span class="wm">جملتي kr</span><span class="tg">سوق الجملة بين يديك</span></div>
 <div class="mn">
@@ -5547,11 +5572,37 @@ if(window.visualViewport){visualViewport.addEventListener('resize',fix);visualVi
 <div class="fl pw" id="lgpwb"><input id="lgpw" type="text" class="pwm" name="f_lgpw_x" autocomplete="off" data-no-save="1" inputmode="text" aria-autocomplete="none" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" enterkeyhint="go" placeholder=" "><label for="lgpw">كلمة المرور</label><button type="button" class="eye" id="lgeye" aria-label="إظهار كلمة المرور"></button></div>
 <div class="fl" id="lgc" hidden><input id="lgpw2" type="text" class="pwm" name="f_lgpw2_x" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" placeholder=" "><label for="lgpw2">تأكيد كلمة المرور</label></div>
 <div class="er-t" id="lge" role="alert" aria-live="polite"></div>
+<label class="agr" id="lgag" hidden><input type="checkbox" id="lgagc"><span class="bx" aria-hidden="true"></span><span class="at">أوافق على <a href="#" id="lgpol" role="button">سياسة الخصوصية</a></span></label>
 <button class="fp" type="button" id="lgfp">نسيت كلمة المرور؟</button>
 <button class="sub" id="lgs" type="submit">دخول</button>
 </form>
 </div>
 <div class="bt"><span id="lgst">ليس لديك حساب؟</span><button type="button" id="lgsw">أنشئ حساباً</button></div>
+<div id="lgpp" hidden role="dialog" aria-modal="true" aria-label="سياسة الخصوصية">
+<div class="pp-top"><button type="button" class="pp-bk" id="lgppb" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><b>سياسة الخصوصية</b><span class="pp-sp"></span></div>
+<div class="pp-b">
+<p class="pp-i">نحترم خصوصيتك. توضّح هذه السياسة ما نجمعه من بيانات في تطبيق «جملتي kr» وكيف نستخدمها ونحميها.</p>
+<h3>1. البيانات التي نجمعها</h3>
+<p>الاسم أو اسم المحل، رقم الهاتف، بيانات المتجر (الاسم، المدينة، الشعار، طرق الاستلام والدفع)، الطلبات والفواتير والمنتجات والديون التي تُنشئها داخل التطبيق، إضافةً إلى معلومات الجهاز والمتصفح ونوع النظام لأغراض أمان الحساب وسجل الدخول.</p>
+<h3>2. كيف نستخدم بياناتك</h3>
+<p>لإنشاء حسابك وتسجيل دخولك، وتشغيل المتاجر والطلبات والفواتير، والتواصل بين التجار والعملاء داخل المنصة، وإرسال الإشعارات المتعلقة بنشاطك، وحماية الحساب من الاستخدام غير المصرّح به، وتحسين التطبيق.</p>
+<h3>3. المشاركة مع الآخرين</h3>
+<p>تظهر بيانات متجرك العامة (الاسم والمدينة والمنتجات) لمن يسمح إعداد الظهور الخاص بك برؤيتها. ويطّلع التاجر والعميل على بيانات الطلب المشتركة بينهما فقط. لا نبيع بياناتك الشخصية لأي طرف ثالث.</p>
+<h3>4. كلمة المرور والأمان</h3>
+<p>لا نعرض كلمة مرورك لأي شخص. نستخدم اتصالاً مشفّراً ووسائل حماية معتمدة لحفظ البيانات، ومع ذلك لا يمكن ضمان الأمان المطلق عبر الإنترنت، فاحرص على سرية كلمة مرورك.</p>
+<h3>5. الاحتفاظ بالبيانات</h3>
+<p>نحتفظ ببياناتك طالما حسابك نشط أو لازمة لتقديم الخدمة والتزاماتنا النظامية، ثم نحذفها أو نجعلها مجهولة الهوية.</p>
+<h3>6. حقوقك</h3>
+<p>يمكنك تعديل بيانات حسابك ومتجرك من داخل التطبيق، وطلب حذف حسابك وبياناتك بالتواصل مع إدارة المنصة.</p>
+<h3>7. بيانات الأطفال</h3>
+<p>التطبيق موجّه للتجار والمشترين البالغين، ولا نجمع عمداً بيانات من هم دون السن القانونية.</p>
+<h3>8. تعديل السياسة</h3>
+<p>قد نحدّث هذه السياسة من وقت لآخر، وسنُظهر أي تغيير جوهري داخل التطبيق. استمرارك في الاستخدام يعني موافقتك على النسخة المحدّثة.</p>
+<h3>9. التواصل</h3>
+<p>لأي استفسار بخصوص الخصوصية، تواصل مع إدارة المنصة عبر قنوات الدعم داخل التطبيق.</p>
+</div>
+<div class="pp-f"><button type="button" class="sub" id="lgppa">فهمت، أوافق</button></div>
+</div>
 <div id="lgr" hidden role="dialog" aria-modal="true" aria-label="استعادة كلمة المرور">
 <button type="button" class="r-bk" id="rbk" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
 <div class="r-hero"><span class="r-ico"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span></div>
@@ -5602,18 +5653,23 @@ function err(m,id){$l("#lge").textContent=m||"";["#lgphb","#lgpwb"].forEach(func
 function tx(){["#lgh","#lgp"].forEach(function(s){var e=$l(s);e.classList.remove("tx");void e.offsetWidth;e.classList.add("tx")})}
 function setMode(m){mode=m;err("");tx();var u=m=="up";
 $l("#lgh").hidden=$l("#lgp").hidden=true;
-$l("#lgn").hidden=$l("#lgc").hidden=!u;$l("#lgfp").hidden=u;$l("#lgs").textContent=u?"إنشاء الحساب":"دخول";$l("#lgpw").autocomplete="off";
+$l("#lgn").hidden=$l("#lgc").hidden=!u;$l("#lgag").hidden=!u;$l("#lgag").classList.remove("er");$l("#lgfp").hidden=u;$l("#lgs").textContent=u?"إنشاء الحساب":"دخول";$l("#lgpw").autocomplete="off";
 $l("#lgh").textContent=u?"أنشئ حسابك":"مرحباً بعودتك";$l("#lgp").textContent=u?"ابدأ الطلب من تجار موثّقين بأسعار الجملة":"سجّل دخولك لمتابعة طلبات الجملة";
 $l("#lgst").textContent=u?"لديك حساب بالفعل؟":"ليس لديك حساب؟";$l("#lgsw").textContent=u?"سجّل الدخول":"أنشئ حساباً"}
 function open(){lg.classList.add("on");document.documentElement.style.overflow="hidden"}
 function close(){document.documentElement.classList.remove("nolg");lg.classList.remove("on");document.documentElement.style.overflow="";try{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()}catch(e){}var _t=function(){scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0};_t();setTimeout(_t,60);setTimeout(_t,350)}
 function login(u){wr(SS,{ph:u.ph,name:u.name});close();toast("أهلاً "+u.name+" ✓")}
 $l("#lgsw").onclick=function(){setMode(mode=="in"?"up":"in")};
+$l("#lgpol").addEventListener("click",function(e){e.preventDefault();e.stopPropagation();$l("#lgpp").hidden=false;$l("#lgpp .pp-b").scrollTop=0});
+$l("#lgppb").onclick=function(){$l("#lgpp").hidden=true};
+$l("#lgppa").onclick=function(){$l("#lgagc").checked=true;$l("#lgag").classList.remove("er");err("");$l("#lgpp").hidden=true};
+$l("#lgagc").addEventListener("change",function(){$l("#lgag").classList.remove("er")});
 $l("#lgeye").onclick=function(){show=!show;setEye()};
 $l("#lgf").addEventListener("submit",function(e){e.preventDefault();
 var P=parse($l("#lgph").value,"#lgcc"),ph=P.k,pw=$l("#lgpw").value,nm=$l("#lgname").value.trim(),us=rd(K,{});
 if(!P.ok)return err(bad(P.cc),"#lgphb");ccSet(P.cc);
 if(pw.length<6)return err("كلمة المرور 6 أحرف على الأقل","#lgpwb");
+if(mode=="up"&&!$l("#lgagc").checked){err("يجب الموافقة على سياسة الخصوصية للمتابعة");$l("#lgag").classList.add("er");return}
 var b=$l("#lgs");b.disabled=true;
 JKDB.auth(mode,ph,pw,nm).then(function(u){["#lgpw","#lgpw2"].forEach(function(q){var e=$l(q);if(e){e.value="";e.type="text";e.blur()}});login(u);setTimeout(function(){location.reload()},250)},function(m){err(typeof m=="string"?m:"تعذّر الاتصال بالخادم","#lgpwb")}).then(function(){b.disabled=false})});
 /* ===== استعادة كلمة المرور برمز OTP ===== */
@@ -7251,7 +7307,7 @@ if(m){[].forEach.call(g.querySelectorAll("button"),function(x){var d=x.dataset,k
 .pp-b.ds-call{display:grid;place-items:center;text-decoration:none;color:inherit}
 .ds-hint{font-size:12px;color:var(--mut);margin:-8px 2px 14px}
 </style>
-<style id="dsk-css">#nsw#nsw#nsw#nsw .ap-card.ds-kind{background:#fff!important;border:1.5px solid #EEE6E2!important;box-shadow:none!important;margin-top:36px!important}#nsw .nst-ic svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}</style><style id="ds-find-css">#nsw#nsw#nsw#nsw .ap-card.ds-find{background:#fff!important;border:0!important;border-radius:22px!important;box-shadow:0 4px 22px rgba(60,30,20,.07)!important;padding:20px 14px 12px!important}
+<style id="dsk-css">#nsw#nsw#nsw#nsw .ap-card.ds-kind{background:#fff!important;border:1.5px solid #EEE6E2!important;box-shadow:none!important;margin-top:36px!important;margin-left:-16px!important;margin-right:-16px!important}#nsw .nst-ic svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}</style><style id="ds-find-css">#nsw#nsw#nsw#nsw .ap-card.ds-find{background:#fff!important;border:0!important;border-radius:22px!important;box-shadow:0 4px 22px rgba(60,30,20,.07)!important;padding:20px 14px 12px!important}
 #nsw#nsw#nsw#nsw .ds-find .zin{display:flex;gap:10px;margin-bottom:14px}
 #nsw#nsw#nsw#nsw .ds-find .zin input{flex:1;min-width:0;margin:0;height:48px!important;padding:0 14px!important;border:1.5px solid var(--line)!important;border-radius:14px!important;background:#FAF7F2!important;text-align:left}
 #nsw#nsw#nsw#nsw .ds-find .zin button{flex:none;height:48px;min-width:84px;margin:0;border:0;border-radius:14px;background:var(--red);color:#fff;font-weight:800;font-family:inherit}
@@ -8097,6 +8153,16 @@ render=function(){var cur=tab;_r();if(cur!="mgm")return;
  var a=g.querySelector(":scope>[data-mgd]"),b=g.querySelector(":scope>[data-ms]");if(!a||!b)return;
  var m=document.createTextNode("");a.replaceWith(m);b.replaceWith(a);m.replaceWith(b);
  var p=g.querySelector(":scope>[data-pk]");if(p)g.appendChild(p)};
+})();</script>
+
+<script type="jk/def" id="mz-mkt-hide">(function(){
+/* مسوّق جملة: يختفي «الموزعون»، و«المستخدمون» تعرض قائمة العملاء فقط بلا تبويب الموظفين */
+var _r=render;
+render=function(){var cur=tab;_r();
+ var t=null;try{t=T[window.mgiGet()]}catch(e){}if(!t||t.k!="m")return;
+ if(cur=="mgm"){var g=document.querySelector("#v .mz-g");if(!g)return;
+  [].forEach.call(g.querySelectorAll("[data-mgd]"),function(x){x.remove()});return}
+ if(cur=="mcu"||cur=="mgu"){var sw=document.querySelector("#v .ut-sw");if(sw)sw.remove()}};
 })();</script>
 
 <script type="jk/def" id="mcp-link-js">
