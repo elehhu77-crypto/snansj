@@ -7250,7 +7250,7 @@ if(m){[].forEach.call(g.querySelectorAll("button"),function(x){var d=x.dataset,k
 .pp-b.ds-call{display:grid;place-items:center;text-decoration:none;color:inherit}
 .ds-hint{font-size:12px;color:var(--mut);margin:-8px 2px 14px}
 </style>
-<style id="dsk-css">#nsw .nst-ic svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}</style><style id="ds-find-css">#nsw#nsw#nsw#nsw .ap-card.ds-find{background:#fff!important;border:0!important;border-radius:22px!important;box-shadow:0 4px 22px rgba(60,30,20,.07)!important;padding:20px 14px 12px!important}
+<style id="dsk-css">#nsw#nsw#nsw#nsw .ap-card.ds-kind{background:#fff!important;border:1.5px solid #EEE6E2!important;box-shadow:none!important;margin-top:16px!important}#nsw .nst-ic svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}</style><style id="ds-find-css">#nsw#nsw#nsw#nsw .ap-card.ds-find{background:#fff!important;border:0!important;border-radius:22px!important;box-shadow:0 4px 22px rgba(60,30,20,.07)!important;padding:20px 14px 12px!important}
 #nsw#nsw#nsw#nsw .ds-find .zin{display:flex;gap:10px;margin-bottom:14px}
 #nsw#nsw#nsw#nsw .ds-find .zin input{flex:1;min-width:0;margin:0;height:48px!important;padding:0 14px!important;border:1.5px solid var(--line)!important;border-radius:14px!important;background:#FAF7F2!important;text-align:left}
 #nsw#nsw#nsw#nsw .ds-find .zin button{flex:none;height:48px;min-width:84px;margin:0;border:0;border-radius:14px;background:var(--red);color:#fff;font-weight:800;font-family:inherit}
@@ -7287,7 +7287,7 @@ function field(id,label,val,ph,extra){return '<label for="'+id+'">'+label+'</lab
 function pick(){var D={d:"يوزّع بضاعة متجرك من مقر أو محل",r:"يغطي مناطق محددة ويتابع الزبائن",a:"يمثّل متجرك رسمياً في مدينته"},
 IC={d:TR,r:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>',a:'<svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2 2 4-4"/></svg>'};
 window.jkMod('<div class="fp-h" style="position:relative"><button type="button" id="esx" aria-label="رجوع">→</button><b style="position:absolute;left:60px;right:60px;text-align:center;font-size:18px;pointer-events:none">إضافة معتمد</b></div>'
-+'<div class="nsp"><section class="ap-card"><h4 class="ap-t">نوع الاعتماد <em>*</em></h4><p class="nsp-sub">اختر دور الشخص في متجرك</p><div class="nst-ty" role="radiogroup">'
++'<div class="nsp"><section class="ap-card ds-kind"><h4 class="ap-t">نوع الاعتماد <em>*</em></h4><p class="nsp-sub">اختر دور الشخص في متجرك</p><div class="nst-ty" role="radiogroup">'
 +TY.map(function(x,k){return '<button type="button" role="radio" data-dssel="'+x[0]+'" class="'+(k==0?'on':'')+'" aria-checked="'+(k==0)+'"><span class="nst-ic">'+IC[x[0]]+'</span><span class="nst-tx"><b>'+x[1]+'</b><small>'+D[x[0]]+'</small></span><i class="nst-ck"></i></button>'}).join("")
 +'</div></section></div><div class="bz-r"><button type="button" class="bz-p" data-dsgo="1">التالي</button><button type="button" class="bz-sw" id="esx2">إلغاء</button></div>');
 var n=document.getElementById("nsw");if(n)n.classList.add("full")}
@@ -8374,6 +8374,25 @@ document.addEventListener("click",function(e){var b=e.target.closest("button[dat
 #mst#mst .ms-rt small{font-size:12px;line-height:1.4;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mst#mst .ms-rc{opacity:.55}
 #mst#mst .ms-rc svg{width:18px;height:18px}
+</style>
+<style id="ms-refine2">
+#mst#mst#mst{padding-top:6px}
+#mst#mst#mst .ms-sec{margin:26px 8px 10px;font-size:13.5px;font-weight:800;letter-spacing:0;color:var(--mut);display:flex;align-items:center;gap:8px}
+#mst#mst#mst .ms-sec:first-child{margin-top:14px}
+#mst#mst#mst .ms-sec::before{content:"";width:4px;height:14px;border-radius:4px;background:var(--red);opacity:.85}
+#mst#mst#mst .ms-list{border-radius:24px;border:1px solid var(--line);background:var(--card);box-shadow:0 1px 2px rgba(60,20,15,.04),0 10px 28px -8px rgba(60,20,15,.10)}
+#mst#mst#mst .ms-row{gap:15px;padding:18px 16px;min-height:84px}
+#mst#mst#mst .ms-row+.ms-row{border-top:1px solid var(--line);background-clip:padding-box}
+#mst#mst#mst .ms-row:active{background:var(--bg)}
+#mst#mst#mst .ms-ri{width:50px;height:50px;border-radius:16px;background:var(--tc);background:linear-gradient(150deg,var(--tc),color-mix(in srgb,var(--tc) 55%,var(--card)));color:var(--red);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--red) 10%,transparent)}
+#mst#mst#mst .ms-ri svg{width:23px;height:23px;stroke-width:1.75}
+#mst#mst#mst .ms-rt{gap:4px}
+#mst#mst#mst .ms-rt b{font-size:16.5px;font-weight:800;line-height:1.35;color:var(--ink)}
+#mst#mst#mst .ms-rt small{font-size:13px;line-height:1.5;font-weight:500;color:var(--mut)}
+#mst#mst#mst .ms-rc{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--bg);opacity:1;color:var(--mut)}
+#mst#mst#mst .ms-rc svg{width:16px;height:16px;stroke-width:2.2}
+:is(#nsw,#cuw,#dbw,#mnw,#pkm):is(#nsw,#cuw,#dbw,#mnw,#pkm):is(#nsw,#cuw,#dbw,#mnw,#pkm):is(#nsw,#cuw,#dbw,#mnw,#pkm):is(#nsw,#cuw,#dbw,#mnw,#pkm) .bz-m:has(#mst) .fp-h::after{font-size:18px;font-weight:800;letter-spacing:0}
+:is(#nsw,#cuw,#dbw,#mnw,#pkm):is(#nsw,#cuw,#dbw,#mnw,#pkm):is(#nsw,#cuw,#dbw,#mnw,#pkm):is(#nsw,#cuw,#dbw,#mnw,#pkm):is(#nsw,#cuw,#dbw,#mnw,#pkm) .bz-m:has(#mst) .fp-h button{border-radius:12px!important;width:40px!important;height:40px!important}
 </style>
 </body>
 <script type="jk/def">(function(){var d=document.documentElement,n=0;function go(){if(n)return;n=1;requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.remove("jkb")})})}setTimeout(go,2500);go();window.addEventListener("load",go);window.__jkReady=1;try{var pt=window.__jkTab;if(pt&&pt!="home"&&typeof window.go=="function")window.go(pt)}catch(e){}})();</script>
