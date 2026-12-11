@@ -28,7 +28,7 @@ html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",Ta
 .addr{display:flex;gap:12px;align-items:center;min-height:48px}
 .addr svg{width:28px;height:28px;stroke:var(--ink);fill:none;stroke-width:1.7;flex:none}
 .addr div{font-size:16px;line-height:1.5}.addr small{display:block;color:var(--mut)}
-.go{height:52px;border:0;border-radius:26px;background:var(--red);color:#fff;font:inherit;font-size:17px;font-weight:600}
+.go{height:62px;border:0;border-radius:31px;background:var(--red);color:#fff;font:inherit;font-size:17px;font-weight:600}
 .go:disabled{opacity:.5}
 .dot{width:18px;height:18px;border-radius:50%;background:#3b82f6;border:3px solid #fff;box-shadow:0 0 0 6px rgba(59,130,246,.25)}
 .toast{position:absolute;z-index:9;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#1c1f26;color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;max-width:90%;text-align:center}
@@ -75,7 +75,7 @@ const $=id=>document.getElementById(id);
 const TRIPOLI=[13.1913,32.8872];
 const src=(t,a)=>({type:'raster',tiles:t,tileSize:256,maxzoom:19,attribution:a});
 const map=new maplibregl.Map({
-  container:'map',center:TRIPOLI,zoom:16,attributionControl:{compact:true},
+  container:'map',center:TRIPOLI,zoom:16,attributionControl:false,
   style:{version:8,sources:{
     osm:src(['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],'© OpenStreetMap'),
     dark:src(['https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png'],'© OpenStreetMap © CARTO'),
@@ -97,6 +97,10 @@ function circle(c,r){const pts=[];for(let i=0;i<=64;i++){const a=i/64*2*Math.PI;
   pts.push([c[0]+r*Math.cos(a)/(111320*Math.cos(c[1]*Math.PI/180)),c[1]+r*Math.sin(a)/110540])}
   return{type:'Feature',geometry:{type:'Polygon',coordinates:[pts]}}}
 
+/* يرجع أول قيمة تحتوي حروفًا عربية، وإلا أول قيمة متاحة */
+const hasAr=s=>/[\u0600-\u06FF]/.test(s||'');
+const pick=(...xs)=>xs.find(x=>x&&hasAr(x))||xs.find(Boolean)||'';
+
 async function reverse(){
   const id=++seq,c=map.getCenter();
   $('addr').textContent='جاري تحديد العنوان…';$('go').disabled=true;
@@ -104,11 +108,15 @@ async function reverse(){
     const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=ar&zoom=18&lat=${c.lat}&lon=${c.lng}`);
     const j=await r.json();if(id!==seq)return;
     const a=j.address||{};
-    const line1=a.road||a.pedestrian||a.neighbourhood||a.suburb||'موقع على الخريطة';
-    const line2=[a.suburb||a.neighbourhood,a.city||a.town||a.village||a.state].filter(x=>x&&x!==line1).join('، ');
+    const area=pick(a.neighbourhood,a.suburb,a.quarter,a.city_district);
+    const city=pick(a.city,a.town,a.village,a.municipality,a.state);
+    const line1=area||'موقع على الخريطة';
+    const line2=city&&city!==line1?city:'';
     addrText=[line1,line2].filter(Boolean).join('، ');
-    $('addr').innerHTML=line1+(line2?`<small>${line2}</small>`:'');
-  }catch(e){if(id!==seq)return;addrText='';$('addr').textContent='تعذّر جلب اسم الشارع، لكن يمكنك المتابعة';}
+    const el=$('addr');
+    el.textContent=line1;
+    if(line2){const s=document.createElement('small');s.textContent=line2;el.appendChild(s)}
+  }catch(e){if(id!==seq)return;addrText='';$('addr').textContent='تعذّر جلب اسم المنطقة، لكن يمكنك المتابعة';}
   $('go').disabled=false;$('bubble').classList.remove('hide');
 }
 map.on('movestart',()=>{$('pin').classList.add('up');$('bubble').classList.add('hide');clearTimeout(timer)});
