@@ -2893,7 +2893,7 @@ body.cublk #v .sv-s,body.cublk #v .chips{display:none!important}
 .mx-hero::after{content:"";position:absolute;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.08);bottom:-40px;right:30px}
 .mx-row{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
 .mx-av{width:56px;height:56px;border-radius:18px;background:var(--yel);color:#A8281B;display:grid;place-items:center;font-weight:800;font-size:24px;flex:none;box-shadow:0 4px 10px rgba(0,0,0,.18)}
-.mx-nm{flex:1;min-width:0}.mx-nm b{display:block;font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mx-nm{flex:1;min-width:0}.mx-nm b{display:block;font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mx-nm small{display:flex;align-items:center;gap:4px;font-size:12.5px;opacity:.9;margin-top:3px}.mx-nm small svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .mx-st{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:6px 11px;border-radius:99px;background:rgba(255,255,255,.18);backdrop-filter:blur(6px)}
 .mx-st i{width:8px;height:8px;border-radius:50%;background:#6EE7A0;box-shadow:0 0 0 3px rgba(110,231,160,.3)}.mx-st.off i{background:#FFB4A8;box-shadow:0 0 0 3px rgba(255,180,168,.3)}
@@ -3091,7 +3091,9 @@ html:has(#pkm){background:var(--bg)}body:has(#pkm){background:var(--bg)!importan
 .k2i .ut,.item .ut{display:flex;width:max-content;padding:3px;border-radius:12px;background:var(--bg)}
 .k2i .ut button,.item .ut button{min-height:32px;padding:4px 16px;border-radius:9px}
 .k2i .ut button[aria-pressed=true],.item .ut button[aria-pressed=true]{background:var(--red);color:#fff}
-</style><style id="pg-gap">.pg-w .mg-top{margin-bottom:28px!important}.pg-w.pg-w{padding-left:7px!important;padding-right:7px!important}</style><style id="lg-final">
+</style><style id="pg-gap">.pg-w .mg-top{margin-bottom:28px!important}.pg-w.pg-w{padding-left:7px!important;padding-right:7px!important}
+main:has(.pg-w){padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}
+.pg-w.pg-w{padding-bottom:0!important}</style><style id="lg-final">
 /* ===== صفحة الدخول: تصميم رسمي ===== */
 #lg{background:var(--card)}
 #lg .w{background:var(--card)}
@@ -6032,7 +6034,7 @@ var list=mgt=="p"?(ps.length?ps.map(function(p){return '<div class="mg-pr"><span
 :(vs.length?vs.slice().sort(function(a,b){return (window.moNew(b)?1:0)-(window.moNew(a)?1:0)}).map(function(o){return '<div class="'+(window.moNew(o)?'dk-o mo-new':'dk-o')+'"'+(o.mi?' data-minv="'+o.id+'" style="cursor:pointer"':' data-mo="'+o.id+'" style="cursor:pointer"')+'><span class="bz-i"><b>'+(o.mi?'فاتورة #':'طلب #')+o.id+'</b><small>'+(o.mi?o.cu.name+' \u00b7 ':'')+jkOQ(o)+' \u00b7 '+f(o.t)+'</small></span><span class="dk-s'+(window.moNew(o)?' nw':(o.rj?' x':(o.s>=3?' d':'')))+'">'+(window.moNew(o)?'<i></i>جديد':(o.rj?'مرفوض':SN[o.s]))+'</span>'+(window.moNew(o)?'<div class="mo-q"><button class="mo-qa" data-moa="'+o.id+'" data-q="1">قبول الطلب</button><button class="mo-qr" data-mor="'+o.id+'" data-q="1">رفض</button></div>':'')+'</div>'}).join(""):'<div class="mg-em">لا توجد طلبات جارية حالياً.</div>');
 var sub=!!pkCur(mgi);var pkAl=sub?'':'<div class="pk-al"><span class="pk-ai">!</span><div><b>متجرك لا يظهر في قائمة المتاجر</b><small>يجب الاشتراك في باقة ليظهر متجرك للتجار.</small></div><button data-pk="1">اشترك الآن</button></div>';
 return '<div class="bz"><div class="mg-top"><button class="mg-bk" data-n="tools" aria-label="رجوع">'+ic("back")+'</button><b>لوحة التحكم</b><button class="mg-bk mg-mn" aria-label="القائمة"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>'+pkAl
-+'<div class="mg-hd" style="flex-wrap:wrap"><span class="bz-av">'+window.jkLG(t)+'</span><span class="bz-i"><b>'+t.n+'</b><small>'+t.city+(window.jkKindL?window.jkKindL(t.k):"")+'</small></span><span class="bz-bd'+(sub&&op?'':' dk-cl')+'">'+(!sub?'غير مفعّل':(op?'مفتوح':'مغلق'))+'</span>'
++'<div class="mg-hd" style="flex-wrap:wrap"><span class="bz-av">'+window.jkLG(t)+'</span><span class="bz-i"><b>'+t.n+'</b><small>'+t.city+'</small></span><span class="bz-bd'+(sub&&op?'':' dk-cl')+'">'+(!sub?'غير مفعّل':(op?'مفتوح':'مغلق'))+'</span>'
 +'<button class="dk-sw" data-ot="1"'+(sub?'':' disabled')+' style="width:100%;text-align:start'+(sub?'':';opacity:.55')+'"><span>استقبال الطلبات<small>'+(!sub?'المتجر غير مفعّل':(op?'المتجر ظاهر للتجار ويستقبل الطلبات':'المتجر مغلق مؤقتاً'))+'</small></span><span class="dk-tg'+(sub&&op?' on':'')+'"></span></button></div>'
 
 
