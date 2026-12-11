@@ -13,9 +13,9 @@ html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",Ta
 #map{position:absolute;inset:0 0 150px 0}
 .pin{position:absolute;left:50%;top:calc((100% - 150px)/2);transform:translate(-50%,-100%);z-index:5;pointer-events:none;display:flex;flex-direction:column;align-items:center;transition:transform .15s}
 .pin.up{transform:translate(-50%,calc(-100% - 12px))}
-.pin svg{width:52px;height:62px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
+.pin>svg{width:52px;height:62px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
 .bubble{background:#fff;border-radius:18px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.15);margin-bottom:10px;white-space:nowrap}
-.bubble i{width:40px;height:40px;border-radius:50%;background:#eef1f7;display:grid;place-items:center}
+.bubble i{width:40px;height:40px;flex:none;border-radius:50%;background:#eef1f7;display:grid;place-items:center}.bubble i svg{width:20px;height:20px}
 .bubble b{display:block;font-size:15px}.bubble small{color:var(--mut);font-size:13px}
 .bubble.hide{opacity:0;transform:translateY(6px)}
 .bubble{transition:.2s}
@@ -33,6 +33,14 @@ html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",Ta
 .dot{width:18px;height:18px;border-radius:50%;background:#3b82f6;border:3px solid #fff;box-shadow:0 0 0 6px rgba(59,130,246,.25)}
 .toast{position:absolute;z-index:9;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#1c1f26;color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;max-width:90%;text-align:center}
 .toast[hidden]{display:none}
+.ov{position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.ov[hidden]{display:none}
+.dlg{background:#fff;width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:26px 22px calc(22px + env(safe-area-inset-bottom));text-align:center}
+.dlg .ico{width:72px;height:72px;margin:0 auto 14px;border-radius:50%;background:#fff1ee;display:grid;place-items:center}
+.dlg .ico svg{width:36px;height:36px;stroke:var(--red);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dlg h2{margin:0 0 8px;font-size:20px}.dlg p{margin:0 0 20px;color:var(--mut);font-size:15px;line-height:1.7}
+.dlg .go{width:100%;margin-bottom:10px}
+.dlg .sk{width:100%;height:44px;border:0;background:none;font:inherit;font-size:15px;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -50,6 +58,15 @@ html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",Ta
 <div class="sheet">
   <div class="addr"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><div id="addr">جاري تحديد العنوان…</div></div>
   <button class="go" id="go" disabled>استمرار</button>
+</div>
+<div class="ov" id="ov" hidden>
+  <div class="dlg">
+    <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></div>
+    <h2 id="ovT">السماح بالوصول إلى موقعك</h2>
+    <p id="ovP">نستخدم موقعك الحالي لتحديد عنوان التوصيل بدقة وعرض المتاجر القريبة منك. لن نشاركه مع أي جهة.</p>
+    <button class="go" id="ovAllow">السماح</button>
+    <button class="sk" id="ovSkip">ليس الآن، سأحدد الموقع يدويًا</button>
+  </div>
 </div>
 <div class="toast" id="toast" hidden></div>
 
@@ -71,7 +88,6 @@ const map=new maplibregl.Map({
     {id:'acc',type:'fill',source:'acc',paint:{'fill-color':'#3b82f6','fill-opacity':.12}},
     {id:'accl',type:'line',source:'acc',paint:{'line-color':'#3b82f6','line-width':1,'line-opacity':.5}}]}
 });
-map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
 
 let addrText='',timer,seq=0,dotMarker=null;
 function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,3500)}
@@ -99,15 +115,45 @@ map.on('moveend',()=>{$('pin').classList.remove('up');timer=setTimeout(reverse,3
 
 function locate(silent){
   if(!navigator.geolocation){if(!silent)toast('المتصفح لا يدعم تحديد الموقع');return}
-  navigator.geolocation.getCurrentPosition(p=>{
+  if(!window.isSecureContext){if(!silent)toast('تحديد الموقع يحتاج فتح الصفحة عبر رابط https وليس من ملف');return}
+  const ok=p=>{
     const c=[p.coords.longitude,p.coords.latitude];
     map.getSource('acc').setData({type:'FeatureCollection',features:[circle(c,Math.min(p.coords.accuracy,300))]});
     if(!dotMarker){const e=document.createElement('div');e.className='dot';dotMarker=new maplibregl.Marker({element:e}).setLngLat(c).addTo(map)}else dotMarker.setLngLat(c);
     map.flyTo({center:c,zoom:17.5,duration:1200});
-  },err=>{if(!silent)toast(err.code===1?'فعّل إذن الموقع من إعدادات المتصفح':'تعذّر تحديد موقعك، حرّك الخريطة يدويًا')},
-  {enableHighAccuracy:true,timeout:12000,maximumAge:0});
+  };
+  const fail=err=>{if(silent)return;
+    toast(err.code===1?'تم رفض إذن الموقع. اسمح به من إعدادات المتصفح أو خدمات الموقع في الجهاز'
+      :err.code===2?'تعذّر معرفة موقعك، تأكد من تشغيل GPS والإنترنت'
+      :'انتهت مهلة تحديد الموقع، حاول مرة أخرى')};
+  navigator.geolocation.getCurrentPosition(ok,err=>{
+    if(err.code===1)return fail(err);
+    navigator.geolocation.getCurrentPosition(ok,fail,{enableHighAccuracy:false,timeout:15000,maximumAge:60000});
+  },{enableHighAccuracy:true,timeout:10000,maximumAge:0});
 }
-$('bLoc').onclick=()=>locate(false);
+
+/* نافذة طلب إذن الموقع */
+async function permState(){
+  try{return (await navigator.permissions.query({name:'geolocation'})).state}catch(e){return 'prompt'}
+}
+function openAsk(denied){
+  $('ovT').textContent=denied?'إذن الموقع مرفوض':'السماح بالوصول إلى موقعك';
+  $('ovP').textContent=denied
+    ?'لتحديد موقعك تلقائيًا، اسمح بالوصول للموقع من إعدادات المتصفح ثم أعد تحميل الصفحة. ويمكنك تحديد الموقع يدويًا بتحريك الخريطة.'
+    :'نستخدم موقعك الحالي لتحديد عنوان التوصيل بدقة وعرض المتاجر القريبة منك. لن نشاركه مع أي جهة.';
+  $('ovAllow').textContent=denied?'حسنًا':'السماح';
+  $('ov').dataset.denied=denied?'1':'';
+  $('ov').hidden=false;
+}
+async function askAndLocate(){
+  const st=await permState();
+  if(st==='granted')return locate(false);
+  openAsk(st==='denied');
+}
+$('ovAllow').onclick=()=>{const d=$('ov').dataset.denied;$('ov').hidden=true;if(!d)locate(false)};
+$('ovSkip').onclick=()=>{$('ov').hidden=true};
+$('bLoc').onclick=askAndLocate;
+
 
 let mode='osm';
 function setMode(m){mode=(mode===m)?'osm':m;
@@ -125,7 +171,7 @@ $('go').onclick=()=>{
   console.log('location',loc);
 };
 
-map.on('load',()=>{reverse();locate(true)});
+map.on('load',async()=>{reverse();const st=await permState();if(st==='granted')locate(true);else openAsk(st==='denied')});
 </script>
 </body>
 </html>
