@@ -89,6 +89,7 @@ const map=new maplibregl.Map({
     {id:'accl',type:'line',source:'acc',paint:{'line-color':'#3b82f6','line-width':1,'line-opacity':.5}}]}
 });
 
+map.dragRotate.disable();map.touchZoomRotate.disableRotation();
 let addrText='',timer,seq=0,dotMarker=null;
 function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,3500)}
 
@@ -123,8 +124,8 @@ function locate(silent){
     map.flyTo({center:c,zoom:17.5,duration:1200});
   };
   const fail=err=>{if(silent)return;
-    toast(err.code===1?'تم رفض إذن الموقع. اسمح به من إعدادات المتصفح أو خدمات الموقع في الجهاز'
-      :err.code===2?'تعذّر معرفة موقعك، تأكد من تشغيل GPS والإنترنت'
+    if(err.code===1)return openAsk(true);
+    toast(err.code===2?'تعذّر معرفة موقعك، تأكد من تشغيل GPS والإنترنت'
       :'انتهت مهلة تحديد الموقع، حاول مرة أخرى')};
   navigator.geolocation.getCurrentPosition(ok,err=>{
     if(err.code===1)return fail(err);
@@ -139,7 +140,7 @@ async function permState(){
 function openAsk(denied){
   $('ovT').textContent=denied?'إذن الموقع مرفوض':'السماح بالوصول إلى موقعك';
   $('ovP').textContent=denied
-    ?'لتحديد موقعك تلقائيًا، اسمح بالوصول للموقع من إعدادات المتصفح ثم أعد تحميل الصفحة. ويمكنك تحديد الموقع يدويًا بتحريك الخريطة.'
+    ?'رفض المتصفح الطلب ولا يمكن إظهاره مرة أخرى من هنا. افتح الصفحة في Safari ثم اضغط (aA) ← إعدادات الموقع ← الموقع ← السماح. وتأكد من تشغيل: الإعدادات ← الخصوصية ← خدمات الموقع ← Safari. ثم أعد تحميل الصفحة، أو حدد الموقع يدويًا بتحريك الخريطة.'
     :'نستخدم موقعك الحالي لتحديد عنوان التوصيل بدقة وعرض المتاجر القريبة منك. لن نشاركه مع أي جهة.';
   $('ovAllow').textContent=denied?'حسنًا':'السماح';
   $('ov').dataset.denied=denied?'1':'';
@@ -148,7 +149,7 @@ function openAsk(denied){
 async function askAndLocate(){
   const st=await permState();
   if(st==='granted')return locate(false);
-  openAsk(st==='denied');
+  openAsk(false);
 }
 $('ovAllow').onclick=()=>{const d=$('ov').dataset.denied;$('ov').hidden=true;if(!d)locate(false)};
 $('ovSkip').onclick=()=>{$('ov').hidden=true};
@@ -171,7 +172,7 @@ $('go').onclick=()=>{
   console.log('location',loc);
 };
 
-map.on('load',async()=>{reverse();const st=await permState();if(st==='granted')locate(true);else openAsk(st==='denied')});
+map.on('load',async()=>{reverse();const st=await permState();if(st==='granted')locate(true);else openAsk(false)});
 </script>
 </body>
 </html>
