@@ -945,6 +945,8 @@ Promise.all([load("app_settings?select=key,value"),load("ads?select=image_url&is
 
 
 <script>setTimeout(function(){document.documentElement.classList.remove("jkb")},5000)</script>
+<script>try{if(localStorage.getItem("jk_pick_city")==="1"&&JSON.parse(localStorage.getItem("jk_session")))document.documentElement.classList.add("jkpc")}catch(e){}</script>
+<style>html.jkpc,html.jkpc body{background:var(--card,#fff)}html.jkpc header.top,html.jkpc main,html.jkpc nav{visibility:hidden}</style>
 <style>html.nolg,html.nolg body{background:var(--card)}html.nolg header.top,html.nolg main,html.nolg nav{visibility:hidden}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap">
@@ -5774,7 +5776,7 @@ if(!P.ok)return err(bad(P.cc),"#lgphb");ccSet(P.cc);
 if(pw.length<6)return err("كلمة المرور 6 أحرف على الأقل","#lgpwb");
 if(mode=="up"&&!$l("#lgagc").checked){err("يجب الموافقة على سياسة الخصوصية للمتابعة");$l("#lgag").classList.add("er");return}
 var b=$l("#lgs");b.disabled=true;
-JKDB.auth(mode,ph,pw,nm).then(function(u){if(mode=="up"){try{localStorage.setItem("jk_pick_city","1")}catch(e){}}["#lgpw","#lgpw2"].forEach(function(q){var e=$l(q);if(e){e.value="";e.type="text";e.blur()}});login(u);setTimeout(function(){location.reload()},250)},function(m){err(typeof m=="string"?m:"تعذّر الاتصال بالخادم","#lgpwb")}).then(function(){b.disabled=false})});
+JKDB.auth(mode,ph,pw,nm).then(function(u){if(mode=="up"){try{localStorage.setItem("jk_pick_city","1")}catch(e){}}["#lgpw","#lgpw2"].forEach(function(q){var e=$l(q);if(e){e.value="";e.type="text";e.blur()}});if(mode=="up"){wr(SS,{ph:u.ph,name:u.name});setTimeout(function(){location.reload()},30)}else{login(u);setTimeout(function(){location.reload()},250)}},function(m){err(typeof m=="string"?m:"تعذّر الاتصال بالخادم","#lgpwb")}).then(function(){b.disabled=false})});
 /* ===== استعادة كلمة المرور برمز OTP ===== */
 var RC={
  DEMO:true,       /* true = وضع تجريبي: الرمز يظهر برسالة على الشاشة ولا تُرسل SMS. اجعلها false بعد ربط خدمة الرسائل */
@@ -8849,6 +8851,7 @@ html.jm-open #nsw .bz-r,html.jm-open .bz-r{display:none!important}
   };
 
   function finish(city,extra){
+    document.documentElement.classList.remove("jkpc");
     try{localStorage.removeItem(FLAG)}catch(e){}
     if(window.jkCitySet)window.jkCitySet(city);
     if(extra)window.dispatchEvent(new CustomEvent("location-confirmed",{detail:extra}));
