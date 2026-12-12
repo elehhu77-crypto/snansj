@@ -8688,7 +8688,8 @@ document.addEventListener("click",function(e){var b=e.target.closest("button[dat
 #jkcp .jkcp-b:active{transform:scale(.98)}
 
 /* ===== شاشة تحديد الموقع على الخريطة (نفس تصميم صفحة تأكيد موقع التوصيل) ===== */
-#jmap{position:fixed;inset:0;z-index:1001;background:#fff;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#1c1f26;overflow:hidden}
+html.jm-open #nsw .bz-r,html.jm-open .bz-r{display:none!important}
+#jmap{position:fixed;inset:0;z-index:2147483200;background:#fff;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#1c1f26;overflow:hidden}
 #jmap[hidden]{display:none}
 #jm-map{position:absolute;inset:0 0 150px 0}
 .jm-pin{position:absolute;left:50%;top:calc((100% - 150px)/2);transform:translate(-50%,-100%);z-index:5;pointer-events:none;display:flex;flex-direction:column;align-items:center;transition:transform .15s}
@@ -8999,12 +9000,13 @@ document.addEventListener("click",function(e){var b=e.target.closest("button[dat
   function openMap(){
     if(!jm)buildMap();
     jm.hidden=false;
+    document.documentElement.classList.add("jm-open");
     loadLib(function(){
       if(!map)initMap();
       else setTimeout(function(){map.resize();if(storeCb){var cc=cityCenter(sel);map.jumpTo({center:[cc[2],cc[1]],zoom:14})}},50);
     });
   }
-  function closeMap(){storeCb=null;if(jm)jm.hidden=true}
+  function closeMap(){storeCb=null;document.documentElement.classList.remove("jm-open");if(jm)jm.hidden=true}
 
   var _mb=wrap.querySelector("#jkcpm");if(_mb)_mb.onclick=openMap;
 
