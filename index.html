@@ -8661,31 +8661,59 @@ document.addEventListener("click",function(e){var b=e.target.closest("button[dat
 </script>
 
 <style id="jk-city-pick-css">
-#jkcp,#jkmap{position:fixed;inset:0;z-index:1000;background:var(--card,#fff);color:var(--ink,#241A18);display:flex;flex-direction:column;overflow:hidden}
-#jkmap{z-index:1001}
+#jkcp{position:fixed;inset:0;z-index:1000;background:var(--card,#fff);color:var(--ink,#241A18);display:flex;flex-direction:column;overflow:hidden}
 #jkcp .jkcp-h{padding:calc(36px + env(safe-area-inset-top,0px)) 24px 8px;text-align:center}
 #jkcp .jkcp-ic{width:72px;height:72px;margin:0 auto 16px;border-radius:22px;background:var(--tc,#FBE9E6);color:var(--red,#D63323);display:grid;place-items:center}
-#jkcp .jkcp-ic svg,#jkmap .jkm-bk svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-#jkcp h2,#jkmap h2{font-size:24px;font-weight:800;margin:0 0 8px}
+#jkcp .jkcp-ic svg,#jkcp .jkcp-s svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#jkcp h2{font-size:24px;font-weight:800;margin:0 0 8px}
 #jkcp .jkcp-p{font-size:14px;color:var(--mut,#8a7e7b);line-height:1.7;margin:0}
 #jkcp .jkcp-l{flex:1;min-height:0;overflow-y:auto;padding:18px 20px;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start;-webkit-overflow-scrolling:touch}
 #jkcp .jkcp-c{height:52px;border:1.5px solid var(--line,#E6DCD9);border-radius:14px;background:var(--bg,#fff);color:var(--ink,#241A18);font:inherit;font-size:15px;font-weight:700;padding:0 12px;cursor:pointer}
 #jkcp .jkcp-c[aria-checked="true"]{border-color:var(--red,#D63323);background:var(--tc,#FBE9E6);color:var(--red,#D63323)}
 #jkcp .jkcp-f{padding:12px 20px calc(18px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line,#E6DCD9);background:var(--card,#fff);display:flex;flex-direction:column;gap:10px}
 #jkcp .jkcp-s{height:48px;border:1.5px solid var(--red,#D63323);border-radius:16px;background:none;color:var(--red,#D63323);font:inherit;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px}
-#jkcp .jkcp-s svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#jkcp .jkcp-b,#jkmap .jkm-ok{width:100%;height:56px;border:0;border-radius:16px;background:linear-gradient(160deg,var(--red,#D63323),var(--red2,#A8281B) 160%);color:#fff;font:inherit;font-size:17px;font-weight:800;box-shadow:0 10px 24px rgba(168,40,27,.28)}
-#jkcp .jkcp-b:active,#jkmap .jkm-ok:active{transform:scale(.98)}
-#jkmap .jkm-top{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 10px}
-#jkmap .jkm-bk{width:44px;height:44px;border-radius:50%;border:1px solid var(--line,#E6DCD9);background:var(--card,#fff);color:var(--ink,#241A18);display:grid;place-items:center;flex:none}
-#jkmap h2{font-size:19px;margin:0}
-#jkmap .jkm-hint{font-size:13px;color:var(--mut,#8a7e7b);padding:0 20px 10px;line-height:1.6}
-#jkmap #jkm-m{flex:1;min-height:0;margin:0 12px;border-radius:16px;overflow:hidden;background:var(--bg,#f4f1ef)}
-#jkmap .jkm-f{padding:12px 20px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line,#E6DCD9)}
-#jkmap .jkm-cur{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;font-weight:700}
-#jkmap .jkm-cur button{height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line,#E6DCD9);background:var(--bg,#fff);color:var(--ink,#241A18);font:inherit;font-size:13px;font-weight:700}
-#jkmap .jkm-err{font-size:13px;color:#D63323;min-height:0}
-#jkmap .jkm-err:empty{display:none}
+#jkcp .jkcp-s svg{width:18px;height:18px}
+#jkcp .jkcp-b{width:100%;height:56px;border:0;border-radius:16px;background:linear-gradient(160deg,var(--red,#D63323),var(--red2,#A8281B) 160%);color:#fff;font:inherit;font-size:17px;font-weight:800;box-shadow:0 10px 24px rgba(168,40,27,.28)}
+#jkcp .jkcp-b:active{transform:scale(.98)}
+
+/* ===== شاشة تحديد الموقع على الخريطة (نفس تصميم صفحة تأكيد موقع التوصيل) ===== */
+#jmap{position:fixed;inset:0;z-index:1001;background:#fff;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#1c1f26;overflow:hidden}
+#jmap[hidden]{display:none}
+#jm-map{position:absolute;inset:0 0 150px 0}
+.jm-pin{position:absolute;left:50%;top:calc((100% - 150px)/2);transform:translate(-50%,-100%);z-index:5;pointer-events:none;display:flex;flex-direction:column;align-items:center;transition:transform .15s}
+.jm-pin.up{transform:translate(-50%,calc(-100% - 12px))}
+.jm-pin>svg{width:52px;height:62px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
+.jm-bub{background:#fff;border-radius:18px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.15);margin-bottom:10px;white-space:nowrap;transition:.2s}
+.jm-bub.hide{opacity:0;transform:translateY(6px)}
+.jm-bub i{width:40px;height:40px;flex:none;border-radius:50%;background:#eef1f7;display:grid;place-items:center}
+.jm-bub i svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
+.jm-bub b{display:block;font-size:15px}.jm-bub small{color:#6b7280;font-size:13px}
+.jm-fab,.jm-loc,.jm-back{position:absolute;z-index:6;border:0;background:#fff;color:#1c1f26;box-shadow:0 2px 10px rgba(0,0,0,.15);font:inherit;cursor:pointer}
+.jm-fab{width:48px;height:48px;border-radius:50%;display:grid;place-items:center}
+.jm-fab svg,.jm-loc svg,.jm-back svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#jm-dark{left:14px;bottom:calc(150px + 130px)}
+#jm-sat{left:14px;bottom:calc(150px + 72px)}
+.jm-loc{left:14px;bottom:calc(150px + 14px);height:48px;padding:0 18px;border-radius:24px;display:flex;align-items:center;gap:10px;font-size:15px;color:#1c1f26}
+.jm-back{top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+.jm-sheet{position:absolute;z-index:7;left:0;right:0;bottom:0;height:150px;background:#fff;padding:16px 20px calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;justify-content:space-between}
+.jm-addr{display:flex;gap:12px;align-items:center;min-height:48px}
+.jm-addr svg{width:28px;height:28px;stroke:#1c1f26;fill:none;stroke-width:1.7;flex:none}
+.jm-addr div{font-size:16px;line-height:1.5}
+.jm-addr small{display:block;color:#6b7280}
+.jm-go{height:62px;border:0;border-radius:31px;background:#ff2d00;color:#fff;font:inherit;font-size:17px;font-weight:600;cursor:pointer}
+.jm-go:disabled{opacity:.5}
+.jm-dot{width:18px;height:18px;border-radius:50%;background:#3b82f6;border:3px solid #fff;box-shadow:0 0 0 6px rgba(59,130,246,.25)}
+.jm-toast{position:absolute;z-index:9;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:#1c1f26;color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;max-width:90%;text-align:center}
+.jm-toast[hidden]{display:none}
+.jm-ov{position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.jm-ov[hidden]{display:none}
+.jm-dlg{background:#fff;width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:26px 22px calc(22px + env(safe-area-inset-bottom,0px));text-align:center}
+.jm-dlg .jm-ico{width:72px;height:72px;margin:0 auto 14px;border-radius:50%;background:#fff1ee;display:grid;place-items:center}
+.jm-dlg .jm-ico svg{width:36px;height:36px;stroke:#ff2d00;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.jm-dlg h2{margin:0 0 8px;font-size:20px}
+.jm-dlg p{margin:0 0 20px;color:#6b7280;font-size:15px;line-height:1.7}
+.jm-dlg .jm-go{width:100%;margin-bottom:10px}
+.jm-dlg .jm-sk{width:100%;height:44px;border:0;background:none;font:inherit;font-size:15px;color:#6b7280;cursor:pointer}
 </style>
 <script id="jk-city-pick-js">
 (function(){
@@ -8693,7 +8721,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("button[dat
   try{pending=localStorage.getItem(FLAG)==="1"}catch(e){}
   if(!pending)return;
 
-  /* إحداثيات تقريبية لمراكز المدن (لتحديد أقرب مدينة للنقطة المختارة على الخريطة) */
+  /* إحداثيات [الاسم، خط العرض، خط الطول] لمراكز المدن */
   var CC=[["طرابلس",32.8872,13.1913],["بنغازي",32.1167,20.0667],["مصراتة",32.3754,15.0925],["البيضاء",32.7624,21.755],["الزاوية",32.7515,12.7278],["زليتن",32.4668,14.5687],["الخمس",32.648,14.263],["غريان",32.1714,13.0209],["صبراتة",32.7947,12.488],["سرت",31.2089,16.5887],["أجدابيا",30.7546,20.2263],["المرج",32.4935,20.839],["درنة",32.7676,22.6386],["طبرق",32.0836,23.9764],["سبها",27.0377,14.4283],["أوباري",26.5886,12.776],["غات",24.9667,10.1833],["مرزق",25.9167,13.9167],["الكفرة",24.1833,23.3],["يفرن",31.95,12.5333]];
   var LIST=(function(){try{var c=JKDB.cities();if(c&&c.length)return c}catch(e){}
     return CC.map(function(x){return x[0]})})();
@@ -8710,6 +8738,11 @@ document.addEventListener("click",function(e){var b=e.target.closest("button[dat
     return best;
   }
   function cityCenter(name){for(var i=0;i<CC.length;i++)if(CC[i][0]===name)return CC[i];return CC[0]}
+  function circle(c,r){var pts=[];for(var i=0;i<=64;i++){var a=i/64*2*Math.PI;
+    pts.push([c[0]+r*Math.cos(a)/(111320*Math.cos(c[1]*Math.PI/180)),c[1]+r*Math.sin(a)/110540])}
+    return{type:"Feature",geometry:{type:"Polygon",coordinates:[pts]}}}
+  var hasAr=function(s){return /[\u0600-\u06FF]/.test(s||"")};
+  var pick=function(){var xs=Array.prototype.slice.call(arguments);return xs.find(function(x){return x&&hasAr(x)})||xs.find(Boolean)||""};
 
   /* ---------- الشاشة الأولى: قائمة المدن ---------- */
   var wrap=document.createElement("div");
@@ -8735,80 +8768,178 @@ document.addEventListener("click",function(e){var b=e.target.closest("button[dat
   }
   paint();
 
-  /* ---------- الشاشة الثانية: الخريطة ---------- */
-  var mapEl=null,map=null,marker=null,pickCity=null,leafletReady=false;
+  function finish(city,extra){
+    try{localStorage.removeItem(FLAG)}catch(e){}
+    if(window.jkCitySet)window.jkCitySet(city);
+    if(extra)window.dispatchEvent(new CustomEvent("location-confirmed",{detail:extra}));
+    /* إعادة تحميل كاملة حتى يبدأ التطبيق بالمدينة المحفوظة وتُحمَّل بيانات الحساب الجديد */
+    location.reload();
+  }
+
+  /* ---------- شاشة الخريطة ---------- */
+  var ML_CSS="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css";
+  var ML_JS="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js";
+  var jm=null,map=null,dotMarker=null,curCity=null,addrText="",seq=0,moveT=null,mapReady=false;
+  function $(id){return document.getElementById(id)}
+
   function buildMap(){
-    mapEl=document.createElement("div");
-    mapEl.id="jkmap";mapEl.setAttribute("role","dialog");mapEl.setAttribute("aria-modal","true");
-    mapEl.innerHTML='<div class="jkm-top"><button type="button" class="jkm-bk" id="jkm-bk" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><h2>حدّد موقعك</h2></div>'+
-      '<p class="jkm-hint">اضغط على الخريطة لتحديد موقعك، أو استخدم موقعي الحالي.</p>'+
-      '<div id="jkm-m"></div>'+
-      '<div class="jkm-f"><div class="jkm-cur"><span id="jkm-lbl">المدينة: —</span><button type="button" id="jkm-me">موقعي الحالي</button></div>'+
-      '<div class="jkm-err" id="jkm-err"></div>'+
-      '<button type="button" class="jkm-ok" id="jkm-ok">تأكيد المدينة</button></div>';
-    document.body.appendChild(mapEl);
-    document.getElementById("jkm-bk").onclick=closeMap;
-    document.getElementById("jkm-ok").onclick=function(){
-      if(!pickCity)return;
-      sel=pickCity;paint();closeMap();
-    };
-    document.getElementById("jkm-me").onclick=locateMe;
+    jm=document.createElement("div");
+    jm.id="jmap";
+    jm.innerHTML=
+      '<div id="jm-map"></div>'+
+      '<div class="jm-pin" id="jm-pin"><div class="jm-bub hide" id="jm-bub"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></i><div><b>تم تحديد الموقع</b><small>سيتم اعتماد المدينة لهذا الموقع</small></div></div>'+
+      '<svg viewBox="0 0 52 62"><path d="M26 0C11.6 0 0 11.2 0 25c0 12.6 14 24.4 22.4 34.4a4.8 4.8 0 0 0 7.2 0C38 49.4 52 37.6 52 25 52 11.2 40.4 0 26 0z" fill="#ff2d00"/><circle cx="18.5" cy="21" r="3" fill="#fff"/><circle cx="33.5" cy="21" r="3" fill="#fff"/><path d="M16 29h20a10 8 0 0 1-20 0z" fill="#fff"/></svg></div>'+
+      '<button class="jm-back" id="jm-back" type="button" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>'+
+      '<button class="jm-fab" id="jm-dark" type="button" aria-label="الوضع الليلي"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>'+
+      '<button class="jm-fab" id="jm-sat" type="button" aria-label="الأقمار الصناعية"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></button>'+
+      '<button class="jm-loc" id="jm-loc" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>حدد موقعي تلقائيًا</button>'+
+      '<div class="jm-sheet"><div class="jm-addr"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><div id="jm-addr">جاري تحديد العنوان…</div></div>'+
+      '<button class="jm-go" id="jm-go" type="button" disabled>استمرار</button></div>'+
+      '<div class="jm-ov" id="jm-ov" hidden><div class="jm-dlg"><div class="jm-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></div>'+
+      '<h2 id="jm-ovT">السماح بالوصول إلى موقعك</h2><p id="jm-ovP">نستخدم موقعك الحالي لتحديد عنوان التوصيل بدقة وعرض المتاجر القريبة منك. لن نشاركه مع أي جهة.</p>'+
+      '<button class="jm-go" id="jm-ovAllow" type="button">السماح</button><button class="jm-sk" id="jm-ovSkip" type="button">ليس الآن، سأحدد الموقع يدويًا</button></div></div>'+
+      '<div class="jm-toast" id="jm-toast" hidden></div>';
+    document.body.appendChild(jm);
+
+    $("jm-back").onclick=closeMap;
+    $("jm-dark").onclick=function(){setMode("dark")};
+    $("jm-sat").onclick=function(){setMode("sat")};
+    $("jm-loc").onclick=askAndLocate;
+    $("jm-go").onclick=confirmLoc;
+    $("jm-ovAllow").onclick=function(){var d=jm.dataset.denied;$("jm-ov").hidden=true;if(!d)locate(false)};
+    $("jm-ovSkip").onclick=function(){$("jm-ov").hidden=true};
   }
-  function setPin(lat,lng){
-    pickCity=nearest(lat,lng);
-    if(!pickCity){setErr("لم نجد مدينة قريبة من هذا الموقع");return}
-    setErr("");
-    if(marker)marker.setLatLng([lat,lng]);
-    else marker=L.marker([lat,lng]).addTo(map);
-    document.getElementById("jkm-lbl").textContent="المدينة: "+pickCity;
+
+  function toast(m){var t=$("jm-toast");t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(function(){t.hidden=true},3500)}
+
+  var mode="sat";
+  function setMode(m){
+    mode=(mode===m)?"osm":m;
+    ["osm","dark","sat"].forEach(function(l){map.setLayoutProperty(l,"visibility",l===mode?"visible":"none")});
   }
-  function setErr(m){document.getElementById("jkm-err").textContent=m||""}
-  function locateMe(){
-    if(!navigator.geolocation){setErr("الموقع غير مدعوم في هذا الجهاز");return}
-    setErr("جارٍ تحديد موقعك...");
-    navigator.geolocation.getCurrentPosition(function(p){
-      map.setView([p.coords.latitude,p.coords.longitude],10);
-      setPin(p.coords.latitude,p.coords.longitude);
-    },function(){setErr("تعذّر تحديد موقعك، اضغط على الخريطة يدوياً")},{enableHighAccuracy:false,timeout:8000,maximumAge:300000});
-  }
-  function openMap(){
-    if(!mapEl)buildMap();
-    mapEl.style.display="flex";
-    loadLeaflet(function(){
-      if(!map){
-        var c=cityCenter(sel);
-        map=L.map("jkm-m",{zoomControl:true}).setView([c[1],c[2]],8);
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
-        map.on("click",function(e){setPin(e.latlng.lat,e.latlng.lng)});
-        pickCity=sel;
-        document.getElementById("jkm-lbl").textContent="المدينة: "+sel;
-      }
-      setTimeout(function(){map.invalidateSize()},50);
-    });
-  }
-  function closeMap(){if(mapEl)mapEl.style.display="none"}
-  function loadLeaflet(cb){
-    if(window.L&&leafletReady)return cb();
-    if(!document.getElementById("jk-leaflet-css")){
-      var l=document.createElement("link");l.id="jk-leaflet-css";l.rel="stylesheet";
-      l.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";
-      document.head.appendChild(l);
-    }
-    var s=document.createElement("script");
-    s.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";
-    s.onload=function(){leafletReady=true;cb()};
-    s.onerror=function(){setErr("تعذّر تحميل الخريطة، تحقق من الاتصال بالإنترنت")};
+
+  function loadLib(cb){
+    if(window.maplibregl)return cb();
+    var l=document.createElement("link");l.rel="stylesheet";l.href=ML_CSS;document.head.appendChild(l);
+    var s=document.createElement("script");s.src=ML_JS;
+    s.onload=cb;
+    s.onerror=function(){toast("تعذّر تحميل الخريطة، تحقق من الاتصال بالإنترنت")};
     document.head.appendChild(s);
   }
-  document.getElementById("jkcpm").onclick=openMap;
 
-  /* ---------- متابعة: حفظ المدينة وعرض شركاتها ---------- */
+  function initMap(){
+    var c=cityCenter(sel);
+    var src=function(t,a){return{type:"raster",tiles:t,tileSize:256,maxzoom:19,attribution:a}};
+    map=new maplibregl.Map({
+      container:"jm-map",center:[c[2],c[1]],zoom:14,attributionControl:{compact:true},
+      style:{version:8,sources:{
+        osm:src(["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],"© OpenStreetMap"),
+        dark:src(["https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png"],"© OpenStreetMap © CARTO"),
+        sat:src(["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],"Esri"),
+        acc:{type:"geojson",data:{type:"FeatureCollection",features:[]}}},
+      layers:[
+        {id:"osm",type:"raster",source:"osm",layout:{visibility:"none"}},
+        {id:"dark",type:"raster",source:"dark",layout:{visibility:"none"}},
+        {id:"sat",type:"raster",source:"sat",layout:{visibility:"visible"}},
+        {id:"acc",type:"fill",source:"acc",paint:{"fill-color":"#3b82f6","fill-opacity":.12}},
+        {id:"accl",type:"line",source:"acc",paint:{"line-color":"#3b82f6","line-width":1,"line-opacity":.5}}]}
+    });
+    map.dragRotate.disable();map.touchZoomRotate.disableRotation();
+    map.on("movestart",function(){$("jm-pin").classList.add("up");$("jm-bub").classList.add("hide");clearTimeout(moveT)});
+    map.on("moveend",function(){$("jm-pin").classList.remove("up");moveT=setTimeout(reverse,350)});
+    map.on("load",function(){
+      mapReady=true;reverse();
+      permState().then(function(st){if(st==="granted")locate(true)});
+    });
+  }
+
+  function setAddr(line1,line2){
+    var el=$("jm-addr");el.textContent=line1;
+    if(line2){var s=document.createElement("small");s.textContent=line2;el.appendChild(s)}
+  }
+
+  async function reverse(){
+    var id=++seq,c=map.getCenter();
+    $("jm-go").disabled=true;
+    setAddr("جاري تحديد العنوان…","");
+    curCity=nearest(c.lat,c.lng);
+    try{
+      var r=await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=ar&zoom=18&lat="+c.lat+"&lon="+c.lng);
+      var j=await r.json();if(id!==seq)return;
+      var a=j.address||{};
+      var area=pick(a.neighbourhood,a.suburb,a.quarter,a.city_district);
+      addrText=[area,curCity].filter(Boolean).join("، ");
+      $("jm-addr").textContent="";
+      setAddr(area||"موقع على الخريطة",curCity?"المدينة: "+curCity:"");
+    }catch(e){
+      if(id!==seq)return;
+      addrText="";
+      $("jm-addr").textContent="";
+      setAddr("تعذّر جلب اسم المنطقة، لكن يمكنك المتابعة",curCity?"المدينة: "+curCity:"");
+    }
+    $("jm-go").disabled=!curCity;
+    if(curCity)$("jm-bub").classList.remove("hide");
+  }
+
+  function locate(silent){
+    if(!navigator.geolocation){if(!silent)toast("المتصفح لا يدعم تحديد الموقع");return}
+    if(!window.isSecureContext){if(!silent)toast("تحديد الموقع يحتاج فتح الصفحة عبر رابط https");return}
+    var ok=function(p){
+      var c=[p.coords.longitude,p.coords.latitude];
+      map.getSource("acc").setData({type:"FeatureCollection",features:[circle(c,Math.min(p.coords.accuracy,300))]});
+      if(!dotMarker){var e=document.createElement("div");e.className="jm-dot";dotMarker=new maplibregl.Marker({element:e}).setLngLat(c).addTo(map)}
+      else dotMarker.setLngLat(c);
+      map.flyTo({center:c,zoom:17.5,duration:1200});
+    };
+    var fail=function(err){
+      if(silent)return;
+      if(err.code===1)return openAsk(true);
+      toast(err.code===2?"تعذّر معرفة موقعك، تأكد من تشغيل GPS والإنترنت":"انتهت مهلة تحديد الموقع، حاول مرة أخرى");
+    };
+    navigator.geolocation.getCurrentPosition(ok,function(err){
+      if(err.code===1)return fail(err);
+      navigator.geolocation.getCurrentPosition(ok,fail,{enableHighAccuracy:false,timeout:15000,maximumAge:60000});
+    },{enableHighAccuracy:true,timeout:10000,maximumAge:0});
+  }
+
+  function permState(){
+    try{return navigator.permissions.query({name:"geolocation"}).then(function(r){return r.state},function(){return"prompt"})}
+    catch(e){return Promise.resolve("prompt")}
+  }
+  function openAsk(denied){
+    $("jm-ovT").textContent=denied?"إذن الموقع مرفوض":"السماح بالوصول إلى موقعك";
+    $("jm-ovP").textContent=denied
+      ?"رفض المتصفح الطلب ولا يمكن إظهاره مرة أخرى من هنا. فعّل إذن الموقع من إعدادات الجهاز أو المتصفح، ثم أعد تحميل الصفحة، أو حدد الموقع يدويًا بتحريك الخريطة."
+      :"نستخدم موقعك الحالي لتحديد عنوان التوصيل بدقة وعرض المتاجر القريبة منك. لن نشاركه مع أي جهة.";
+    $("jm-ovAllow").textContent=denied?"حسنًا":"السماح";
+    jm.dataset.denied=denied?"1":"";
+    $("jm-ov").hidden=false;
+  }
+  function askAndLocate(){
+    permState().then(function(st){if(st==="granted")locate(false);else openAsk(false)});
+  }
+
+  function confirmLoc(){
+    if(!curCity)return;
+    var c=map.getCenter();
+    finish(curCity,{lat:+c.lat.toFixed(6),lng:+c.lng.toFixed(6),city:curCity,address:addrText});
+  }
+
+  function openMap(){
+    if(!jm)buildMap();
+    jm.hidden=false;
+    loadLib(function(){
+      if(!map)initMap();
+      else setTimeout(function(){map.resize()},50);
+    });
+  }
+  function closeMap(){if(jm)jm.hidden=true}
+
+  $("jkcpm")&&($("jkcpm").onclick=openMap);
+
+  /* ---------- متابعة من قائمة المدن ---------- */
   document.getElementById("jkcpb").onclick=function(){
-    try{localStorage.removeItem(FLAG)}catch(e){}
-    if(window.jkCitySet)window.jkCitySet(sel);
-    wrap.remove();
-    /* إعادة تحميل كاملة حتى يبدأ التطبيق بالمدينة المحفوظة وتُحمَّل بيانات الحساب الجديد بشكل صحيح */
-    location.reload();
+    finish(sel);
   };
 })();
 </script>
