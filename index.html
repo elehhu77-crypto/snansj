@@ -905,7 +905,7 @@ function refreshAll(scope){
 function byNo(no){no=String(no||"").replace(/\D/g,"");if(!/^\d{8,10}$/.test(no)||!ME)return null;var r=rpcSync("lookup_user_by_no",{p_account_no:no});return r&&typeof r=="string"?r:(r&&r.phone)||null}
 function myNo(){try{load();return(SNAP&&SNAP.prof&&SNAP.prof.account_no)?String(SNAP.prof.account_no):""}catch(e){return ""}}
 function idPh(raw){if(window.__jkScan)return{ph:raw};var d=String(raw||"").replace(/[٠-٩]/g,function(x){return "٠١٢٣٤٥٦٧٨٩".indexOf(x)}).replace(/\D/g,"");if(!/^\d{8,10}$/.test(d)||d.charAt(0)=="0")return{err:"أدخل معرف حساب صحيح (10 أرقام)"};var ph=byNo(d);return ph?{ph:ph}:{err:"لا يوجد حساب بهذا المعرف"}}
-window.JKDB={idPh:idPh,byNo:byNo,myNo:myNo,refresh:refreshAll,user:user,saveProduct:saveProduct,cities:citiesList,plans:plansList,auth:auth,loadOrders:loadOrders,flush:function(){return Q},get failed(){return failed},me:function(){return ME}};
+window.JKDB={syncMe:function(){ME=AUTH?{uid:AUTH.uid}:null},idPh:idPh,byNo:byNo,myNo:myNo,refresh:refreshAll,user:user,saveProduct:saveProduct,cities:citiesList,plans:plansList,auth:auth,loadOrders:loadOrders,flush:function(){return Q},get failed(){return failed},me:function(){return ME}};
 })();
 </script>
 <script id="jk-remote-cfg">/* إعدادات من Supabase: جدول app_settings وجدول ads (القيم هنا احتياطية عند انقطاع الاتصال) */
@@ -5764,6 +5764,7 @@ $l("#lgst").textContent=u?"لديك حساب بالفعل؟":"ليس لديك ح
 function open(){lg.classList.add("on");document.documentElement.style.overflow="hidden"}
 function close(){document.documentElement.classList.remove("nolg");lg.classList.remove("on");document.documentElement.style.overflow="";try{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()}catch(e){}var _t=function(){scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0};_t();setTimeout(_t,60);setTimeout(_t,350)}
 function login(u){wr(SS,{ph:u.ph,name:u.name});close();toast("أهلاً "+u.name+" ✓")}
+window.jkLoginClose=close;
 $l("#lgsw").onclick=function(){setMode(mode=="in"?"up":"in")};
 $l("#lgpol").addEventListener("click",function(e){e.preventDefault();e.stopPropagation();$l("#lgpp").hidden=false;$l("#lgpp .pp-b").scrollTop=0});
 $l("#lgppb").onclick=function(){$l("#lgpp").hidden=true};
@@ -5776,7 +5777,7 @@ if(!P.ok)return err(bad(P.cc),"#lgphb");ccSet(P.cc);
 if(pw.length<6)return err("كلمة المرور 6 أحرف على الأقل","#lgpwb");
 if(mode=="up"&&!$l("#lgagc").checked){err("يجب الموافقة على سياسة الخصوصية للمتابعة");$l("#lgag").classList.add("er");return}
 var b=$l("#lgs");b.disabled=true;
-JKDB.auth(mode,ph,pw,nm).then(function(u){if(mode=="up"){try{localStorage.setItem("jk_pick_city","1")}catch(e){}}["#lgpw","#lgpw2"].forEach(function(q){var e=$l(q);if(e){e.value="";e.type="text";e.blur()}});if(mode=="up"){wr(SS,{ph:u.ph,name:u.name});setTimeout(function(){location.reload()},30)}else{login(u);setTimeout(function(){location.reload()},250)}},function(m){err(typeof m=="string"?m:"تعذّر الاتصال بالخادم","#lgpwb")}).then(function(){b.disabled=false})});
+JKDB.auth(mode,ph,pw,nm).then(function(u){if(mode=="up"){try{localStorage.setItem("jk_pick_city","1")}catch(e){}}["#lgpw","#lgpw2"].forEach(function(q){var e=$l(q);if(e){e.value="";e.type="text";e.blur()}});if(mode=="up"){wr(SS,{ph:u.ph,name:u.name});window.__jkPostSignup=1;if(window.jkShowCityPick)window.jkShowCityPick();else setTimeout(function(){location.reload()},30)}else{login(u);setTimeout(function(){location.reload()},250)}},function(m){err(typeof m=="string"?m:"تعذّر الاتصال بالخادم","#lgpwb")}).then(function(){b.disabled=false})});
 /* ===== استعادة كلمة المرور برمز OTP ===== */
 var RC={
  DEMO:true,       /* true = وضع تجريبي: الرمز يظهر برسالة على الشاشة ولا تُرسل SMS. اجعلها false بعد ربط خدمة الرسائل */
@@ -8845,7 +8846,7 @@ html.jm-open #nsw .bz-r,html.jm-open .bz-r{display:none!important}
   window.jkShowCityPick=function(){
     var cur=(window.jkCityGet&&window.jkCityGet())||LIST[0];
     sel=LIST.indexOf(cur)>=0?cur:LIST[0];
-    paint();cb.hidden=false;live=true;
+    paint();cb.hidden=!!window.__jkPostSignup;live=true;
     if(!wrap.parentNode)document.body.appendChild(wrap);
     var l=wrap.querySelector("#jkcpl");if(l)l.scrollTop=0;
   };
@@ -8855,6 +8856,13 @@ html.jm-open #nsw .bz-r,html.jm-open .bz-r{display:none!important}
     try{localStorage.removeItem(FLAG)}catch(e){}
     if(window.jkCitySet)window.jkCitySet(city);
     if(extra)window.dispatchEvent(new CustomEvent("location-confirmed",{detail:extra}));
+    /* بعد إنشاء حساب جديد: إعادة تحميل لتحميل بيانات الحساب بعد اختيار المدينة */
+    if(window.__jkPostSignup){window.__jkPostSignup=0;
+      /* بدون إعادة تحميل: نفعّل الحساب الجديد ونجلب بياناته في الخلفية */
+      try{JKDB.syncMe()}catch(e){}
+      try{window.jkLoginClose&&jkLoginClose()}catch(e){}
+      try{JKDB.refresh("catalog+me").then(function(){try{window.jkApplyScope&&jkApplyScope("catalog+me")}catch(e){console.error(e)}},function(){})}catch(e){}
+    }
     /* إن فُتحت الشاشة من شارة المدينة نطبّق المدينة مباشرة بدون إعادة تحميل */
     var cs=document.getElementById("city");
     if(cs&&[].some.call(cs.options,function(o){return o.value===city||o.text===city})){
@@ -9075,11 +9083,14 @@ html.jm-open #nsw .bz-r,html.jm-open .bz-r{display:none!important}
     var loc=pendLoc;if(!loc)return;
     loc.label=label;loc.description=($("jm-xd").value||"").trim()||null;
     var btn=$("jm-xok");btn.disabled=true;
-    saveLoc(loc).then(function(ok){
-      if(!ok){toast("تم اختيار المدينة، لكن تعذّر حفظ الموقع على الخادم");
-        setTimeout(function(){finish(curCity,loc)},1200);return}
-      finish(curCity,loc);
-    });
+    /* لا ننتظر الخادم أكثر من 6 ثوانٍ: نكمل دائماً ولا يبقى الزر معطّلاً */
+    var done=false,tm=null;
+    function go(ok){if(done)return;done=true;clearTimeout(tm);
+      try{if(!ok)toast("تم اختيار المدينة، لكن تعذّر حفظ الموقع على الخادم");finish(curCity,loc)}
+      catch(e){console.error(e)}
+      finally{btn.disabled=false}}
+    tm=setTimeout(function(){go(false)},6000);
+    try{saveLoc(loc).then(go,function(){go(false)})}catch(e){go(false)}
   }
 
   function openMap(){
