@@ -778,7 +778,7 @@ function clearOrderRequestId(o){
 }
 function o2l(r){
   var items={},uq={};(r.order_items||[]).forEach(function(it){if(it.product_id==null)return;items[it.product_id]=it.qty;if(it.unit=="piece")uq[it.product_id]=Math.round(it.unit_price*1000)});
-  return{id:+r.id,n:r.cartons,np:r.pieces,t:Math.round(r.total*1000),y:r.payment_method,d:r.delivery_mode,s:r.status,st:IDX[r.store_id],items:items,uq:uq,
+  return{id:+r.id,n:r.cartons,np:r.pieces,t:Math.round(r.total*1000),df:Math.round((+r.delivery_fee||0)*1000),ad:r.delivery_address||null,y:r.payment_method,d:r.delivery_mode,s:r.status,st:IDX[r.store_id],items:items,uq:uq,
     dt:Date.parse(r.created_at),tm:r.pickup_slot,code:r.pickup_code,cy:r.city,cu:{name:r.customer_name,ph:r.customer_phone},
     ac:r.accepted?1:0,rj:r.rejected?1:0,mi:r.is_manual?1:0,led:1,_sv:1}}
 function osig(o){return o.s+"|"+(o.ac?1:0)+"|"+(o.rj?1:0)}
@@ -795,11 +795,14 @@ function placeOrder(o){
   o._busy=1;
   var items=Object.keys(o.items).map(function(pid){return{product_id:+pid,qty:o.items[pid],unit:(o.uq&&o.uq[pid])?"piece":"carton"}});
   ensureOrderRequestId(o);
-  return api("POST","/rest/v1/rpc/place_order",{p_store_id:sidOf(o.st),p_payment:o.y,p_mode:o.d,p_city:o.cy||null,p_slot:o.d=="pickup"?(o.tm||"h"):null,p_items:items,p_request_id:o.requestId})
+  var send;
+  if(o.d=="delivery"){var ad=o.ad||{};send=api("POST","/rest/v1/rpc/place_order_delivery",{p_store_id:sidOf(o.st),p_payment:o.y,p_city:o.cy||null,p_items:items,p_request_id:o.requestId,p_lat:ad.lat!=null?+ad.lat:null,p_lng:ad.lng!=null?+ad.lng:null,p_address:o.ad||null})}
+  else send=api("POST","/rest/v1/rpc/place_order",{p_store_id:sidOf(o.st),p_payment:o.y,p_mode:o.d,p_city:o.cy||null,p_slot:o.tm||"h",p_items:items,p_request_id:o.requestId});
+  return send
     .then(function(r){clearOrderRequestId(o);o.id=+r.id;if(r.code)o.code=r.code;o._sv=1;o._busy=0;SIG[o.id]=osig(o);redraw()},
       function(e){console.error("[jkdb] order",e);o._busy=0;
         if(typeof orders!="undefined"){var i=orders.indexOf(o);if(i>-1)orders.splice(i,1)}
-        note("تعذّر إرسال الطلب، حاول مجدداً");redraw()})}
+        note(e&&/[\u0600-\u06FF]/.test(e.message||"")?e.message:"تعذّر إرسال الطلب، حاول مجدداً");redraw()})}
 function redraw(){try{if(typeof render=="function")render()}catch(e){}}
 function watch(){
   if(!ME||typeof orders=="undefined")return;
@@ -2638,7 +2641,7 @@ body[data-tab="prof"]:not(.cs1) .hello:after{content:"بيانات الحساب"
 .k2 .k2m div{display:flex;justify-content:space-between;align-items:center;padding:9px 0;font-size:13.5px;color:var(--mut)}
 .k2 .k2m div+div{border-top:1px dashed var(--line)}
 .k2 .k2m b{color:var(--ink);font-weight:700}
-.k2 .k2m .tt{font-size:15px;color:var(--ink);font-weight:800}.k2 .k2m .tt b{font-weight:800;color:var(--red)}
+.k2 .k2m .tt{font-size:15px;color:var(--ink);font-weight:800}.k2 .k2m .tt b{font-weight:800;color:var(--ink)}
 .k2 .cta{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:5;margin-top:8px}
 .k2 .mnote{font-size:12.5px;color:var(--mut);margin:0 2px 12px}
 </style><style id="nx-compact">
@@ -6358,7 +6361,7 @@ window.jkDelFeeStore=function(si){
   var hit=d>x.km?[]:(x.areas||[]).filter(function(a){return window.jkKm(a.lat,a.lng,+ad.lat,+ad.lng)<=a.r}).sort(function(a,b){return (b.t=="b")-(a.t=="b")||a.r-b.r})[0];
   if(hit&&hit.t=="b")return{fee:0,est:false,km:d,far:true,blk:hit.n,det:""};
   if(hit&&hit.t=="p")return{fee:Math.round(hit.p*1000),est:false,km:d,far:false,det:"سعر خاص: "+hit.n};
-  return{fee:Math.round(d*x.kp*1000),est:false,km:d,max:x.km,far:d>x.km,det:d+" كم × "+x.kp+" د.ل"}}
+  return{fee:Math.round(d*x.kp*1000),est:false,km:d,max:x.km,far:d>x.km,det:""}}
  var rows=window.shRows(x.zones[city],city);
  var hay=ad?nzA((ad.a||"")+" "+(ad.ds||"")+" "+(ad.l||"")):"";
  if(!rows||!rows.length)return{fee:0,est:false,far:false};
