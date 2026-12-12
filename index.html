@@ -5761,7 +5761,7 @@ if(!P.ok)return err(bad(P.cc),"#lgphb");ccSet(P.cc);
 if(pw.length<6)return err("كلمة المرور 6 أحرف على الأقل","#lgpwb");
 if(mode=="up"&&!$l("#lgagc").checked){err("يجب الموافقة على سياسة الخصوصية للمتابعة");$l("#lgag").classList.add("er");return}
 var b=$l("#lgs");b.disabled=true;
-JKDB.auth(mode,ph,pw,nm).then(function(u){["#lgpw","#lgpw2"].forEach(function(q){var e=$l(q);if(e){e.value="";e.type="text";e.blur()}});login(u);setTimeout(function(){location.reload()},250)},function(m){err(typeof m=="string"?m:"تعذّر الاتصال بالخادم","#lgpwb")}).then(function(){b.disabled=false})});
+JKDB.auth(mode,ph,pw,nm).then(function(u){if(mode=="up"){try{localStorage.setItem("jk_pick_city","1")}catch(e){}}["#lgpw","#lgpw2"].forEach(function(q){var e=$l(q);if(e){e.value="";e.type="text";e.blur()}});login(u);setTimeout(function(){location.reload()},250)},function(m){err(typeof m=="string"?m:"تعذّر الاتصال بالخادم","#lgpwb")}).then(function(){b.disabled=false})});
 /* ===== استعادة كلمة المرور برمز OTP ===== */
 var RC={
  DEMO:true,       /* true = وضع تجريبي: الرمز يظهر برسالة على الشاشة ولا تُرسل SMS. اجعلها false بعد ربط خدمة الرسائل */
@@ -8658,6 +8658,66 @@ document.addEventListener("click",function(e){var b=e.target.closest("button[dat
   d.querySelector("button").onclick=function(){location.reload()};
   v.insertBefore(d,v.firstChild);
 },8000)})();
+</script>
+
+<style id="jk-city-pick-css">
+#jkcp{position:fixed;inset:0;z-index:1000;background:var(--card,#fff);color:var(--ink,#241A18);display:flex;flex-direction:column;overflow:hidden}
+#jkcp .jkcp-h{padding:calc(36px + env(safe-area-inset-top,0px)) 24px 8px;text-align:center}
+#jkcp .jkcp-ic{width:72px;height:72px;margin:0 auto 16px;border-radius:22px;background:var(--tc,#FBE9E6);color:var(--red,#D63323);display:grid;place-items:center}
+#jkcp .jkcp-ic svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#jkcp h2{font-size:24px;font-weight:800;margin:0 0 8px}
+#jkcp .jkcp-p{font-size:14px;color:var(--mut,#8a7e7b);line-height:1.7;margin:0}
+#jkcp .jkcp-l{flex:1;overflow-y:auto;padding:18px 20px;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start;-webkit-overflow-scrolling:touch}
+#jkcp .jkcp-c{height:52px;border:1.5px solid var(--line,#E6DCD9);border-radius:14px;background:var(--bg,#fff);color:var(--ink,#241A18);font:inherit;font-size:15px;font-weight:700;padding:0 12px;cursor:pointer;transition:border-color .12s,background .12s,color .12s}
+#jkcp .jkcp-c[aria-checked="true"]{border-color:var(--red,#D63323);background:var(--tc,#FBE9E6);color:var(--red,#D63323)}
+#jkcp .jkcp-f{padding:14px 20px calc(18px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line,#E6DCD9);background:var(--card,#fff)}
+#jkcp .jkcp-b{width:100%;height:56px;border:0;border-radius:16px;background:linear-gradient(160deg,var(--red,#D63323),var(--red2,#A8281B) 160%);color:#fff;font:inherit;font-size:17px;font-weight:800;box-shadow:0 10px 24px rgba(168,40,27,.28)}
+#jkcp .jkcp-b:active{transform:scale(.98)}
+</style>
+<script id="jk-city-pick-js">
+(function(){
+  var FLAG="jk_pick_city",pending=false;
+  try{pending=localStorage.getItem(FLAG)==="1"}catch(e){}
+  if(!pending)return;
+  var LIST=(function(){try{var c=JKDB.cities();if(c&&c.length)return c}catch(e){}
+    return ["طرابلس","بنغازي","مصراتة","البيضاء","الزاوية","زليتن","الخمس","غريان","صبراتة","سرت","أجدابيا","المرج","درنة","طبرق","سبها","أوباري","غات","مرزق","الكفرة","يفرن"]})();
+  var sel=(window.jkCityGet&&window.jkCityGet())||LIST[0];
+  if(LIST.indexOf(sel)<0)sel=LIST[0];
+
+  var wrap=document.createElement("div");
+  wrap.id="jkcp";wrap.setAttribute("role","dialog");wrap.setAttribute("aria-modal","true");wrap.setAttribute("aria-labelledby","jkcph");
+  wrap.innerHTML='<div class="jkcp-h"><div class="jkcp-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></div>'+
+    '<h2 id="jkcph">اختر مدينتك</h2><p class="jkcp-p">سنعرض لك الشركات المتاحة في المدينة التي تختارها، ويمكنك تغييرها لاحقاً من أعلى الصفحة.</p></div>'+
+    '<div class="jkcp-l" id="jkcpl" role="radiogroup" aria-label="المدينة"></div>'+
+    '<div class="jkcp-f"><button type="button" class="jkcp-b" id="jkcpb">متابعة</button></div>';
+  document.body.appendChild(wrap);
+
+  var list=document.getElementById("jkcpl");
+  function paint(){
+    list.innerHTML="";
+    LIST.forEach(function(c){
+      var b=document.createElement("button");
+      b.type="button";b.className="jkcp-c";b.setAttribute("role","radio");
+      b.setAttribute("aria-checked",c===sel?"true":"false");
+      b.textContent=c;
+      b.onclick=function(){sel=c;paint()};
+      list.appendChild(b);
+    });
+  }
+  paint();
+
+  document.getElementById("jkcpb").onclick=function(){
+    try{localStorage.removeItem(FLAG)}catch(e){}
+    if(window.jkCitySet)window.jkCitySet(sel);
+    wrap.remove();
+    /* طبّق المدينة المختارة على الصفحة الرئيسية (قائمة الشركات) */
+    var s=document.getElementById("city");
+    if(s){
+      if(!Array.prototype.some.call(s.options,function(o){return o.value===sel||o.text===sel}))location.reload();
+      else{s.value=sel;s.dispatchEvent(new Event("change"))}
+    }else location.reload();
+  };
+})();
 </script>
 </body>
 <script type="jk/def">(function(){var d=document.documentElement,n=0;function go(){if(n)return;n=1;requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.remove("jkb")})})}setTimeout(go,2500);go();window.addEventListener("load",go);window.__jkReady=1;try{var pt=window.__jkTab;if(pt&&pt!="home"&&typeof window.go=="function")window.go(pt)}catch(e){}})();</script>
