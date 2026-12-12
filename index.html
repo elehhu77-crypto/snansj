@@ -196,6 +196,7 @@ function refreshAsync(){
     .then(function(r){return r.json().then(function(j){if(!r.ok){if(window.jkIsBanErr&&jkIsBanErr(j)){var sj=jp(lget("jk_session"),null);saveAuth(null);window.jkAccountDisabled&&jkAccountDisabled((sj&&sj.ph)||"")}throw j}saveAuth(parseTok(j))})}).then(function(){refreshing=null},function(e){refreshing=null;throw e});
   return refreshing}
 if(AUTH&&AUTH.exp<Date.now()+60000){if(!refreshSync())saveAuth(null)}
+window.jkRefreshAuth=function(){return refreshAsync()};
 if(!AUTH&&lget("jk_session"))lrem("jk_session");   /* جلسة بلا توكن = غير مسجّل */
 var ME=AUTH?{uid:AUTH.uid}:null;
 
@@ -8717,8 +8718,20 @@ document.addEventListener("click",function(e){var b=e.target.closest("button[dat
 </style>
 <script id="jk-city-pick-js">
 (function(){
-  var FLAG="jk_pick_city",pending=false;
-  try{pending=localStorage.getItem(FLAG)==="1"}catch(e){}
+  var FLAG="jk_pick_city",pending=false,fromHeader=false;
+  /* الضغط على شارة المدينة في أعلى الصفحة يفتح نفس شاشة "اختر مدينتك" بدل القائمة المنسدلة */
+  (function(){
+    function hit(e){return e.target&&e.target.closest&&e.target.closest("#city")}
+    function stop(e){if(hit(e)){e.preventDefault();e.stopPropagation()}}
+    ["mousedown","pointerdown","touchstart","focusin"].forEach(function(t){document.addEventListener(t,function(e){if(hit(e)){stop(e);try{e.target.blur()}catch(x){}}},true)});
+    document.addEventListener("click",function(e){
+      if(!hit(e))return;
+      e.preventDefault();e.stopPropagation();
+      try{localStorage.setItem(FLAG,"2")}catch(x){}
+      location.reload();
+    },true);
+  })();
+  try{var fv=localStorage.getItem(FLAG);pending=fv==="1"||fv==="2";fromHeader=fv==="2"}catch(e){}
   if(!pending)return;
 
   /* إحداثيات [الاسم، خط العرض، خط الطول] لمراكز المدن */
@@ -8753,6 +8766,12 @@ document.addEventListener("click",function(e){var b=e.target.closest("button[dat
     '<div class="jkcp-f"><button type="button" class="jkcp-s" id="jkcpm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>اختيار الموقع من الخريطة</button>'+
     '<button type="button" class="jkcp-b" id="jkcpb">متابعة</button></div>';
   document.body.appendChild(wrap);
+  if(fromHeader){
+    var cb=document.createElement("button");cb.type="button";cb.textContent="إلغاء";
+    cb.style.cssText="position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:16px;border:0;background:none;color:var(--mut,#8a7e7b);font:inherit;font-size:15px;font-weight:700;padding:8px 12px;cursor:pointer";
+    cb.onclick=function(){try{localStorage.removeItem(FLAG)}catch(e){}wrap.remove()};
+    wrap.appendChild(cb);
+  }
 
   var list=document.getElementById("jkcpl");
   function paint(){
@@ -8919,10 +8938,43 @@ document.addEventListener("click",function(e){var b=e.target.closest("button[dat
     permState().then(function(st){if(st==="granted")locate(false);else openAsk(false)});
   }
 
+  /* حفظ موقع المستخدم في جدول user_locations داخل Supabase (صف واحد لكل مستخدم) */
+  function saveLoc(p){
+    function rd(){var a=null;try{a=JSON.parse(localStorage.getItem("jk_sb"))}catch(e){}return a}
+    function post(a){
+      var row={user_id:a.uid,lat:p.lat,lng:p.lng,city:p.city,address:p.address||null,updated_at:new Date().toISOString()};
+      return fetch("https://nphzmrfblrabqkczqgka.supabase.co/rest/v1/user_locations?on_conflict=user_id",{
+        method:"POST",
+        headers:{apikey:"sb_publishable_xeuFG6N7DtZoq6PkrMQC5Q_DkfXWJ4Y",Authorization:"Bearer "+a.at,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},
+        body:JSON.stringify(row)
+      });
+    }
+    function refresh(){return window.jkRefreshAuth?window.jkRefreshAuth().then(rd,function(){return null}):Promise.resolve(null)}
+    var a=rd();
+    if(!a||!a.at||!a.uid)return Promise.resolve(false);
+    var pre=(a.exp&&a.exp<Date.now()+60000)?refresh():Promise.resolve(a);
+    return pre.then(function(a2){
+      a2=a2||a;
+      return post(a2).then(function(r){
+        if(r.status===401||r.status===403){
+          return refresh().then(function(a3){return a3&&a3.at?post(a3).then(function(r2){return r2.ok}):false});
+        }
+        if(!r.ok){try{r.text().then(function(t){console.warn("user_locations save failed",r.status,t)})}catch(e){}}
+        return r.ok;
+      });
+    }).catch(function(){return false});
+  }
+
   function confirmLoc(){
     if(!curCity)return;
+    var btn=$("jm-go");btn.disabled=true;
     var c=map.getCenter();
-    finish(curCity,{lat:+c.lat.toFixed(6),lng:+c.lng.toFixed(6),city:curCity,address:addrText});
+    var loc={lat:+c.lat.toFixed(6),lng:+c.lng.toFixed(6),city:curCity,address:addrText};
+    saveLoc(loc).then(function(ok){
+      if(!ok){toast("تم اختيار المدينة، لكن تعذّر حفظ الموقع على الخادم");
+        setTimeout(function(){finish(curCity,loc)},1200);return}
+      finish(curCity,loc);
+    });
   }
 
   function openMap(){
