@@ -256,6 +256,12 @@ function prefetch(){
       (PRE[ps.stores]||[]).forEach(function(x){var q=m[String(x.id)];x.is_suspended=!!q;x.suspend_reason=q?(q.suspend_reason||null):null});
     }).catch(function(e){})
   });
+  storeTask=storeTask.then(function(){
+    return directPrefetch("/rest/v1/stores?select=id,display_order").then(function(a){
+      var m={};(a||[]).forEach(function(x){m[String(x.id)]=x.display_order});
+      (PRE[ps.stores]||[]).forEach(function(x){var v=m[String(x.id)];x.display_order=v==null?null:+v});
+    }).catch(function(e){})
+  });
   if(ME){
     storeTask=storeTask.then(function(){
       return Promise.all([
@@ -306,6 +312,7 @@ function enq(fn,label){Q=Q.then(fn).catch(function(e){failed++;console.error("[j
 /* ---------- اللقطة (Snapshot) ---------- */
 var SNAP=null,VIEW={},IDX={},SIDS=[];
 function reindex(){SIDS=SNAP.stores.map(function(s){return s.id});IDX={};SIDS.forEach(function(id,i){IDX[id]=i})}
+window.jkOrd=function(a,b){a=a==null?1e12:+a;b=b==null?1e12:+b;return a-b};
 function load(){
   if(SNAP)return SNAP;
   var g=function(p){return getSync(p)||[]};
@@ -339,6 +346,8 @@ function load(){
   if(SNAP.prof&&SNAP.prof.is_disabled&&window.jkShowDisabled){var _ph=SNAP.prof.phone||myPh();saveAuth(null);jkShowDisabled(_ph,SNAP.prof.disabled_reason||"")}
   SNAP.plans=g("/rest/v1/plans?select=*&order=sort_order");
   SNAP.cities=g("/rest/v1/cities?select=*&order=sort_order");
+  /* ترتيب العرض: حسب display_order من الأصغر للأكبر، والمتاجر بلا رقم في النهاية بترتيبها المعتاد */
+  SNAP.stores=SNAP.stores.map(function(s,i){return[s,i]}).sort(function(a,b){return window.jkOrd(a[0].display_order,b[0].display_order)||a[1]-b[1]}).map(function(p){return p[0]});
   reindex();return SNAP}
 function dirty(){VIEW={}}
 function remap(a,b){["ship","zones","cats","prods","subs","fol","staff"].forEach(function(t){SNAP[t].forEach(function(x){if(x.store_id==a)x.store_id=b})})}
@@ -348,7 +357,7 @@ function catId(storeId,name){var c=SNAP.cats.filter(function(x){return x.store_i
 
 /* ---------- Views: الشكل القديم الذي يفهمه التطبيق ---------- */
 var B={};
-B.jk_newstores=function(){var pub=SNAP.subs.some(function(x){var st=SNAP.stores.filter(function(y){return y.id==x.store_id})[0];return st&&!(ME&&st.owner_id==ME.uid)});var hs={};SNAP.subs.forEach(function(x){hs[x.store_id]=1});return SNAP.stores.map(function(s){return{v:(s.is_suspended===true?0:(pub?(hs[s.id]?1:0):(s.is_active===false?0:1))),sid:s.id,sus:s.is_suspended===true?1:0,sr:s.is_suspended===true?(s.suspend_reason||""):"",k:s.kind,no:s.store_no,sl:s.slug,n:s.name,city:s.city,adr:s.address||"",ph:s.phone||"",r:(+s.rating).toFixed(1),min:String(Math.round(+s.min_order)),d:s.delivery_time,o:s.is_open?1:0,op:!!s.is_open,cat:s.product_focus,sec:s.section||"",cm:s.credit_mode||"some",pc:s.accept_cash!==false,pb:s.accept_bank!==false}})};
+B.jk_newstores=function(){var pub=SNAP.subs.some(function(x){var st=SNAP.stores.filter(function(y){return y.id==x.store_id})[0];return st&&!(ME&&st.owner_id==ME.uid)});var hs={};SNAP.subs.forEach(function(x){hs[x.store_id]=1});return SNAP.stores.map(function(s){return{v:(s.is_suspended===true?0:(pub?(hs[s.id]?1:0):(s.is_active===false?0:1))),sid:s.id,sus:s.is_suspended===true?1:0,sr:s.is_suspended===true?(s.suspend_reason||""):"",k:s.kind,no:s.store_no,sl:s.slug,n:s.name,city:s.city,adr:s.address||"",ph:s.phone||"",dor:s.display_order==null?null:+s.display_order,r:(+s.rating).toFixed(1),min:String(Math.round(+s.min_order)),d:s.delivery_time,o:s.is_open?1:0,op:!!s.is_open,cat:s.product_focus,sec:s.section||"",cm:s.credit_mode||"some",pc:s.accept_cash!==false,pb:s.accept_bank!==false}})};
 B.jk_managed=function(){var o=[];SNAP.stores.forEach(function(s,i){if(ME&&(s.owner_id==ME.uid||SNAP.staff.some(function(x){return x.store_id==s.id})))o.push(i)});return o};
 B.jk_edits=function(){return{}};
 B.jk_plans=function(){var o={};SNAP.subs.forEach(function(s){var i=IDX[s.store_id];if(i!=null)o[i]={id:s.plan_id,at:s.started_at}});return o};
@@ -706,7 +715,7 @@ window.WALLET_API={
 
 /* ---- نوع الحساب: profiles.account_type (قيمة نصية خام وليست JSON) ---- */
 function atypeGet(){load();return(SNAP.prof&&SNAP.prof.account_type=="business")?"biz":"p"}
-function atypeSet(v){if(!ME)return;load();var t=(v=="biz")?"business":"personal";if(SNAP.prof)SNAP.prof.account_type=t;
+function atypeSet(v){if(!ME)return;load();if(v=="biz"&&B.jk_managed().length==0)v="p";var t=(v=="biz")?"business":"personal";if(SNAP.prof)SNAP.prof.account_type=t;
   enq(function(){return api("PATCH","/rest/v1/profiles?id=eq."+ME.uid,{account_type:t},"return=minimal").then(function(){try{if(window.jkReloadCatalog)window.jkReloadCatalog()}catch(e){}})},"account type")}
 
 /* ---- بحث عن مستخدم برقمه (لإضافة موظف/عميل) ---- */
@@ -5308,7 +5317,7 @@ $("#q").addEventListener("input",render);
 /* صفحة البحث عن متجر */
 (function(){var q0=$("#q");if(q0)q0.setAttribute("readonly","readonly");
 const esc=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function rows(v){const L=T.map((t,i)=>({t,i})).filter(({t,i})=>!window.jkHid(i)&&t.city==city&&mt(t,v)).sort((a,b)=>b.t.r-a.t.r);
+function rows(v){const L=T.map((t,i)=>({t,i})).filter(({t,i})=>!window.jkHid(i)&&t.city==city&&mt(t,v)).sort((a,b)=>window.jkOrd(a.t.dor,b.t.dor)||b.t.r-a.t.r);
 if(!L.length)return '<div class="spe">'+ic("search")+(v?"ما لقينا متجر بهالاسم في "+esc(city)+".":"لا توجد متاجر في "+esc(city)+" حالياً.")+'</div>';
 return L.map(({t,i})=>'<button type="button" class="spr" data-s="'+i+'"><span class="spl-g">'+jkLG(t)+'</span><span class="spl-n"><b>'+esc(t.n)+'</b><small>'+esc(t.city)+' · '+cn(i)+'</small></span><span class="spl-r">★ '+esc(t.r)+'</span></button>').join("")}
 const HK="jk_search_hist";
@@ -5341,7 +5350,7 @@ const fav=new Set(),TM=[["h","خلال ساعة"],["t","اليوم"],["w","غد�
 const _card=card,_home=home,_cv=cartV,_ov=ordersV;
 card=p=>_card(p);
 home=()=>{let h=_home();if($("#q").value.trim())return h;
-const top=T.map((t,i)=>({t,i})).filter(({t,i})=>!window.jkHid(i)&&t.city==city).sort((a,b)=>b.t.r-a.t.r).map(({t,i})=>`<button class="ts" data-s="${i}"><span class="lg">${jkLG(t)}</span><b>${t.n}</b><small>${t.city}</small><span class="rt">★ ${t.r}</span></button>`).join("");
+const top=T.map((t,i)=>({t,i})).filter(({t,i})=>!window.jkHid(i)&&t.city==city).sort((a,b)=>window.jkOrd(a.t.dor,b.t.dor)||b.t.r-a.t.r).map(({t,i})=>`<button class="ts" data-s="${i}"><span class="lg">${jkLG(t)}</span><b>${t.n}</b><small>${t.city}</small><span class="rt">★ ${t.r}</span></button>`).join("");
 const fv=fav.size?`<h2>مفضلتي <span class="cnt">${fav.size}</span></h2><div class="hs">${[...fav].map(id=>card(P.find(x=>x.id==id))).join("")}</div>`:"";
 const bm=h.match(/<div class="banner">[\s\S]*?<\/svg><\/div>/);let bn="";if(bm){h=h.replace(bm[0],"");const ps=bm[0].match(/<p>([\s\S]*?)<\/p>/);const sl=[ps[1],'أسعار الجملة مباشرة من التجار <em>بدون وسيط</em>','تجار موثّقون <em>وتوصيل لباب محلك</em><small>اطلب الآن وتابع طلبك من قسم الفواتير</small>'];
 bn=bm[0].replace(ps[0],'<div class="bns">'+sl.map(x=>'<div class="bs"><p>'+x+'</p></div>').join("")+'</div><div class="bnd"><i></i><i></i><i></i></div>')}
@@ -5860,7 +5869,7 @@ return h+L.map(function(o){return '<div class="card"><div class="oh"><b>طلب #
 window.profV=function(){var se={};try{se=JSON.parse(localStorage.getItem("jk_session"))||{}}catch(e){}
 var g=!se.ph;var nm=(se.name||"زائر").replace(/[<>&]/g,"");
 var row=function(k,v){return '<div class="oh" style="padding:12px 0;border-bottom:1px solid var(--line)"><small>'+k+'</small><b>'+v+'</b></div>'};
-var h='<div style="height:14px"></div><div class="card" style="padding:6px 16px">'+row("الاسم",nm)+row("رقم الهاتف",g?"غير مسجّل":String(se.ph).replace(/[<>&]/g,""))+row("المدينة",city)+'<div style="padding:12px 0"><small style="display:block;margin-bottom:8px">نوع الحساب</small><div style="display:flex;gap:8px">'+[["p","شخصي"],["biz","تجاري"]].map(function(t){var on=window.atype()==t[0];return '<button data-at="'+t[0]+'" class="atg" style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px;border-radius:12px;font-weight:700;border:1.5px solid var(--red);'+(on?'background:var(--red);color:#fff':'color:var(--red)')+'">'+ic(t[0]=="biz"?"store":"user")+t[1]+'</button>'}).join("")+'</div></div>'+'</div>';
+var h='<div style="height:14px"></div><div class="card" style="padding:6px 16px">'+row("الاسم",nm)+row("رقم الهاتف",g?"غير مسجّل":String(se.ph).replace(/[<>&]/g,""))+row("المدينة",city)+'<div style="padding:12px 0"><small style="display:block;margin-bottom:8px">نوع الحساب</small><div style="display:flex;gap:8px">'+[["p","شخصي"],["biz","تجاري"]].map(function(t){var on=window.atype()==t[0];return '<button data-at="'+t[0]+'" class="atg" style="'+(t[0]=="biz"&&!window.jkHasStore()?"opacity:.45;":"")+'flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px;border-radius:12px;font-weight:700;border:1.5px solid var(--red);'+(on?'background:var(--red);color:#fff':'color:var(--red)')+'">'+ic(t[0]=="biz"?"store":"user")+t[1]+'</button>'}).join("")+'</div>'+(window.jkHasStore()?'':'<small style="display:block;margin-top:8px;color:var(--mut)">الحساب التجاري يتطلب امتلاك متجر (قطاعي، جملة، مصنع أو مسوّق)</small>')+'</div>'+'</div>';
 if(g)h+='<div class="card" style="text-align:center"><p style="color:var(--mut);font-size:13px;margin-bottom:10px">سجّل الدخول عشان تحفظ بياناتك وطلباتك</p><button class="acr" data-lo="1" style="justify-content:center;margin-top:0">'+ic("user")+'<span>تسجيل الدخول</span></button></div>';
 if(!g)h+='<button class="acr" data-del="1" style="color:var(--red);justify-content:center">'+'<span style="text-align:center">حذف الحساب</span></button>';return h};
 (function(){
@@ -5878,9 +5887,16 @@ document.addEventListener("click",function(e){var t=e.target;
 if(t.closest("[data-dcn]")||t.id=="dco"){shut();return}
 var y=t.closest("[data-dcy]");if(y){doDelete(y);return}
 if(t.closest("[data-del]")){ask()}})})();
-window.atype=function(){try{return localStorage.getItem("jk_atype")=="biz"?"biz":"p"}catch(e){return "p"}};
+window.jkHasStore=function(){try{var m=JSON.parse(localStorage.getItem("jk_managed"))||[];return m.length>0}catch(e){return false}};
+window.jkNeedStore=function(){if(document.getElementById("nsc"))return;
+if(!document.getElementById("nsc-css")){var c=document.createElement("style");c.id="nsc-css";c.textContent="#nsc{position:fixed;inset:0;z-index:132;background:rgba(20,8,6,.55);display:grid;place-items:center;padding:24px}#nsc .lcb{width:100%;max-width:340px;background:var(--card);color:var(--ink);border-radius:24px;padding:22px 18px 16px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}#nsc .lci{width:56px;height:56px;margin:0 auto 12px;border-radius:50%;background:var(--tc);color:var(--red);display:grid;place-items:center}#nsc .lci svg{width:26px;height:26px}#nsc .lcb b{display:block;font-size:17px;font-weight:800}#nsc .lcb p{color:var(--mut);font-size:13.5px;margin:8px 0 16px;line-height:1.7}#nsc .lcb button{width:100%;padding:13px;border-radius:14px;font-weight:800;font-size:14.5px;background:var(--red);color:#fff}";document.head.appendChild(c)}
+var d=document.createElement("div");d.id="nsc";d.setAttribute("role","alertdialog");d.setAttribute("aria-modal","true");
+d.innerHTML='<div class="lcb"><div class="lci">'+(typeof ic=="function"?ic("store"):"")+'</div><b>لا يمكن التحويل إلى حساب تجاري</b><p>لا يمكنك التحويل إلى حساب تجاري إلا إذا كنت تملك حساب متجر واحد على الأقل (قطاعي، جملة، مصنع أو مسوّق).</p><button type="button" data-nsc="1">حسنًا</button></div>';
+d.addEventListener("click",function(e){if(e.target===d||e.target.closest("[data-nsc]")){d.remove();document.documentElement.style.overflow=""}});
+document.body.appendChild(d);document.documentElement.style.overflow="hidden"};
+window.atype=function(){try{return(localStorage.getItem("jk_atype")=="biz"&&window.jkHasStore())?"biz":"p"}catch(e){return "p"}};
 window.atypeL=function(){return window.atype()=="biz"?"حساب تجاري":"حساب شخصي"};
-document.addEventListener("click",function(e){var b=e.target.closest("[data-at]");if(!b)return;var v=b.getAttribute("data-at");try{localStorage.setItem("jk_atype",v)}catch(x){}if(v=="biz")go("tools");else if(tab=="tools")go("acct");else render()});
+document.addEventListener("click",function(e){var b=e.target.closest("[data-at]");if(!b)return;var v=b.getAttribute("data-at");if(v=="biz"&&!window.jkHasStore()){e.stopImmediatePropagation();e.preventDefault();window.jkNeedStore();return}try{localStorage.setItem("jk_atype",v)}catch(x){}if(v=="biz")go("tools");else if(tab=="tools")go("acct");else render()});
 (function(){var ok=false;
 function sess(){try{return JSON.parse(localStorage.getItem("jk_session"))||{}}catch(e){return {}}}
 function ask(){if(document.getElementById("lco"))return;var d=document.createElement("div");d.id="lco";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");
@@ -6013,7 +6029,7 @@ var dt=debt?(debt/1000).toLocaleString("en-US")+' <small>د.ل</small>':'0';
 h+='<div class="ax-card"><div class="ax-top"><div class="ax-av">'+esc(nm.trim().charAt(0))+'</div><div class="ax-id"><div class="ax-name">'+nm+'</div><div class="ax-sub"><bdi>'+esc(s.ph)+'</bdi><span>·</span><span>'+esc(city)+'</span></div><span class="ax-pill">'+(window.atypeL?atypeL():"حساب شخصي")+'</span></div><div class="ax-btns"><button class="ax-edit" data-mq="1" aria-label="رمز QR الخاص بي">'+ic("mq")+'</button></div></div>'
 +((!orders.length&&!nFol()&&!debt)?'':'<div class="ax-stats"><button data-n="orders"><b>'+orders.length+'</b><span>الفواتير</span></button><button data-n="fol"><b>'+nFol()+'</b><span>أتابع</span></button><button data-n="debts" class="'+(debt?"dng":"")+'"><b>'+dt+'</b><span>المستحق</span></button></div>')+'</div>';
 }
-if(!g&&window.atype&&atype()!="biz"){h+='<div class="ax-grp"><button class="ax-row" data-at="biz"><span class="ax-ic" style="--c:#D63323">'+ic("store")+'</span><span class="ax-t">الانتقال إلى الحساب التجاري</span>'+CH+'</button></div>';}
+if(!g&&window.atype&&atype()!="biz"&&window.jkHasStore()){h+='<div class="ax-grp"><button class="ax-row" data-at="biz"><span class="ax-ic" style="--c:#D63323">'+ic("store")+'</span><span class="ax-t">الانتقال إلى الحساب التجاري</span>'+CH+'</button></div>';}
 if(!g&&window.atype&&atype()=="biz"){h+='<div class="ax-grp">'+row("tools","store","#D63323","الانتقال إلى حساب التجاري")+'</div>';}
 if(!g){h+='<div class="ax-grp">'+row("wallet","wlt","#F59E0B","المحفظة")+'</div>';}
 if(!g){
@@ -7660,7 +7676,7 @@ var b=e.target.closest&&e.target.closest("button.ax-row");if(!b)return;
 var n=b.getAttribute("data-n"),at=b.getAttribute("data-at");
 if(n!="tools"&&at!="biz")return;
 e.stopImmediatePropagation();e.preventDefault();
-if(at=="biz"){try{localStorage.setItem("jk_atype","biz")}catch(x){}}
+if(at=="biz"&&!window.jkHasStore()){window.jkNeedStore();return}if(at=="biz"){try{localStorage.setItem("jk_atype","biz")}catch(x){}}
 go("tools")},true);
 </script>
 
