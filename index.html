@@ -5300,7 +5300,7 @@ else if(d.d){dm=d.d;render()}
 else if(d.a){if(!cart[d.a]){delete jkCU[d.a];{const pp0=P.find(x=>x.id==d.a);if(window.jkPre&&window.jkPre[d.a]&&jkU(pp0)&&!jkSP(pp0))jkCU[d.a]=1}cart[d.a]=jkMin(P.find(x=>x.id==d.a))}else cart[d.a]++;render();scrollTo(0,y)}
 else if(d.m){if(cart[d.m]<=jkMin(P.find(x=>x.id==d.m))){delete cart[d.m];delete jkCU[d.m]}else cart[d.m]--;render();scrollTo(0,y)}
 else if(d.o){const by={};Object.entries(cart).forEach(([i,q])=>{const t=P.find(x=>x.id==i).t;(by[t]=by[t]||{})[i]=q});
-const base=orders.length,pk=dm=="pickup",made=Object.entries(by).map(([t,items],k)=>{const uq={};let nc=0,np=0,tt=0;Object.entries(items).forEach(([i,q])=>{const p=P.find(x=>x.id==i);if(jkIP(p)){uq[i]=jkPU(p);np+=q;tt+=uq[i]*q}else{nc+=q;tt+=p.p*q}});return{id:1001+base+k,n:nc,np:np,t:tt,y:pay,d:dm,s:0,st:+t,items,uq:uq,dt:Date.now(),tm:pk?tm:null,code:pk?Math.floor(1000+Math.random()*9000):null,cy:city,cu:(function(){try{var q=JSON.parse(localStorage.getItem("jk_session"))||{};return{name:q.name||"",ph:q.ph||""}}catch(e){return{name:"",ph:""}}})()}});
+const base=orders.length,pk=dm=="pickup",made=Object.entries(by).map(([t,items],k)=>{const uq={};let nc=0,np=0,tt=0;Object.entries(items).forEach(([i,q])=>{const p=P.find(x=>x.id==i);if(jkIP(p)){uq[i]=jkPU(p);np+=q;tt+=uq[i]*q}else{nc+=q;tt+=p.p*q}});return{id:1001+base+k,n:nc,np:np,t:tt,y:pay,d:dm,s:0,st:+t,items,uq:uq,dt:Date.now(),tm:pk?tm:null,code:pk?Math.floor(1000+Math.random()*9000):null,cy:city,ad:(dm=="delivery"&&window.jkAddrCur?window.jkAddrCur():null),cu:(function(){try{var q=JSON.parse(localStorage.getItem("jk_session"))||{};return{name:q.name||"",ph:q.ph||""}}catch(e){return{name:"",ph:""}}})()}});
 orders.unshift(...made);made.forEach(o=>Object.keys(o.items).forEach(i=>{delete jkCU[i]}));cart={};
 
 toast(made.length>1?"تم إرسال "+made.length+" طلبات ✓":"تم إرسال طلبك ✓");go("orders")}});
@@ -5548,7 +5548,7 @@ d.innerHTML='<div class="iv_root" role="dialog" aria-label="الفاتورة"><d
 +'<div class="iv_paper"><div class="iv_strip"></div>'
 +'<div class="iv_head"><img src="'+(lg?lg.src:'')+'" alt=""><div class="iv_brand"><b>جملتي kr</b><small>سوق الجملة بين يديك</small></div><div class="iv_no"><small>فاتورة رقم</small><b>#'+(o.no||o.id)+'</b></div></div>'
 +(pk&&o.code&&!dn?'<div class="iv_code"><small>رمز الاستلام</small><b>'+o.code+'</b></div>':'')
-+'<div class="iv_meta">'+mt("تاريخ الإصدار",fdt(o.dt))+mt("الحالة",S2[o.s])+mt("طريقة الدفع",PAY.find(function(x){return x[0]==o.y})[1])+mt(pk?"الاستلام":"التوصيل",pk?"من المتجر"+(o.tm?" · "+TM.find(function(x){return x[0]==o.tm})[1]:""):"توصيل")+'</div>'
++'<div class="iv_meta">'+mt("تاريخ الإصدار",fdt(o.dt))+mt("الحالة",S2[o.s])+mt("طريقة الدفع",PAY.find(function(x){return x[0]==o.y})[1])+mt(pk?"الاستلام":"التوصيل",pk?"من المتجر"+(o.tm?" · "+TM.find(function(x){return x[0]==o.tm})[1]:""):"توصيل"+(o.ad?" · "+o.ad.l+(o.ad.a?" ("+o.ad.a+")":""):""))+'</div>'
 +'<div class="iv_parties"><div><small>البائع</small><b>'+(st?st.n:"—")+'</b>'+(st?'<span>'+st.city+'</span>':'')+'</div><div><small>العميل</small><b>'+(ss.name||"عميل")+'</b>'+(ss.ph?'<span dir="ltr">'+ss.ph+'</span>':'')+'</div></div>'
 +'<div class="iv_sec">تفاصيل الأصناف</div>'
 +'<div class="iv_list"><div class="iv_r iv_h"><span class="iv_n">#</span><span class="iv_nm">الصنف</span><span class="iv_q">الكمية</span><span class="iv_u">السعر</span><span class="iv_t">الإجمالي</span></div>'+rows3+'</div>'
@@ -6331,7 +6331,7 @@ var sum='<div class="k2m"><div><span>'+jkQL()+'</span><b>'+jkQV()+'</b></div><di
 var note=sids.length>1?'<p class="mnote">'+ic("ok")+' سلتك فيها '+sids.length+' متاجر، وراح ينرسل طلب منفصل لكل متجر.</p>':'';
 var tt='<div class="ctt"><small>الإجمالي</small><b>'+f(tot())+'</b></div>';
 if(ckstep==1){
-return '<div class="ck k2" style="padding-top:14px"><div class="ckbar"><button class="ckbk" data-ckb="1" aria-label="رجوع للسلة">'+ic("back")+'</button><b>إتمام الطلب</b></div><div class="k2l">طريقة الاستلام</div><div class="k2g">'+del+'</div>'+(dm=="delivery"?shs.map(function(x,ix){var z=window.shRows(x.zones[city],city).filter(function(r){return r.a});if(!z.length)return"";return '<p class="mnote">'+ic("truck")+' '+(sids.length>1?T[sids[ix]].n+': ':'')+'توصيل '+city+' — '+z.map(function(r){return r.a+' ('+(+r.p?r.p+' د.ل':'مجاني')+')'}).join("، ")+'</p>'}).join(""):"")+'<div class="k2l">طريقة الدفع</div><div class="k2p">'+pays+'</div>'+sum+note
+return '<div class="ck k2" style="padding-top:14px"><div class="ckbar"><button class="ckbk" data-ckb="1" aria-label="رجوع للسلة">'+ic("back")+'</button><b>إتمام الطلب</b></div><div class="k2l">طريقة الاستلام</div><div class="k2g">'+del+'</div>'+(dm=="delivery"?shs.map(function(x,ix){var z=window.shRows(x.zones[city],city).filter(function(r){return r.a});if(!z.length)return"";return '<p class="mnote">'+ic("truck")+' '+(sids.length>1?T[sids[ix]].n+': ':'')+'توصيل '+city+' — '+z.map(function(r){return r.a+' ('+(+r.p?r.p+' د.ل':'مجاني')+')'}).join("، ")+'</p>'}).join(""):"")+(dm=="delivery"&&window.jkAddrHtml?window.jkAddrHtml():"")+'<div class="k2l">طريقة الدفع</div><div class="k2p">'+pays+'</div>'+sum+note
 +'<div class="cta"><div class="ctb">'+tt+(!pays?'<button class="go" data-blk="لا توجد طرق دفع متاحة لهذا المتجر حالياً">':!okShip?'<button class="go" data-blk="التوصيل غير متاح لمدينتك، غيّر المدينة من الصفحة الرئيسية">':jp.by?'<button class="go" data-o="1">':'<button class="go" data-blk="أوقف المتجر الشراء من حسابك">')+'<span>'+(sids.length>1?"تأكيد إرسال "+sids.length+" طلبات":"تأكيد إرسال الطلب")+'</span></button></div></div></div>'}
 return '<div class="ck k2" style="padding-top:14px"><div class="ckbar"><button class="ckbk" data-csb="1" aria-label="رجوع">'+ic("back")+'</button><b>'+T[cstore].n+'</b></div>'+sec+sum+note
 +'<div class="cta"><div class="ctb">'+tt+(jp.by?'<button class="go" data-ck="1">':'<button class="go" data-blk="أوقف المتجر الشراء من حسابك">')+'<span>متابعة للدفع</span></button></div></div></div>'};
@@ -6342,6 +6342,13 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
 if(d.ck){e.stopImmediatePropagation();e.preventDefault();ckstep=1;try{history.pushState({ck:1},"")}catch(x){}render();scrollTo(0,0)}
 else if(d.ckb){e.stopImmediatePropagation();e.preventDefault();if(history.state&&history.state.ck){history.back()}else{ckstep=0;render();scrollTo(0,0)}}
 else if(d.n||d.cs||d.csb||d.o){ckstep=0}},true);
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b)return;var d=b.dataset;
+if(d.adnew){e.stopImmediatePropagation();e.preventDefault();window.jkAddAddrMap&&window.jkAddAddrMap();return}
+if(d.adr){e.stopImmediatePropagation();e.preventDefault();window.jkAddrSetSel(d.adr);var a=window.jkAddrSel();
+ if(a&&a.c&&a.c!==city&&window.jkAddrCity){window.jkAddrCity(a.c)}else{render()}return}
+if(d.o&&dm=="delivery"&&ckstep==1&&!window.jkAddrSel()){e.stopImmediatePropagation();e.preventDefault();
+ if(typeof toast=="function")toast("اختر عنوان التوصيل أو أضف عنوانًا جديدًا");return}
+},true);
 render();
 })();
 </script>
@@ -8836,6 +8843,7 @@ html.jm-open #nsw .bz-r,html.jm-open .bz-r{display:none!important}
     '<h2 id="jkcph">اختر مدينتك</h2><p class="jkcp-p">سنعرض لك الشركات المتاحة في المدينة التي تختارها، ويمكنك تغييرها لاحقاً من أعلى الصفحة.</p></div>'+
     '<div class="jkcp-l" id="jkcpl" role="radiogroup" aria-label="المدينة"></div>'+
     '<div class="jkcp-f"><button type="button" class="jkcp-s" id="jkcpm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>اختيار الموقع من الخريطة</button>'+
+    '<button type="button" class="jkcp-s" id="jkcps" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>الأماكن المحفوظة</button>'+
     '<button type="button" class="jkcp-b" id="jkcpb">متابعة</button></div>';
   if(pending)document.body.appendChild(wrap);
   var cb=document.createElement("button");cb.type="button";cb.textContent="إلغاء";
@@ -8862,7 +8870,7 @@ html.jm-open #nsw .bz-r,html.jm-open .bz-r{display:none!important}
   window.jkShowCityPick=function(){
     var cur=(window.jkCityGet&&window.jkCityGet())||LIST[0];
     sel=LIST.indexOf(cur)>=0?cur:LIST[0];
-    paint();cb.hidden=!!window.__jkPostSignup;live=true;
+    paint();cb.hidden=!!window.__jkPostSignup;live=true;try{syncSaved()}catch(e){}
     if(!wrap.parentNode)document.body.appendChild(wrap);
     var l=wrap.querySelector("#jkcpl");if(l)l.scrollTop=0;
   };
@@ -9075,7 +9083,63 @@ html.jm-open #nsw .bz-r,html.jm-open .bz-r{display:none!important}
     }).catch(function(){return false});
   }
 
-  var storeCb=null,storeCity=null;
+  var storeCb=null,storeCity=null,addOnly=false;
+  /* ---------- دفتر عناوين المستخدم (عدة عناوين: منزل، حوش، عمل...) ---------- */
+  function uidk(){var u="guest";try{var a=JSON.parse(localStorage.getItem("jk_sb"));if(a&&a.uid)u=a.uid}catch(e){}return u}
+  function clean(x){return String(x==null?"":x).replace(/[<>&"]/g,"")}
+  window.jkAddrList=function(){try{var l=JSON.parse(localStorage.getItem("jk_addrs_"+uidk()));return Array.isArray(l)?l:[]}catch(e){return[]}};
+  window.jkAddrSel=function(){var l=window.jkAddrList(),id=null;try{id=localStorage.getItem("jk_addrsel_"+uidk())}catch(e){}
+    for(var i=0;i<l.length;i++)if(l[i].id===id)return l[i];return null};
+  window.jkAddrSetSel=function(id){try{localStorage.setItem("jk_addrsel_"+uidk(),id)}catch(e){}};
+  window.jkAddrAdd=function(loc){
+    var l=window.jkAddrList(),it={id:Date.now().toString(36)+Math.floor(Math.random()*1e3).toString(36),l:clean(loc.label)||"عنوان",a:clean(loc.address),ds:clean(loc.description),c:clean(loc.city),lat:loc.lat,lng:loc.lng};
+    l.push(it);if(l.length>10)l=l.slice(-10);
+    try{localStorage.setItem("jk_addrs_"+uidk(),JSON.stringify(l))}catch(e){}
+    window.jkAddrSetSel(it.id);return it};
+  window.jkAddrCur=function(){var a=window.jkAddrSel();return a?{l:a.l,a:a.a,ds:a.ds,c:a.c,lat:a.lat,lng:a.lng}:null};
+  window.jkAddrHtml=function(){
+    var l=window.jkAddrList(),sel=window.jkAddrSel(),h='<div class="k2l">عنوان التوصيل</div><div class="k2p">';
+    h+=l.map(function(a){var on=sel&&sel.id===a.id;
+      return '<button class="k2r" data-adr="'+a.id+'" aria-pressed="'+(!!on)+'"><span class="x"><b>'+a.l+'</b><small>'+(a.a||a.c||"")+(a.ds?" · "+a.ds:"")+'</small></span><i></i></button>'}).join("");
+    h+='<button class="k2o" data-adnew="1" style="width:100%;margin-top:8px">+ إضافة عنوان جديد</button></div>';
+    return h};
+  window.jkAddAddrMap=function(){storeCb=null;addOnly=true;openMap()};
+  function applyCity(c){try{window.jkCitySet&&window.jkCitySet(c)}catch(e){}
+    var cs=document.getElementById("city");
+    if(cs&&[].some.call(cs.options,function(o){return o.value===c||o.text===c})){cs.value=c;cs.dispatchEvent(new Event("change",{bubbles:true}))}
+    else{try{render()}catch(e){}}}
+  window.jkAddrCity=applyCity;
+  /* ---------- صفحة الأماكن المحفوظة (تظهر أيقونتها عند وجود أكثر من عنوان) ---------- */
+  function syncSaved(){var b=wrap.querySelector("#jkcps");if(b)b.hidden=!(window.jkAddrList&&window.jkAddrList().length>1)}
+  function closeSaved(){var p=document.getElementById("jksp");if(p)p.remove()}
+  function paintSaved(){
+    var p=document.getElementById("jksp");if(!p)return;
+    var l=window.jkAddrList(),sl=window.jkAddrSel(),box=p.querySelector(".jksp-l");
+    box.innerHTML=l.length?l.slice().reverse().map(function(a){var on=sl&&sl.id===a.id;
+      return '<div class="jksp-r"><button type="button" class="jksp-i'+(on?' on':'')+'" data-spid="'+a.id+'"><span class="jksp-p"><svg viewBox="0 0 24 24"><path d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></span><span class="jksp-t"><b>'+a.l+'</b><small>'+(a.a||a.c||"")+(a.c&&a.a?" · "+a.c:"")+(a.ds?"<br>"+a.ds:"")+'</small></span>'+(on?'<span class="jksp-ok">✓</span>':'')+'</button><button type="button" class="jksp-d" data-spdel="'+a.id+'" aria-label="حذف">×</button></div>'}).join(""):'<p class="jksp-e">لا توجد أماكن محفوظة</p>';
+  }
+  function openSaved(){
+    closeSaved();
+    if(!document.getElementById("jksp-css")){var st=document.createElement("style");st.id="jksp-css";
+      st.textContent="#jksp{position:fixed;inset:0;z-index:1100;background:var(--card,#fff);color:var(--ink,#241A18);display:flex;flex-direction:column}#jksp .jksp-h{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;border-bottom:1px solid var(--line,#E6DCD9)}#jksp .jksp-h b{font-size:18px;font-weight:800;flex:1}#jksp .jksp-bk{width:40px;height:40px;border-radius:50%;border:0;background:var(--bg,#F8F4F1);color:inherit;display:grid;place-items:center}#jksp .jksp-bk svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#jksp .jksp-l{flex:1;overflow:auto;padding:14px 16px calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}#jksp .jksp-r{display:flex;gap:8px;align-items:stretch}#jksp .jksp-i{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:start;padding:14px;border:1.5px solid var(--line,#E6DCD9);border-radius:16px;background:var(--bg,#F8F4F1);color:inherit;font:inherit}#jksp .jksp-i.on{border-color:var(--red,#D63323);background:#FCEAE7}#jksp .jksp-p{width:40px;height:40px;border-radius:12px;background:var(--red,#D63323);color:#fff;display:grid;place-items:center;flex:none}#jksp .jksp-p svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#jksp .jksp-t{flex:1;min-width:0}#jksp .jksp-t b{display:block;font-size:16px;font-weight:800}#jksp .jksp-t small{display:block;font-size:12.5px;color:var(--mut,#8a7e7b);margin-top:3px;line-height:1.5}#jksp .jksp-ok{color:var(--red,#D63323);font-weight:800;font-size:18px}#jksp .jksp-d{width:44px;border:1.5px solid var(--line,#E6DCD9);border-radius:16px;background:none;color:var(--mut,#8a7e7b);font-size:24px;line-height:1}#jksp .jksp-e{text-align:center;color:var(--mut,#8a7e7b);padding:40px 0}";
+      document.head.appendChild(st)}
+    var p=document.createElement("div");p.id="jksp";p.setAttribute("role","dialog");p.setAttribute("aria-modal","true");
+    p.innerHTML='<div class="jksp-h"><button type="button" class="jksp-bk" data-spbk="1" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><b>الأماكن المحفوظة</b></div><div class="jksp-l"></div>';
+    p.addEventListener("click",function(e){
+      if(e.target.closest("[data-spbk]")){closeSaved();return}
+      var d=e.target.closest("[data-spdel]");
+      if(d){var id=d.getAttribute("data-spdel"),l=window.jkAddrList().filter(function(a){return a.id!==id});
+        try{localStorage.setItem("jk_addrs_"+uidk(),JSON.stringify(l))}catch(x){}
+        paintSaved();syncSaved();return}
+      var it=e.target.closest("[data-spid]");
+      if(it){window.jkAddrSetSel(it.getAttribute("data-spid"));var a=window.jkAddrSel();closeSaved();
+        var c=a&&a.c&&LIST.indexOf(a.c)>=0?a.c:sel;finish(c)}
+    });
+    wrap.parentNode?document.body.appendChild(p):document.body.appendChild(p);
+    paintSaved();
+  }
+  var _sb=wrap.querySelector("#jkcps");if(_sb)_sb.onclick=openSaved;
+  try{syncSaved()}catch(e){}
   /* اختيار موقع متجر من الخريطة: يستدعي cb({lat,lng,city,address}) عند الضغط على استمرار */
   window.jkPickStoreLocation=function(cb,cityName){
     storeCb=cb;storeCity=cityName||null;
@@ -9088,6 +9152,7 @@ html.jm-open #nsw .bz-r,html.jm-open .bz-r{display:none!important}
     var loc={lat:+c.lat.toFixed(6),lng:+c.lng.toFixed(6),city:curCity,address:addrText};
     pendLoc=loc;
     $("jm-xloc").textContent=addrText||curCity;
+    $("jm-xn").value="";$("jm-xd").value="";
     $("jm-xs").hidden=false;
     setTimeout(function(){try{$("jm-xn").focus()}catch(e){}},250);
   }
@@ -9099,6 +9164,12 @@ html.jm-open #nsw .bz-r,html.jm-open .bz-r{display:none!important}
     loc.label=label;loc.description=($("jm-xd").value||"").trim()||null;
     /* موقع متجر: نعيد البيانات لشاشة إنشاء المتجر دون حفظها كموقع المستخدم */
     if(storeCb){var scb=storeCb;storeCb=null;$("jm-xs").hidden=true;closeMap();scb(loc);return}
+    try{window.jkAddrAdd(loc)}catch(e){}
+    if(addOnly){addOnly=false;try{saveLoc(loc)}catch(e){}
+      $("jm-xs").hidden=true;closeMap();
+      var cc=null;try{cc=window.jkCityGet()}catch(e){}
+      if(loc.city&&loc.city!==cc)applyCity(loc.city);else{try{render()}catch(e){}}
+      return}
     var btn=$("jm-xok");btn.disabled=true;
     /* لا ننتظر الخادم أكثر من 6 ثوانٍ: نكمل دائماً ولا يبقى الزر معطّلاً */
     var done=false,tm=null;
@@ -9119,7 +9190,7 @@ html.jm-open #nsw .bz-r,html.jm-open .bz-r{display:none!important}
       else setTimeout(function(){map.resize();if(storeCb){var cc=cityCenter(sel);map.jumpTo({center:[cc[2],cc[1]],zoom:14})}},50);
     });
   }
-  function closeMap(){storeCb=null;document.documentElement.classList.remove("jm-open");if(jm)jm.hidden=true}
+  function closeMap(){storeCb=null;addOnly=false;document.documentElement.classList.remove("jm-open");if(jm)jm.hidden=true}
 
   var _mb=wrap.querySelector("#jkcpm");if(_mb)_mb.onclick=openMap;
 
