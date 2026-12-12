@@ -6178,7 +6178,7 @@ if(!n){document.getElementById("nsn").focus();return}
 if(!window.nsTy){var g=document.getElementById("nsty");g.classList.add("er");g.scrollIntoView({block:"center",behavior:"smooth"});return}
 var phIn=((document.getElementById("nsph")||{}).value||"").replace(/[^\d+]/g,"").slice(0,20),catV=((document.getElementById("nsg")||{}).value||"all"),secV=((document.getElementById("nsec")||{}).value||""),tyV=window.nsTy;
 var fin=function(loc){
-var t={k:tyV,no:String(T.length+1).padStart(3,"0"),sl:window.jkSlug(n),n:n,city:(loc&&loc.city)||c,adr:((loc&&loc.address)||"").replace(/[<>&"]/g,""),ph:phIn,r:"0.0",min:"100",d:"48 ساعة",o:1,cat:catV,sec:secV};
+var t={k:tyV,no:String(T.length+1).padStart(3,"0"),sl:window.jkSlug(n),n:n,city:(loc&&loc.city)||c,adr:((loc&&loc.address)||"").replace(/[<>&"]/g,""),al:((loc&&loc.label)||"").replace(/[<>&"]/g,""),ad:((loc&&loc.description)||"").replace(/[<>&"]/g,""),ph:phIn,r:"0.0",min:"100",d:"48 ساعة",o:1,cat:catV,sec:secV};
 if(loc&&isFinite(loc.lat)&&isFinite(loc.lng)){t.lat=loc.lat;t.lng=loc.lng}
 try{var ns=JSON.parse(localStorage.getItem("jk_newstores"))||[];ns.push(t);localStorage.setItem("jk_newstores",JSON.stringify(ns));
 var mg=jkMg();mg.push(T.length);localStorage.setItem("jk_managed",JSON.stringify(mg));localStorage.setItem("jk_atype","biz")}catch(x){}
@@ -9086,7 +9086,6 @@ html.jm-open #nsw .bz-r,html.jm-open .bz-r{display:none!important}
     if(!curCity)return;
     var c=map.getCenter();
     var loc={lat:+c.lat.toFixed(6),lng:+c.lng.toFixed(6),city:curCity,address:addrText};
-    if(storeCb){var cb=storeCb;storeCb=null;closeMap();cb(loc);return}
     pendLoc=loc;
     $("jm-xloc").textContent=addrText||curCity;
     $("jm-xs").hidden=false;
@@ -9098,6 +9097,8 @@ html.jm-open #nsw .bz-r,html.jm-open .bz-r{display:none!important}
     if(!label){n.classList.add("er");n.focus();return}
     var loc=pendLoc;if(!loc)return;
     loc.label=label;loc.description=($("jm-xd").value||"").trim()||null;
+    /* موقع متجر: نعيد البيانات لشاشة إنشاء المتجر دون حفظها كموقع المستخدم */
+    if(storeCb){var scb=storeCb;storeCb=null;$("jm-xs").hidden=true;closeMap();scb(loc);return}
     var btn=$("jm-xok");btn.disabled=true;
     /* لا ننتظر الخادم أكثر من 6 ثوانٍ: نكمل دائماً ولا يبقى الزر معطّلاً */
     var done=false,tm=null;
