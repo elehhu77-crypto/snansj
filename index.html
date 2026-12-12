@@ -6029,7 +6029,7 @@ var dt=debt?(debt/1000).toLocaleString("en-US")+' <small>د.ل</small>':'0';
 h+='<div class="ax-card"><div class="ax-top"><div class="ax-av">'+esc(nm.trim().charAt(0))+'</div><div class="ax-id"><div class="ax-name">'+nm+'</div><div class="ax-sub"><bdi>'+esc(s.ph)+'</bdi><span>·</span><span>'+esc(city)+'</span></div><span class="ax-pill">'+(window.atypeL?atypeL():"حساب شخصي")+'</span></div><div class="ax-btns"><button class="ax-edit" data-mq="1" aria-label="رمز QR الخاص بي">'+ic("mq")+'</button></div></div>'
 +((!orders.length&&!nFol()&&!debt)?'':'<div class="ax-stats"><button data-n="orders"><b>'+orders.length+'</b><span>الفواتير</span></button><button data-n="fol"><b>'+nFol()+'</b><span>أتابع</span></button><button data-n="debts" class="'+(debt?"dng":"")+'"><b>'+dt+'</b><span>المستحق</span></button></div>')+'</div>';
 }
-if(!g&&window.atype&&atype()!="biz"&&window.jkHasStore()){h+='<div class="ax-grp"><button class="ax-row" data-at="biz"><span class="ax-ic" style="--c:#D63323">'+ic("store")+'</span><span class="ax-t">الانتقال إلى الحساب التجاري</span>'+CH+'</button></div>';}
+if(!g&&window.atype&&atype()!="biz"){h+='<div class="ax-grp"><button class="ax-row" data-at="biz"><span class="ax-ic" style="--c:#D63323">'+ic("store")+'</span><span class="ax-t">الانتقال إلى الحساب التجاري</span>'+CH+'</button></div>';}
 if(!g&&window.atype&&atype()=="biz"){h+='<div class="ax-grp">'+row("tools","store","#D63323","الانتقال إلى حساب التجاري")+'</div>';}
 if(!g){h+='<div class="ax-grp">'+row("wallet","wlt","#F59E0B","المحفظة")+'</div>';}
 if(!g){
