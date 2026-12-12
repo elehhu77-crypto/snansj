@@ -8807,11 +8807,8 @@ document.addEventListener("click",function(e){var b=e.target.closest("button[dat
     try{localStorage.removeItem(FLAG)}catch(e){}
     if(window.jkCitySet)window.jkCitySet(sel);
     wrap.remove();
-    var s=document.getElementById("city");
-    if(s){
-      if(!Array.prototype.some.call(s.options,function(o){return o.value===sel||o.text===sel}))location.reload();
-      else{s.value=sel;s.dispatchEvent(new Event("change"))}
-    }else location.reload();
+    /* إعادة تحميل كاملة حتى يبدأ التطبيق بالمدينة المحفوظة وتُحمَّل بيانات الحساب الجديد بشكل صحيح */
+    location.reload();
   };
 })();
 </script>
