@@ -935,7 +935,7 @@ Promise.all([load("app_settings?select=key,value"),load("ads?select=image_url&is
 </script>
 <script>try{if(!JSON.parse(localStorage.getItem("jk_session")))document.documentElement.classList.add("nolg")}catch(e){document.documentElement.classList.add("nolg")}</script>
 <script>document.documentElement.classList.add("jkb")</script>
-<style>html.jkb,html.jkb body{background:var(--card,#fff)}html.jkb header.top,html.jkb main,html.jkb nav{visibility:hidden}</style>
+<style>html.jkb,html.jkb body{background:var(--card,#fff)}html.jkb header.top,html.jkb main,html.jkb nav{visibility:hidden}html.jkb body::before{content:"";position:fixed;top:50%;left:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border:3px solid #F3D9D4;border-top-color:#D63323;border-radius:50%;animation:jkspin .8s linear infinite;z-index:5}@keyframes jkspin{to{transform:rotate(360deg)}}</style>
 <script>setTimeout(function(){document.documentElement.classList.remove("jkb")},5000)</script>
 <style>html.nolg,html.nolg body{background:var(--card)}html.nolg header.top,html.nolg main,html.nolg nav{visibility:hidden}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -8842,7 +8842,7 @@ html.jm-open #nsw .bz-r,html.jm-open .bz-r{display:none!important}
     if(extra)window.dispatchEvent(new CustomEvent("location-confirmed",{detail:extra}));
     /* إن فُتحت الشاشة من شارة المدينة نطبّق المدينة مباشرة بدون إعادة تحميل */
     var cs=document.getElementById("city");
-    if(live&&cs&&[].some.call(cs.options,function(o){return o.value===city||o.text===city})){
+    if(cs&&[].some.call(cs.options,function(o){return o.value===city||o.text===city})){
       live=false;cs.value=city;
       cs.dispatchEvent(new Event("change",{bubbles:true}));
       document.documentElement.classList.remove("jm-open");
