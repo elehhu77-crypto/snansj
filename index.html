@@ -9174,7 +9174,7 @@ html.jm-open #nsw .bz-r,html.jm-open .bz-r{display:none!important}
     /* لا ننتظر الخادم أكثر من 6 ثوانٍ: نكمل دائماً ولا يبقى الزر معطّلاً */
     var done=false,tm=null;
     function go(ok){if(done)return;done=true;clearTimeout(tm);
-      try{if(!ok)toast("تم اختيار المدينة، لكن تعذّر حفظ الموقع على الخادم");finish(curCity,loc)}
+      try{if(!ok)toast("تم اختيار المدينة، لكن تعذّر حفظ الموقع على الخادم");$("jm-xs").hidden=true;finish(curCity,loc)}
       catch(e){console.error(e)}
       finally{btn.disabled=false}}
     tm=setTimeout(function(){go(false)},6000);
@@ -9183,6 +9183,8 @@ html.jm-open #nsw .bz-r,html.jm-open .bz-r{display:none!important}
 
   function openMap(){
     if(!jm)buildMap();
+    /* كل فتح للخريطة = إضافة موقع جديد: لا نعرض بطاقة البيانات القديمة */
+    try{$("jm-xs").hidden=true;$("jm-xn").value="";$("jm-xd").value="";$("jm-xn").classList.remove("er");$("jm-xok").disabled=false;pendLoc=null}catch(e){}
     jm.hidden=false;
     document.documentElement.classList.add("jm-open");
     loadLib(function(){
