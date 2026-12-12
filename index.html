@@ -8692,7 +8692,7 @@ html.jm-open #nsw .bz-r,html.jm-open .bz-r{display:none!important}
 #jmap{position:fixed;inset:0;z-index:2147483200;background:#fff;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#1c1f26;overflow:hidden}
 #jmap[hidden]{display:none}
 #jm-map{position:absolute;inset:0 0 150px 0}
-.jm-pin{position:absolute;left:50%;top:calc((100% - 150px)/2);transform:translate(-50%,-100%);z-index:5;pointer-events:none;display:flex;flex-direction:column;align-items:center;transition:transform .15s}
+.jm-pin{position:absolute;left:50%;top:calc((100% - 158px)/2);transform:translate(-50%,-100%);z-index:5;pointer-events:none;display:flex;flex-direction:column;align-items:center;transition:transform .15s}
 .jm-pin.up{transform:translate(-50%,calc(-100% - 12px))}
 .jm-pin>svg{width:52px;height:62px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
 .jm-bub{background:#fff;border-radius:18px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.15);margin-bottom:10px;white-space:nowrap;transition:.2s}
@@ -8715,6 +8715,11 @@ html.jm-open #nsw .bz-r,html.jm-open .bz-r{display:none!important}
 .jm-go{height:56px;border:0;border-radius:16px;background:linear-gradient(160deg,var(--red,#D63323),var(--red2,#A8281B) 160%);color:#fff;font:inherit;font-size:17px;font-weight:800;box-shadow:0 10px 24px rgba(168,40,27,.28);cursor:pointer}
 .jm-go:active{transform:scale(.98)}
 .jm-go:disabled{opacity:.5}
+.jm-sheet{border-top:1px solid var(--line,#EAE2DE);height:158px!important;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))!important}
+.jm-act{display:flex;gap:10px;align-items:stretch}
+.jm-act .jm-go{flex:1;height:48px;border-radius:24px;background:var(--red,#D63323);box-shadow:none;font-size:15px;font-weight:800}
+.jm-act .jm-bk{flex:0 0 31%;height:48px;border-radius:24px;border:1.5px solid var(--line,#E6DCD9);background:#fff;color:var(--mut,#76635E);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.jm-act .jm-bk:active{transform:scale(.98)}
 .jm-dot{width:18px;height:18px;border-radius:50%;background:#3b82f6;border:3px solid #fff;box-shadow:0 0 0 6px rgba(59,130,246,.25)}
 .jm-toast{position:absolute;z-index:9;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:#1c1f26;color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;max-width:90%;text-align:center}
 .jm-toast[hidden]{display:none}
@@ -8739,6 +8744,7 @@ html.jm-open #nsw .bz-r,html.jm-open .bz-r{display:none!important}
     document.addEventListener("click",function(e){
       if(!hit(e))return;
       e.preventDefault();e.stopPropagation();
+      if(window.jkShowCityPick){window.jkShowCityPick();return}
       try{localStorage.setItem(FLAG,"2")}catch(x){}
       location.reload();
     },true);
@@ -8778,12 +8784,12 @@ html.jm-open #nsw .bz-r,html.jm-open .bz-r{display:none!important}
     '<div class="jkcp-f"><button type="button" class="jkcp-s" id="jkcpm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>اختيار الموقع من الخريطة</button>'+
     '<button type="button" class="jkcp-b" id="jkcpb">متابعة</button></div>';
   if(pending)document.body.appendChild(wrap);
-  if(fromHeader){
-    var cb=document.createElement("button");cb.type="button";cb.textContent="إلغاء";
-    cb.style.cssText="position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:16px;border:0;background:none;color:var(--mut,#8a7e7b);font:inherit;font-size:15px;font-weight:700;padding:8px 12px;cursor:pointer";
-    cb.onclick=function(){try{localStorage.removeItem(FLAG)}catch(e){}wrap.remove()};
-    wrap.appendChild(cb);
-  }
+  var cb=document.createElement("button");cb.type="button";cb.textContent="إلغاء";
+  cb.style.cssText="position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:16px;border:0;background:none;color:var(--mut,#8a7e7b);font:inherit;font-size:15px;font-weight:700;padding:8px 12px;cursor:pointer";
+  cb.hidden=!fromHeader;
+  cb.onclick=function(){try{localStorage.removeItem(FLAG)}catch(e){}live=false;wrap.remove()};
+  wrap.appendChild(cb);
+  var live=false;
 
   var list=wrap.querySelector("#jkcpl");
   function paint(){
@@ -8798,11 +8804,29 @@ html.jm-open #nsw .bz-r,html.jm-open .bz-r{display:none!important}
     });
   }
   paint();
+  /* فتح شاشة اختيار المدينة فوراً (بدون إعادة تحميل) عند الضغط على شارة المدينة */
+  window.jkShowCityPick=function(){
+    var cur=(window.jkCityGet&&window.jkCityGet())||LIST[0];
+    sel=LIST.indexOf(cur)>=0?cur:LIST[0];
+    paint();cb.hidden=false;live=true;
+    if(!wrap.parentNode)document.body.appendChild(wrap);
+    var l=wrap.querySelector("#jkcpl");if(l)l.scrollTop=0;
+  };
 
   function finish(city,extra){
     try{localStorage.removeItem(FLAG)}catch(e){}
     if(window.jkCitySet)window.jkCitySet(city);
     if(extra)window.dispatchEvent(new CustomEvent("location-confirmed",{detail:extra}));
+    /* إن فُتحت الشاشة من شارة المدينة نطبّق المدينة مباشرة بدون إعادة تحميل */
+    var cs=document.getElementById("city");
+    if(live&&cs&&[].some.call(cs.options,function(o){return o.value===city||o.text===city})){
+      live=false;cs.value=city;
+      cs.dispatchEvent(new Event("change",{bubbles:true}));
+      document.documentElement.classList.remove("jm-open");
+      if(jm)jm.hidden=true;
+      wrap.remove();
+      return;
+    }
     /* إعادة تحميل كاملة حتى يبدأ التطبيق بالمدينة المحفوظة وتُحمَّل بيانات الحساب الجديد */
     location.reload();
   }
@@ -8825,7 +8849,7 @@ html.jm-open #nsw .bz-r,html.jm-open .bz-r{display:none!important}
       '<button class="jm-fab" id="jm-sat" type="button" aria-label="الأقمار الصناعية"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></button>'+
       '<button class="jm-loc" id="jm-loc" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>حدد موقعي تلقائيًا</button>'+
       '<div class="jm-sheet"><div class="jm-addr"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><div id="jm-addr">جاري تحديد العنوان…</div></div>'+
-      '<button class="jm-go" id="jm-go" type="button" disabled>استمرار</button></div>'+
+      '<div class="jm-act"><button class="jm-bk" id="jm-bk" type="button">رجوع</button><button class="jm-go" id="jm-go" type="button" disabled>استمرار</button></div></div>'+
       '<div class="jm-ov" id="jm-ov" hidden><div class="jm-dlg"><div class="jm-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></div>'+
       '<h2 id="jm-ovT">السماح بالوصول إلى موقعك</h2><p id="jm-ovP">نستخدم موقعك الحالي لتحديد عنوان التوصيل بدقة وعرض المتاجر القريبة منك. لن نشاركه مع أي جهة.</p>'+
       '<button class="jm-go" id="jm-ovAllow" type="button">السماح</button><button class="jm-sk" id="jm-ovSkip" type="button">ليس الآن، سأحدد الموقع يدويًا</button></div></div>'+
@@ -8837,6 +8861,7 @@ html.jm-open #nsw .bz-r,html.jm-open .bz-r{display:none!important}
     $("jm-sat").onclick=function(){setMode("sat")};
     $("jm-loc").onclick=askAndLocate;
     $("jm-go").onclick=confirmLoc;
+    $("jm-bk").onclick=closeMap;
     $("jm-ovAllow").onclick=function(){var d=jm.dataset.denied;$("jm-ov").hidden=true;if(!d)locate(false)};
     $("jm-ovSkip").onclick=function(){$("jm-ov").hidden=true};
   }
